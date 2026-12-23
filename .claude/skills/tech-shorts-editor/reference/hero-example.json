@@ -1,0 +1,7 @@
+[
+ {"mode":"behind","image":"phone-photos/vivo_v80.png","dur":2.4,"bg":["#FFE2BF","#F39A3D"],"ink":"#C4550A","crop":[0,0,1017,1192],"radius":70,"title":["V80"],"title_y":0.24,"height":0.55,"y":0.63},
+ {"mode":"display","image":"phone-photos/vivo_v80.png","crop":[455,0,1015,1206],"radius":78,"dur":2.8,"bg":["#FFF3E2","#F7C58D"],"ink":"#8A3B06","tilt":10,"height":0.52,"y":0.52,"above":["*6.59\"* 1.5K","*144Hz* AMOLED"],"below":["*vivo V80* Display"]},
+ {"mode":"battery","image":"phone-photos/google_pixel_9a.png","dur":3.0,"bg":["#D9DBF6","#8E93D6"],"ink":"#2B2F73","value":5100,"fill":"#1FA89B","height":0.60,"y":0.60},
+ {"mode":"camera","image":"phone-photos/vivo_v80.png","crop":[0,0,1017,1192],"radius":70,"dur":2.8,"bg":["#3A2418","#C4651A"],"height":0.58,"y":0.64,"labels":[{"text":"*50MP*","sub":"Main","x":0.24,"y":0.13,"to":[0.13,0.02]},{"text":"*50MP*","sub":"Telephoto","x":0.68,"y":0.13,"to":[0.36,0.02]}]},
+ {"mode":"around","image":"phone-photos/samsung_s26_fe.png","dur":3.0,"bg":["#EAF4F8","#9FC6D6"],"ink":"#1F4657","title":"*Galaxy S26 FE*","height":0.46,"y":0.55,"labels":["*120Hz* Display","*Exynos* 2500","*UFS* 4.0","*3x* Telephoto","*4900*mAh","*45W* Charge","*IP68*","*7 Yrs* Updates"]}
+]

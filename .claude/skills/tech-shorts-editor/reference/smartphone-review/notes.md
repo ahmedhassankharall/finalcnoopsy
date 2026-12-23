@@ -95,8 +95,8 @@ No pauses over 0.12 s in three of the four; one in `1115.mp4`.
 
 Available now: `pill` (single and stacked), `spec` (tinted glass card: set `top`/`bottom`),
 `words`, `text`, `display`, `price`, `tag`, `product`, `sheet`, `subscribe`.
-Not available: tilted or perspective text, camera callouts with lines, labels arranged around
-a product, highlight box behind one word, highlighter sweep on screenshots, glow text,
+Through `scripts/hero.py` (from a phone photo): tilted text, camera callouts with lines, labels arranged
+around a product, battery fill, text behind the phone. Not available: highlight box behind one word, highlighter sweep on screenshots, glow text,
 speaker ripples, 3D icons, glitch titles.
 
 ---

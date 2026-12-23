@@ -304,7 +304,7 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 
 - A hero shot wider than the frame (box plus phone) may lose a little at the sides.
 - Cards are drawn flat: no background blur behind the glass, no 3D text orbiting a product,
-  no hand-drawn callout lines to camera lenses, no handwriting-style write-on, no cursor or sparkles on the subscribe card.
+  callout lines only through `scripts/hero.py`, no handwriting-style write-on, no cursor or sparkles on the subscribe card.
 - Sheet badges are generic seals or the user's own PNGs; store and brand logos are not bundled.
 - Fonts are Poppins, Google Sans, Instrument Sans, Playfair Display and Lilita One (Latin only). Reference fonts and colours were matched by eye.
 
@@ -321,3 +321,27 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - Short one-line cards in split-screen (e.g. "Display 10/10") go in the gap between the B-roll window and the talking-head window (y about .50), not on top of the B-roll window.
 - Multi-line cards: if the text also fits well in 2 lines, use 2 lines instead of 3; keep 3 lines only when the 2-line version looks worse.
 - Approved videos (Honor, Moto G77, Moto G 5G 2025) are not re-edited for these notes; they apply from the next video on.
+
+## Standing rules from the user (December 2026; these win over anything above)
+- **No human except the user, anywhere.** No clip, photo, camera sample, screen content, thumbnail, transition frame or
+  reflection may show another person: no face, no body, no silhouette. The only person ever on screen is the user, in their own
+  talking-head footage. If a clip has a person in even one frame, trim that part or drop the clip. Check first/last 0.3 s too.
+- Hands: use hand-free shots first. A shot with only a hand holding the phone (as in the approved videos) is a fallback until
+  the user says otherwise; never a hand with an arm plus body behind it.
+- **All nine reference styles are liked; rotate them.** The user makes several videos a day, so two videos in a row must not share
+  the same look. Do not repeat the same small pill for every spec: use at least three different designs in one video, chosen by topic.
+- When a spec has no clean human-free clip, make the shot from the phone photo with `scripts/hero.py` (example:
+  `reference/hero-example.json`; output clips are ordinary full-screen b-roll, without a second card on top):
+
+| Reference | Design | How |
+|---|---|---|
+| budget phones 15K-60K | price text, tag + progress bar, sheet | `price`, `tag`, `product`, `sheet` cards |
+| Samsung phone | camera lines, battery filling the phone | hero `camera`, `battery` |
+| laptop | quiet text, grey pills | `text`, `pill` |
+| ColorOS 17 | feature pills that change tint per shot | `pill` with `top`/`bottom` (headline highlight sweep: not built) |
+| tablet, "this phone in 2026" | tilted text along the phone, labels around it, word pills | hero `display`, `around`; `words` |
+| moto g max | huge text behind the phone, scene-tinted cards | hero `behind`; `spec` with `top`/`bottom` |
+| Techiebist | split screen, speaker circle | `split` / `circle` layouts |
+| Galaxy Watch | big spec text, price card | `display`, `spec` white |
+
+- Do not send the user through multi-step terminal or GitHub work. For new files ask only for a Google Drive link ("Anyone with the link").
