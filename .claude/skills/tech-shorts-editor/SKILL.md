@@ -326,8 +326,8 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **No human except the user, anywhere.** No clip, photo, camera sample, screen content, thumbnail, transition frame or
   reflection may show another person: no face, no body, no silhouette. The only person ever on screen is the user, in their own
   talking-head footage. If a clip has a person in even one frame, trim that part or drop the clip. Check first/last 0.3 s too.
-- Hands: use hand-free shots first. A shot with only a hand holding the phone (as in the approved videos) is a fallback until
-  the user says otherwise; never a hand with an arm plus body behind it.
+- Hands: a shot with only a hand holding or using the phone is fine (confirmed by the user). The phone stays large and centred;
+  no face, body or shoulder behind the hand.
 - **All nine reference styles are liked; rotate them.** The user makes several videos a day, so two videos in a row must not share
   the same look. Do not repeat the same small pill for every spec: use at least three different designs in one video, chosen by topic.
 - When a spec has no clean human-free clip, make the shot from the phone photo with `scripts/hero.py` (example:
