@@ -201,8 +201,8 @@ def hz(cv, sp, t, d):
     put(cv, line("Refresh Rate", 80, "#A9BBDD"), W / 2, 530)
     e = ease(t / .4); put(cv, im("screen.png", h=1220), W / 2 - 20, 1310 + 200 * (1 - e), e); circle(cv, sp, 250, 1610)
 def bright(cv, sp, t, d):
-    g = Image.new("L", (W // 8, 100), 0); r = 14 + 26 * ease(t / 1.4); ImageDraw.Draw(g).ellipse((67 - r * 1.6, 50 - r, 67 + r * 1.6, 50 + r), fill=210)
-    cv.paste((255, 226, 130, 255), (0, 0), g.filter(ImageFilter.GaussianBlur(12)).resize((W, 800), Image.BICUBIC))
+    g = Image.new("L", (W // 8, 150), 0); r = 12 + 20 * ease(t / 1.4); ImageDraw.Draw(g).ellipse((67 - r * 1.6, 48 - r, 67 + r * 1.6, 48 + r), fill=210)
+    cv.paste((255, 226, 130, 255), (0, 0), g.filter(ImageFilter.GaussianBlur(12)).resize((W, 1200), Image.BICUBIC))
     put(cv, wipe(line("Peak", 110, INK), (t - .2) / .3), W / 2, 300); put(cv, wipe(big("BRIGHTNESS", 210, INK, mw=.9), (t - .4) / .35), W / 2, 460)
     stage(cv, sp, t, .06)
 def chip(cv, sp, t, d):
