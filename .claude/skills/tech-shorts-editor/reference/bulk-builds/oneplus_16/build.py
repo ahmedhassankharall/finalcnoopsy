@@ -143,7 +143,7 @@ def panel(c, h=864): return bg(c).resize((972, 1728)).crop((0, 200, 972, 200 + h
 # ---------- scenes: f(canvas, speaker frame, t since scene start, scene length)
 def hook(cv, sp, t, d):
     put(cv, wipe(big("CONFUSED", 230, RED, mw=.94), (t + .25) / .35), W / 2, 195)
-    prod(cv, "kv.png", W / 2, 615, t + .3, h=590)
+    prod(cv, "kv.png", W / 2, 548, t + .3, h=480)
     stage(cv, sp, t, .05 * min(1, t / d))
 def flagship(cv, sp, t, d):
     put(cv, wipe(line("*2026* ka sab se", 74, WHITE), (t - .05) / .3), W / 2, 215)

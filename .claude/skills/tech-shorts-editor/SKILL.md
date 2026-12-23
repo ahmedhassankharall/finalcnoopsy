@@ -363,3 +363,6 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   or graphics only. Small punch-ins up to 0.06 are fine. Cut every pause.
 - **Always send storyboard screens of every scene before the final render** and wait for the user's OK.
 - Look for the maker's own launch page first: it has clean HD product pictures (skip those with people).
+- **Speaker frame (user's reference picture):** the full-width speaker scenes use `stage` of the OnePlus 16 build: rounded blue frame in the lower half,
+  background only inside it, the head comes out over the top edge (`scripts/matte.py` cuts the head out). The two-window split stays as it is ("perfect").
+- **Captions of a split screen sit between the two windows** (centre y about 967 of 1920), not inside the upper window.
