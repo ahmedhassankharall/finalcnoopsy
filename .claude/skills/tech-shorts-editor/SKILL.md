@@ -353,3 +353,8 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   position cannot be confirmed, still put the dot on a real lens (main on top) and tell the user it is unconfirmed. Look at a frame.
   Vivo V80: two large lenses at the left (50MP main, 50MP telephoto; order NOT confirmed, main drawn on top), small lens = 8MP
   ultrawide by size.
+- **Final approval of the style sample** (user: "everything is perfect"): the visuals, the corrected camera callouts and the sound of
+  `deliverables/samples/product_styles_sample.mp4` are the standard. Do not restyle them.
+- **Approved sound recipe** ("cool, not disturbing at all"): one soft `whoosh` at -14 dB per scene change, starting 30 ms before the cut,
+  no other effects on hero shots; ambient bed from `scripts/make_music.py`, at -8 dB in the sample because it has no voice. Under a
+  voice keep the bed at -30 dB, ducked (section 10), and keep effects at or below these levels.
