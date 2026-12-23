@@ -245,7 +245,7 @@ def camera(cv, sp, t, d):
     k2 = k2.resize((W, 1400), Image.LANCZOS); cv.paste(C.rgb(LIME) + (255,), (0, 0, W, 1400), k2)
 def photos(cv, sp, t, d):
     p = panel(DARK); n = min(2, int(t / (d / 3))); q = t - n * d / 3
-    m = im(("s1.png", "s2.jpg", "s3.jpg")[n], h=864, crop=((60, 60, 1469, 940) if n == 0 else None)); z = 1 + .08 * q
+    m = im(("s1.png", "s2.jpg", "s3.jpg")[n], h=864, crop=((60, 110, 970, 919) if n == 0 else None)); z = 1 + .08 * q
     w, h = 972 / z, 864 / z; p = m.convert("RGB").resize((972, 864), Image.BICUBIC, box=((m.width - w) / 2, (864 - h) / 2, (m.width + w) / 2, (864 + h) / 2)).convert("RGBA")
     split(cv, sp, p); pop(cv, pill("Photos *bohat achi*", 60), W / 2, GAP, t - .5)
 def video(cv, sp, t, d):

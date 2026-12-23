@@ -370,3 +370,4 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   pills, key words, callout lines, ticks. On light backgrounds lime is a fill with black text, never lime text; on a lime background the speaker frame is
   black. This replaces the "different accent colour per video" rule; vary layouts, backgrounds and product colours instead. OnePlus, OPPO etc. logos keep their colours.
 - **Callout lines: plain brand lime only, no black (or any other) outline** (user, OnePlus 16). About 10 px wide so they stay visible on light backgrounds.
+- Check maker's sample photos at full size for tiny people and camera watermarks before using them (both were in one OnePlus 16 lake photo).
