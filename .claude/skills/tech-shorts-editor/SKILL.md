@@ -371,3 +371,5 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   black. This replaces the "different accent colour per video" rule; vary layouts, backgrounds and product colours instead. OnePlus, OPPO etc. logos keep their colours.
 - **Callout lines: plain brand lime only, no black (or any other) outline** (user, OnePlus 16). About 10 px wide so they stay visible on light backgrounds.
 - Check maker's sample photos at full size for tiny people and camera watermarks before using them (both were in one OnePlus 16 lake photo).
+- **Every price on screen carries a small note under it: "Price waqt ke sath change ho sakti hai"** (user rule; daily rates change). `sheet` cards add it by
+  themselves (`note`), other price scenes use `cards.PRICE_NOTE`: about 40 px, readable, appears right after the price.

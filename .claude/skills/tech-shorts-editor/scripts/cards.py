@@ -698,6 +698,11 @@ def card_sheet(c, W, H, U):
     layers.insert(0, (bg, 0, 0, 0.0, "none"))
     layers.insert(0, (background, 0, 0, 0.0, "dyn"))
 
+    note = c.get("note", PRICE_NOTE if c.get("price") else "")          # small line under the price; "" switches it off
+    if note:
+        n = rich(note, fit_size(note, 40 * u, "medium", W * 0.86), "#FFFFFF" if not is_light(dark) else "#222222", bold="medium")
+        layers.append((n, (W - n.width) // 2, int(H * 0.872), 0.5, "fade"))
+
     badges = (c.get("badges") or [])[:2]
     spots = [(X(255), 330 * u, 3, 21, 1.6, -0.9), (X(830), 500 * u, 12, 14, 1.8, 2.8)]
     for n, b in enumerate(badges):
@@ -787,6 +792,7 @@ def card_leader(c, W, H, U):
 
 BUILDERS = {"glow": card_glow, "tag": card_tag, "product": card_product, "pill": card_pill, "spec": card_spec, "words": card_words, "price": card_price, "text": card_text,
             "display": card_display, "badge": card_badge, "subscribe": card_subscribe, "sheet": card_sheet, "leader": card_leader}
+PRICE_NOTE = "Price waqt ke sath change ho sakti hai"          # user rule: stands under every price
 ANIM_S = {"pop": 0.24, "wipe": 0.45, "slide": 0.32, "fade": 0.2, "none": 0.0, "grow": 0.17, "vwipe": 0.4, "dyn": 0.0}
 
 
