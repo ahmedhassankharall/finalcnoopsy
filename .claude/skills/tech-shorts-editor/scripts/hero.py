@@ -156,7 +156,7 @@ def frame(s, t):
             lx, ly = l["x"] * W, l["y"] * H
             sy = ly + big.height * 0.55 + (small.height * 1.05 if l.get("sub") else 0)
             pts += [(pts[-1][0], sy), (lx, sy)]
-            ink = C.rgb(s.get("ink", "#FFFFFF")) + (255,)
+            ink = C.rgb(s.get("line", "#CAF23E")) + (255,)              # callout line: brand lime, no outline
             left = q * sum(math.dist(m, n) for m, n in zip(pts, pts[1:]))      # the line grows from the lens to the label
             for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
                 seg = math.dist((x0, y0), (x1, y1))

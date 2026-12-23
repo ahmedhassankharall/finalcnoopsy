@@ -369,3 +369,4 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Brand colour: lime `#CAF23E`** (read from the user's own picture), with near-black `#111111` and white. It is the accent in every video: speaker frame,
   pills, key words, callout lines, ticks. On light backgrounds lime is a fill with black text, never lime text; on a lime background the speaker frame is
   black. This replaces the "different accent colour per video" rule; vary layouts, backgrounds and product colours instead. OnePlus, OPPO etc. logos keep their colours.
+- **Callout lines: plain brand lime only, no black (or any other) outline** (user, OnePlus 16). About 10 px wide so they stay visible on light backgrounds.

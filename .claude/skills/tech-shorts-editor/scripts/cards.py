@@ -702,6 +702,7 @@ def card_sheet(c, W, H, U):
     spots = [(X(255), 330 * u, 3, 21, 1.6, -0.9), (X(830), 500 * u, 12, 14, 1.8, 2.8)]
     for n, b in enumerate(badges):
         ax, length, centre, amp, period, phase = spots[n]
+        amp *= c.get("swing", 1.0)                         # below 1 = calmer tags (wide product pictures)
         layers.append((swinging(b, ax, length, u, centre, amp, period, phase), 0, 0, 0.0, "dyn"))
     return W, H, layers
 

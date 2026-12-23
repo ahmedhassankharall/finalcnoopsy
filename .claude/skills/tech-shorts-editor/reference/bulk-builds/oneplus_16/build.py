@@ -3,7 +3,7 @@ the full height of the raw frame (stage 1.09x, split 0.8x, circle), graphics fil
   python build.py head                 cut + grade raw.mp4 -> head.mp4 (30 fps, pauses removed)
   python scripts/matte.py head.mp4 rvm.onnx 456 0 1200 720 420      head cut-out for `stage`
   python build.py shots OUT t1 t2 ...  single frames (t = raw time of the voice)
-  python build.py render OUT.mp4       full video
+  python build.py render OUT.mp4 [n..] full video, or only parts n.. of 12 again
 Work folder (cwd): raw.mp4, segs.json (kept ranges), a/ (images from the maker's launch page)."""
 import json, math, subprocess, sys
 from functools import lru_cache
@@ -17,6 +17,7 @@ from hero import ease, fit, put, wipe, backdrop
 
 W, H, FPS = 1080, 1920, 30
 SEGS = json.loads(Path("segs.json").read_text())
+LENS = json.loads(Path("lens.json").read_text())      # real length of each kept range inside head.mp4 (measured from the sound)
 TAIL = 2.6                                            # silent end sheet
 GRADE = ("colorchannelmixer=rr=0.96:gg=1.0:bb=1.06,eq=brightness=0.04:contrast=1.10:saturation=1.05:gamma=1.08,"
          "curves=all='0/0 0.2/0.17 0.5/0.52 0.8/0.84 1/1',hqdn3d=2:2:3:3,unsharp=5:5:0.6:5:5:0")
@@ -29,12 +30,12 @@ PALE, DARK, BRAND, BLACK = ("#FAFBF6", "#C9CEBD"), ("#050604", "#2A2F20"), ("#DD
 def T(raw):
     """raw time -> time in the finished video"""
     o = 0
-    for s, e in SEGS:
+    for (s, e), n in zip(SEGS, LENS):
         if raw <= s: return o
         if raw < e: return o + raw - s
-        o += e - s
+        o += n
     return o
-VOICE = sum(e - s for s, e in SEGS)
+VOICE = sum(LENS)
 TOTAL = VOICE + TAIL
 
 
@@ -228,7 +229,7 @@ def updates(cv, sp, t, d):
 def camera(cv, sp, t, d):
     ph = im("pair.png", h=1330); px, py = W / 2, 1210 + 250 * (1 - ease(t / .4)); a = min(1, t / .3)
     put(cv, shadow("pair.png", h=1330), px, py, a); put(cv, ph, px, py, a)
-    dr = ImageDraw.Draw(cv)
+    k2 = Image.new("L", (W * 2, 2800), 0); dr = ImageDraw.Draw(k2)            # lines are drawn at 2x for smooth edges
     for i, (txt, sub, lx, t0, pts) in enumerate((("*200MP*", "Main", 260, 1.0, [(.473, .230)]), ("*50MP*", "Telephoto", 810, 2.6, [(.473, .328), (.590, .290)]))):
         q = ease((t - t0) / .4) if t > t0 else 0
         if not q: continue
@@ -237,13 +238,14 @@ def camera(cv, sp, t, d):
         for (x0, y0), (x1, y1) in zip(P, P[1:]):
             g = math.dist((x0, y0), (x1, y1)); k = min(1, left / g) if g else 0
             if k <= 0: break
-            for col, wd in ((INK, 13), (LIME, 6)): dr.line((x0, y0, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k), fill=C.rgb(col) + (255,), width=wd)
+            x2, y2 = x0 + (x1 - x0) * k, y0 + (y1 - y0) * k; dr.line((2 * x0, 2 * y0, 2 * x2, 2 * y2), fill=255, width=20); dr.ellipse((2 * x2 - 10, 2 * y2 - 10, 2 * x2 + 10, 2 * y2 + 10), fill=255)   # brand colour only, no outline
             left -= g
-        x, y = P[0]; dr.ellipse((x - 13, y - 13, x + 13, y + 13), fill=C.rgb(LIME) + (255,), outline=(17, 17, 17, 255), width=4)
+        x, y = P[0]; dr.ellipse((2 * x - 30, 2 * y - 30, 2 * x + 30, 2 * y + 30), fill=255)
         put(cv, wipe(line(txt, 140, INK, .4), (t - t0 - .15) / .35), lx, 250); put(cv, wipe(line(sub, 70, INK), (t - t0 - .3) / .35), lx, 385)
+    k2 = k2.resize((W, 1400), Image.LANCZOS); cv.paste(C.rgb(LIME) + (255,), (0, 0, W, 1400), k2)
 def photos(cv, sp, t, d):
     p = panel(DARK); n = min(2, int(t / (d / 3))); q = t - n * d / 3
-    m = im(("s1.png", "s2.jpg", "s3.jpg")[n], h=864, crop=((60, 60, 1469, 1000) if n == 0 else None)); z = 1 + .08 * q
+    m = im(("s1.png", "s2.jpg", "s3.jpg")[n], h=864, crop=((60, 60, 1469, 940) if n == 0 else None)); z = 1 + .08 * q
     w, h = 972 / z, 864 / z; p = m.convert("RGB").resize((972, 864), Image.BICUBIC, box=((m.width - w) / 2, (864 - h) / 2, (m.width + w) / 2, (864 + h) / 2)).convert("RGBA")
     split(cv, sp, p); pop(cv, pill("Photos *bohat achi*", 60), W / 2, GAP, t - .5)
 def video(cv, sp, t, d):
@@ -284,7 +286,7 @@ def cta(cv, sp, t, d):
     put(cv, wipe(line("Phone kaisa laga?", 110, WHITE), (t - .1) / .35), W / 2, 260); pop(cv, pill("*Comment* karna", 92), W / 2, 480, t - 1.2)
     stage(cv, sp, t, .05 * min(1, t / d))
 
-SHEET = dict(type="sheet", start=0, end=TAIL + .4, title="OnePlus 16", image="a/pair.png", tint="#E3E8D3", dark="#1B2010", badges=["a/oneplus_badge.png", "a/priceoye_badge.png"],
+SHEET = dict(type="sheet", swing=0.4, start=0, end=TAIL + .4, title="OnePlus 16", image="a/pair.png", tint="#E3E8D3", dark="#1B2010", badges=["a/oneplus_badge.png", "a/priceoye_badge.png"],
              rows=['6.78" 1.5K 165Hz AMOLED', "Snapdragon 8 Elite", "ColorOS 17", "9000mAh Battery", "100W Wired | 50W Wireless", "200MP Main | 50MP Telephoto", "IP68 | IP69 | 225g"],
              icons=["display", "chip", "os", "battery", "battery", "camera", "water"], price="Almost Rs 275,000")
 def sheet(cv, sp, t, d):
@@ -343,7 +345,9 @@ if __name__ == "__main__":
         with Pool(4) as p: p.map(shot, [((T(float(x)) if float(x) < 99 else TOTAL - .4), o / f"{i:02d}.jpg") for i, x in enumerate(sys.argv[3:], 1)])
     else:
         prep(); n = int(TOTAL * FPS); k = 12; b = [n * i // k for i in range(k + 1)]
-        with Pool(4) as p: parts = p.map(chunk, [(i, b[i], b[i + 1]) for i in range(k)], chunksize=1)
+        only = [int(x) for x in sys.argv[3:]] or range(k)        # part numbers to redo after a small fix
+        parts = [f"part_{i:02d}.mp4" for i in range(k)]
+        with Pool(4) as p: p.map(chunk, [(i, b[i], b[i + 1]) for i in only], chunksize=1)
         Path("parts.txt").write_text("".join(f"file '{x}'\n" for x in parts))
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", "parts.txt", "-c", "copy", "silent.mp4"], check=True)
         subprocess.run([sys.executable, str(SK / "scripts/make_music.py"), "bed.wav", str(int(TOTAL) + 2)], check=True)
