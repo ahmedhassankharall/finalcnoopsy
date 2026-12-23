@@ -358,3 +358,8 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Approved sound recipe** ("cool, not disturbing at all"): one soft `whoosh` at -14 dB per scene change, starting 30 ms before the cut,
   no other effects on hero shots; ambient bed from `scripts/make_music.py`, at -8 dB in the sample because it has no voice. Under a
   voice keep the bed at -30 dB, ducked (section 10), and keep effects at or below these levels.
+- **Landscape A-roll must not look zoomed in** (user dislikes the 1.78x full-screen crop). Never fill 9:16 with the speaker. Use the layouts of
+  `reference/bulk-builds/oneplus_16/build.py`: `stage` (speaker panel in the lower 60%, 1.09x, headline/product above), `split` (0.8x), `circle`,
+  or graphics only. Small punch-ins up to 0.06 are fine. Cut every pause.
+- **Always send storyboard screens of every scene before the final render** and wait for the user's OK.
+- Look for the maker's own launch page first: it has clean HD product pictures (skip those with people).

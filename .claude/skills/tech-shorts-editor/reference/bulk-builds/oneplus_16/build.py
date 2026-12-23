@@ -1,0 +1,312 @@
+"""OnePlus 16 short. Landscape talking head in a vertical video WITHOUT a tight crop: the speaker is always shown at
+the full height of the raw frame (stage 1.09x, split 0.8x, circle), graphics fill the rest.
+  python build.py head                 cut + grade raw.mp4 -> head.mp4 (30 fps, pauses removed)
+  python build.py shots OUT t1 t2 ...  single frames (t = raw time of the voice)
+  python build.py render OUT.mp4       full video
+Work folder (cwd): raw.mp4, segs.json (kept ranges), a/ (images from the maker's launch page)."""
+import json, math, subprocess, sys
+from functools import lru_cache
+from multiprocessing import Pool
+from pathlib import Path
+SK = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(SK / "scripts"))
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+import cards as C
+from hero import ease, fit, put, wipe, backdrop
+
+W, H, FPS = 1080, 1920, 30
+SEGS = json.loads(Path("segs.json").read_text())
+TAIL = 2.6                                            # silent end sheet
+GRADE = ("colorchannelmixer=rr=0.96:gg=1.0:bb=1.06,eq=brightness=0.04:contrast=1.10:saturation=1.05:gamma=1.08,"
+         "curves=all='0/0 0.2/0.17 0.5/0.52 0.8/0.84 1/1',hqdn3d=2:2:3:3,unsharp=5:5:0.6:5:5:0")
+FACE_X = 1056                                         # face centre in the raw frame
+RED, INK, WHITE = "#E5002D", "#14203A", "#FFFFFF"
+PALE, DARK, COPPER, BLACK = ("#F4F7FC", "#AEBDD6"), ("#04060B", "#1C2A47"), ("#FFEDE2", "#E2936F"), ("#040508", "#040508")
+
+
+def T(raw):
+    """raw time -> time in the finished video"""
+    o = 0
+    for s, e in SEGS:
+        if raw <= s: return o
+        if raw < e: return o + raw - s
+        o += e - s
+    return o
+VOICE = sum(e - s for s, e in SEGS)
+TOTAL = VOICE + TAIL
+
+
+# ---------- cached pictures
+@lru_cache(None)
+def im(name, w=None, h=None, crop=None, feather=0, key=False):
+    m = Image.open(f"a/{name}").convert("RGBA")
+    if name == "chip.png":                            # cover the Chinese name on the chip with the chip's own red
+        px = m.crop((1130, 360, 1230, 402)).resize((100, 42)); m.paste(m.crop((1036, 408, 1136, 452)).resize((100, 48)), (1034, 353))
+    if key: m = C.load_product(f"a/{name}")
+    if crop: m = m.crop(crop)
+    if w and not h: h = round(m.height * w / m.width)
+    if h and not w: w = round(m.width * h / m.height)
+    if w: m = m.resize((w, h), Image.LANCZOS)
+    if feather:
+        k = Image.new("L", m.size, 0); ImageDraw.Draw(k).rectangle((feather, feather, m.width - feather, m.height - feather), fill=255)
+        m.putalpha(ImageChops.multiply(m.getchannel("A"), k.filter(ImageFilter.GaussianBlur(feather / 2.2))))
+    return m
+
+@lru_cache(None)
+def shadow(name, **k):
+    m = im(name, **dict(k)); s = Image.new("RGBA", (m.width + 200, m.height + 200), (0, 0, 0, 0))
+    s.paste((0, 0, 0, 120), (100, 130), m.getchannel("A")); return s.filter(ImageFilter.GaussianBlur(32))
+
+@lru_cache(None)
+def bg(c): return Image.new("RGBA", (W, H), c[0]) if c[0] == c[1] else backdrop(*c)
+
+@lru_cache(None)
+def big(t, size, color, face="italic", mw=0.92, sh=0):
+    return C.fancy(t, C.fit_size(t, size, face, W * mw), face, color, shadow=sh)
+
+@lru_cache(None)
+def line(t, size, color, mw=0.88, light="medium"):
+    return C.rich(t, fit(t, size, "bold", W * mw), color, bold="bold", light=light)
+
+@lru_cache(None)
+def pill(t, size=56, fill=RED, color=WHITE):
+    x = C.rich(t, size, color, bold="bold", light="medium")
+    p = C.panel(x.width + 64, x.height + 26, 26, fill, fill, alpha=255, bw=0, shadow=70, margin=26)
+    p.alpha_composite(x, ((p.width - x.width) // 2, (p.height - x.height) // 2)); return p
+
+@lru_cache(None)
+def mask(w, h, r): return C.rounded_mask(w, h, r).resize((w, h))
+
+def pop(cv, img, x, y, t):
+    if t <= 0: return
+    p = min(1, t / .24); s = .6 + .4 * (1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2)
+    if p < 1: img = img.resize((max(1, int(img.width * s)), max(1, int(img.height * s))), Image.BILINEAR)
+    put(cv, img, x, y, min(1, t / .1))
+
+def prod(cv, name, x, y, t, tilt=0, rise=200, **k):
+    e = ease(t / .4); y += (1 - e) * rise; a = tilt + (1 - e) * 5 + 1.0 * math.sin(t * 1.3)
+    put(cv, shadow(name, **k), x, y, e, a); put(cv, im(name, **k), x, y, e, a)
+
+
+# ---------- the speaker: never cropped tighter than the full raw height
+def stage(cv, sp, t, z=0.0, y0=760):
+    """big speaker panel in the lower part, 1.09x (z adds a small punch-in)"""
+    ph = H - y0; s = max(1.09, ph / 1080) + z
+    cw, ch = W / s, ph / s
+    x = FACE_X - cw / 2; y = min(20, 1080 - ch)
+    m = sp.resize((W, ph), Image.BICUBIC, box=(x, y, x + cw, y + ch)).convert("RGBA")
+    k = Image.new("L", (W, ph), 255); k.paste(mask(W, 300, 64).crop((0, 0, W, 150)), (0, 0)); cv.paste(m, (0, y0), k)
+
+def window(cv, m, y, h=864):
+    cv.alpha_composite(split_shadow(h), (54 - 60, y - 60)) if y >= 60 else None
+    cv.paste(m, (54, y), mask(972, h, 50))
+
+@lru_cache(None)
+def split_shadow(h):
+    s = Image.new("RGBA", (972 + 120, h + 120), (0, 0, 0, 0)); s.paste((0, 0, 0, 90), (60, 70), mask(972, h, 50))
+    return s.filter(ImageFilter.GaussianBlur(22))
+
+def split(cv, sp, top):
+    """two rounded windows; speaker at 0.8x = the whole height of the raw frame, no zoom"""
+    window(cv, top, 70); x = FACE_X - 607.5
+    window(cv, sp.resize((972, 864), Image.BICUBIC, box=(x, 0, x + 1215, 1080)).convert("RGBA"), 1000)
+
+def circle(cv, sp, x=800, y=1610, d=430):
+    m = sp.resize((d, d), Image.BICUBIC, box=(FACE_X - 430, 90, FACE_X + 430, 950)).convert("RGBA")
+    k = mask(d + 26, d + 26, (d + 26) // 2); cv.paste((255, 255, 255, 255), (x - d // 2 - 13, y - d // 2 - 13), k)
+    cv.paste(m, (x - d // 2, y - d // 2), mask(d, d, d // 2))
+
+def panel(c, h=864): return bg(c).resize((972, 1728)).crop((0, 200, 972, 200 + h)).copy()
+
+
+# ---------- scenes: f(canvas, speaker frame, t since scene start, scene length)
+def hook(cv, sp, t, d):
+    put(cv, wipe(big("CONFUSED", 230, RED, mw=.94), (t + .25) / .35), W / 2, 195)
+    prod(cv, "kv.png", W / 2, 615, t + .3, h=590)
+    stage(cv, sp, t, .05 * min(1, t / d))
+def flagship(cv, sp, t, d):
+    put(cv, wipe(line("*2026* ka sab se", 74, WHITE), (t - .05) / .3), W / 2, 215)
+    put(cv, wipe(big("CONFUSED", 215, "#FF2B52", mw=.9), (t - 1.1) / .3), W / 2, 380)
+    put(cv, wipe(big("FLAGSHIP", 215, WHITE, mw=.9), (t - 1.7) / .3), W / 2, 585)
+    stage(cv, sp, t, .06)
+def title(cv, sp, t, d):
+    put(cv, wipe(line("OnePlus", 150, INK), t / .3), W / 2, 170)
+    put(cv, wipe(big("16", 760, RED, mw=.9), (t - .1) / .35), W / 2 - 20, 560)
+    prod(cv, "pair.png", W / 2, 1210, t, 6, h=1220)
+def price(cv, sp, t, d):
+    prod(cv, "red.png", 225, 420, t, -6, h=430)
+    put(cv, wipe(line("Pakistan Price", 62, INK, .5), (t - .3) / .3), 735, 265)
+    pop(cv, big("Almost", 105, INK, mw=.5), 735, 385, t - 1.4)
+    pop(cv, big("Rs 275,000", 175, RED, mw=.53), 745, 520, t - 1.7)
+    stage(cv, sp, t, 0)
+def box(cv, sp, t, d):
+    p = panel(PALE)
+    pop(p, im("oneplus_badge.png", w=330), 255, 380, t - .1)
+    if t > .9: put(p, line("box par?", 60, INK), 486, 130, min(1, (t - .9) / .2))
+    pop(p, big("=", 120, INK), 486, 380, t - 1.0)
+    pop(p, im("oppo_badge.png", w=330), 717, 380, t - 1.9)
+    pop(p, pill("Box par *OPPO* ka naam", 58, "#0A8A3C"), 486, 690, t - 2.0)
+    split(cv, sp, p)
+def coloros(cv, sp, t, d):
+    e = ease(t / .4); put(cv, im("os.png", h=1000, crop=(368, 0, 1368, 928), feather=70), W / 2, 830 + 90 * (1 - e), e)
+    put(cv, wipe(big("ColorOS 17", 170, WHITE, "bold", .86), (t - 1.3) / .4), W / 2, 270)
+    put(cv, wipe(line("Software bhi *OPPO* ka", 68, "#C9D6F2"), (t - .2) / .4), W / 2, 420)
+    circle(cv, sp)
+def under(cv, sp, t, d):
+    put(cv, wipe(line("*OnePlus* ab", 100, INK), (t - .3) / .3), W / 2, 190)
+    pop(cv, im("oppo_badge.png", w=250), W / 2, 380, t - .9)
+    put(cv, wipe(line("ke andar kaam karta hai", 74, INK), (t - 1.2) / .4), W / 2, 580)
+    stage(cv, sp, t, .06)
+def weight(cv, sp, t, d):
+    p = ease((t - 1.6) / 1.3) if t > 1.6 else 0
+    if p: put(cv, line(f"*{round(225 * p)}g*", 330, WHITE), W / 2, 260); put(cv, line("Wazan", 90, "#A9BBDD"), W / 2, 450)
+    else: put(cv, wipe(big("HEAVY", 300, WHITE, mw=.8), (t - .5) / .35), W / 2, 280)
+    e = ease(t / .45); put(cv, im("hand.png", h=1400), W / 2, 1220 + 250 * (1 - e), e)
+def light(cv, sp, t, d):
+    a = .55 + .45 * abs(math.sin(t * 3)); m = im("glow.png", h=1400)
+    put(cv, m, W / 2 - 10, 1150 + 160 * (1 - ease(t / .4)), a if t > .4 else ease(t / .4) * .6)
+    put(cv, wipe(big("LIGHT EFFECT", 200, WHITE, mw=.88), (t - .5) / .35), W / 2, 260)
+def water(cv, sp, t, d):
+    e = ease(t / .5); z = 1 + .05 * t / d; put(cv, im("water.png", w=1080, feather=30), W / 2, 1180 + 150 * (1 - e), e)
+    put(cv, wipe(big("IP68", 280, WHITE, mw=.41), (t - .4) / .3), 285, 300); put(cv, wipe(big("IP69", 280, "#7FC4FF", mw=.41), (t - 1.1) / .3), 795, 300)
+    put(cv, line("Water & Dust Rating", 62, "#A9BBDD"), W / 2, 460, min(1, max(0, t - 1.5) / .2))
+def display(cv, sp, t, d):
+    p = panel(BLACK); e = ease(t / .4)
+    put(p, im("screen.png", h=780), 665, 520 + 200 * (1 - e), e)
+    put(p, wipe(line("*6.78\"*", 130, WHITE, .3), (t - 1.0) / .3), 210, 260); put(p, wipe(line("*1.5K*", 130, "#7FC4FF", .3), (t - 2.6) / .3), 200, 440)
+    put(p, wipe(line("AMOLED", 66, WHITE), (t - 3.0) / .3), 190, 570)
+    split(cv, sp, p)
+def hz(cv, sp, t, d):
+    v = round(1 + 164 * ease(t / 1.1)); put(cv, big(f"{v}Hz", 360, WHITE, mw=.92), W / 2, 330)
+    put(cv, line("Refresh Rate", 80, "#A9BBDD"), W / 2, 530)
+    e = ease(t / .4); put(cv, im("screen.png", h=1220), W / 2 - 20, 1310 + 200 * (1 - e), e); circle(cv, sp, 250, 1610)
+def bright(cv, sp, t, d):
+    g = Image.new("L", (W // 8, 100), 0); r = 14 + 26 * ease(t / 1.4); ImageDraw.Draw(g).ellipse((67 - r * 1.6, 50 - r, 67 + r * 1.6, 50 + r), fill=210)
+    cv.paste((255, 226, 130, 255), (0, 0), g.filter(ImageFilter.GaussianBlur(12)).resize((W, 800), Image.BICUBIC))
+    put(cv, wipe(line("Peak", 110, INK), (t - .2) / .3), W / 2, 300); put(cv, wipe(big("BRIGHTNESS", 210, INK, mw=.9), (t - .4) / .35), W / 2, 460)
+    stage(cv, sp, t, .06)
+def chip(cv, sp, t, d):
+    e = ease(t / .45); s = int(1080 * (1 + .04 * t / d)) // 2 * 2
+    put(cv, im("chip.png", w=1080, crop=(736, 0, 1664, 928), feather=60).resize((s, s), Image.BILINEAR), W / 2, 1130, e)
+    put(cv, wipe(line("Snapdragon", 140, WHITE), (t - .5) / .3), W / 2, 225); put(cv, wipe(big("8 ELITE", 240, "#FFB23E", mw=.8), (t - .9) / .35), W / 2, 440)
+def score(cv, sp, t, d):
+    v = 4.5 * ease((t - .4) / 1.5); p = panel(COPPER)
+    put(p, line("Benchmark Score", 70, INK), 486, 170, min(1, t / .2)); put(p, big(f"{max(0, v):.1f}M+", 330, RED, mw=.8), 486, 390)
+    ImageDraw.Draw(p).rounded_rectangle((96, 610, 876, 660), 25, fill=(255, 255, 255, 255)); ImageDraw.Draw(p).rounded_rectangle((96, 610, 96 + 50 + 730 * max(0, v) / 4.5, 660), 25, fill=C.rgb(RED) + (255,))
+    split(cv, sp, p)
+def cooling(cv, sp, t, d):
+    e = ease(t / .5); m = im("cool.jpg", h=900, crop=(1700, 700, 3960, 2000)); x = W / 2 - 60 * (t / d)
+    put(cv, im("cool.jpg", h=760, crop=(260, 640, 3990, 2060), feather=40), W / 2 + 330 - 660 * ease(t / (d + .8)), 1000, e)
+    put(cv, wipe(line("Bada", 100, "#A9BBDD"), t / .3), W / 2, 260); put(cv, wipe(big("VAPOR CHAMBER", 200, WHITE, mw=.92), (t - .3) / .35), W / 2, 420); circle(cv, sp)
+def trigger(cv, sp, t, d):
+    pop(cv, big("NO", 260, RED), W / 2, 270, t - .15); put(cv, wipe(line("*Physical* Triggers", 104, INK), (t - .5) / .35), W / 2, 510)
+    stage(cv, sp, t, 0)
+def updates(cv, sp, t, d):
+    pop(cv, big("4", 420, RED), 215, 400, t - .35); put(cv, wipe(line("*OS*", 150, INK), (t - .7) / .3), 690, 310); put(cv, wipe(line("*Updates*", 130, INK, .6), (t - .9) / .3), 715, 480)
+    stage(cv, sp, t, .06)
+def camera(cv, sp, t, d):
+    ph = im("pair.png", h=1330); px, py = W / 2, 1210 + 250 * (1 - ease(t / .4)); a = min(1, t / .3)
+    put(cv, shadow("pair.png", h=1330), px, py, a); put(cv, ph, px, py, a)
+    dr = ImageDraw.Draw(cv)
+    for i, (txt, sub, lx, t0, pts) in enumerate((("*200MP*", "Main", 260, 1.0, [(.473, .230)]), ("*50MP*", "Telephoto", 810, 2.6, [(.473, .328), (.590, .290)]))):
+        q = ease((t - t0) / .4) if t > t0 else 0
+        if not q: continue
+        P = [(px + (u - .5) * ph.width, py + (v - .5) * ph.height) for u, v in pts]; P += [(P[-1][0], 470), (lx, 470)]
+        left = q * sum(math.dist(m, n) for m, n in zip(P, P[1:]))
+        for (x0, y0), (x1, y1) in zip(P, P[1:]):
+            g = math.dist((x0, y0), (x1, y1)); k = min(1, left / g) if g else 0
+            if k <= 0: break
+            dr.line((x0, y0, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k), fill=C.rgb(RED) + (255,), width=6); left -= g
+        x, y = P[0]; dr.ellipse((x - 13, y - 13, x + 13, y + 13), fill=C.rgb(RED) + (255,), outline=(255, 255, 255, 255), width=4)
+        put(cv, wipe(line(txt, 140, INK, .4), (t - t0 - .15) / .35), lx, 250); put(cv, wipe(line(sub, 70, INK), (t - t0 - .3) / .35), lx, 385)
+def photos(cv, sp, t, d):
+    p = panel(DARK); n = min(2, int(t / (d / 3))); q = t - n * d / 3
+    m = im(("s1.png", "s2.jpg", "s3.jpg")[n], h=864, crop=((60, 60, 1469, 1000) if n == 0 else None)); z = 1 + .08 * q
+    w, h = 972 / z, 864 / z; p = m.convert("RGB").resize((972, 864), Image.BICUBIC, box=((m.width - w) / 2, (864 - h) / 2, (m.width + w) / 2, (864 + h) / 2)).convert("RGBA")
+    pop(p, pill("Photos *bohat achi*", 60, "#0A8A3C"), 486, 770, t - .5); split(cv, sp, p)
+def video(cv, sp, t, d):
+    put(cv, wipe(line("*Video* mein behtar", 92, INK), (t - .2) / .3), W / 2, 200)
+    prod(cv, "findx.png", 250, 520, t - .3, 0, h=400)
+    put(cv, wipe(line("OPPO", 70, INK), (t - 1.2) / .3), 720, 400); put(cv, wipe(line("*Find X10*", 110, RED, .5), (t - 1.3) / .3), 720, 510); put(cv, wipe(line("*Pro Max*", 110, RED, .5), (t - 1.6) / .3), 720, 635)
+    stage(cv, sp, t, 0)
+def batt(cv, sp, t, d):
+    e = ease(t / .45); w = int(1080 * (1 + .05 * t / d)); m = im("batt.png", w=1080, crop=(400, 0, 1550, 928), feather=60); m = m.resize((w, int(m.height * w / 1080)), Image.BILINEAR)
+    put(cv, m, W / 2, 1000, e); v = 0 if t < 2.1 else ease((t - 2.1) / 1.2)
+    if t < 2.1: put(cv, wipe(line("Sab se badi *khasiyat*", 92, WHITE), (t - .3) / .4), W / 2, 300)
+    else: put(cv, big(f"{round(9000 * v)}", 380, "#7FC4FF", mw=.86), W / 2, 270); put(cv, line("*mAh* Battery", 110, WHITE), W / 2, 480)
+    circle(cv, sp)
+def charge(cv, sp, t, d):
+    p = panel(("#101B33", "#2A4274"))
+    for i, (v, l, c, t0) in enumerate((("100W", "Wired Charging", "#FFB23E", .05), ("50W", "Wireless", "#7FC4FF", 1.35))):
+        put(p, wipe(big(v, 250, c, mw=.62), (t - t0) / .3), 486, 200 + i * 400); put(p, wipe(line(l, 74, WHITE), (t - t0 - .2) / .3), 486, 350 + i * 400)
+    split(cv, sp, p)
+def verdict(cv, sp, t, d):
+    for i, (x, t0) in enumerate((("Top *Performance*", .9), ("*Display*", 2.0), ("Badi *Battery*", 2.9))):
+        if t > t0:
+            y = 200 + i * 175; pop(cv, tick(), 190, y, t - t0); m = line(x, 100, INK, .7); put(cv, wipe(m, (t - t0) / .35), 270 + m.width / 2, y)
+    stage(cv, sp, t, .06 if t > 2 else 0)
+@lru_cache(None)
+def tick():
+    m = Image.new("RGBA", (440, 440), (0, 0, 0, 0)); q = ImageDraw.Draw(m); q.ellipse((8, 8, 432, 432), fill=(16, 160, 84, 255))
+    q.line((120, 230, 195, 305, 325, 150), fill=(255, 255, 255, 255), width=44, joint="curve"); return m.resize((110, 110), Image.LANCZOS)
+def find(cv, sp, t, d):
+    p = panel(PALE); prod(p, "findx.png", 735, 460, t, 0, h=500)
+    put(p, wipe(line("*Video* ke liye", 70, INK, .38), (t - .4) / .3), 250, 330); put(p, wipe(big("Find Series", 150, "#0A8A3C", mw=.4), (t - 1.3) / .3), 250, 450)
+    split(cv, sp, p)
+def cta(cv, sp, t, d):
+    put(cv, wipe(line("Phone kaisa laga?", 110, WHITE), (t - .1) / .35), W / 2, 260); pop(cv, pill("*Comment* karna", 92), W / 2, 480, t - 1.2)
+    stage(cv, sp, t, .05 * min(1, t / d))
+
+SHEET = dict(type="sheet", start=0, end=TAIL + .4, title="OnePlus 16", image="a/pair.png", tint="#D5DEEC", dark="#7A0C22", badges=["a/oneplus_badge.png", "a/priceoye_badge.png"],
+             rows=['6.78" 1.5K 165Hz AMOLED', "Snapdragon 8 Elite", "ColorOS 17", "9000mAh Battery", "100W Wired | 50W Wireless", "200MP Main | 50MP Telephoto", "IP68 | IP69 | 225g"],
+             icons=["display", "chip", "os", "battery", "battery", "camera", "water"], price="Almost Rs 275,000")
+def sheet(cv, sp, t, d):
+    cv.alpha_composite(Image.open(f"sheet/f_{min(int(t * FPS), int(TAIL * FPS)):04d}.png").convert("RGBA").resize((W, H)))
+
+SC = [(.85, hook, DARK), (3.42, flagship, DARK), (6.6, title, PALE), (8.2, price, COPPER), (12.2, box, PALE), (15.24, coloros, BLACK), (18.6, under, PALE),
+      (21.3, weight, BLACK), (25.76, light, DARK), (27.6, water, ("#000000",) * 2), (30.7, display, DARK), (34.58, hz, BLACK), (36.55, bright, PALE), (38.65, chip, BLACK),
+      (41.2, score, COPPER), (44.7, cooling, BLACK), (47.07, trigger, PALE), (49.0, updates, PALE), (51.06, camera, PALE), (55.63, photos, PALE), (57.36, video, PALE),
+      (60.9, batt, BLACK), (65.02, charge, DARK), (68.67, verdict, PALE), (73.85, find, PALE), (77.05, cta, DARK), (99, sheet, PALE)]
+ST = [T(s) for s, _, _ in SC] + [TOTAL]
+
+def frame(t, sp):
+    i = max(k for k in range(len(SC)) if t >= ST[k] - 1e-6); _, fn, c = SC[i]
+    cv = bg(c).copy(); q = t - ST[i]; fn(cv, sp, q, ST[i + 1] - ST[i])
+    if 0 < i and q < .2 and fn is not sheet:                       # quick settle on every cut
+        z = 1 + .06 * (1 - ease(q / .2)); w, h = W / z, H / z
+        return cv.convert("RGB").resize((W, H), Image.BICUBIC, box=((W - w) / 2, (H - h) / 2, (W + w) / 2, (H + h) / 2))
+    return cv.convert("RGB")
+
+def head(t):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{min(t, VOICE - .1):.3f}", "-i", "head.mp4", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
+    return Image.frombytes("RGB", (1920, 1080), r.stdout)
+
+def shot(a): t, p = a; frame(t, head(t)).save(p, quality=92)
+def prep():
+    if not Path("sheet").exists(): C.render_card(SHEET, W, H, FPS, "sheet")
+
+def chunk(a):
+    n, f0, f1 = a; out = f"part_{n:02d}.mp4"
+    rd = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, f0 / FPS - .001):.4f}", "-i", "head.mp4", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    wr = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-threads", "1", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    sp = Image.new("RGB", (1920, 1080))
+    for f in range(f0, f1):
+        b = rd.stdout.read(1920 * 1080 * 3)
+        if len(b) == 1920 * 1080 * 3: sp = Image.frombytes("RGB", (1920, 1080), b)
+        wr.stdin.write(frame(f / FPS, sp).tobytes())
+    rd.kill(); wr.stdin.close(); assert wr.wait() == 0; return out
+
+if __name__ == "__main__":
+    if sys.argv[1] == "head":
+        v = "+".join(f"between(t,{s},{e})" for s, e in SEGS)
+        fc = "".join(f"[0:v]trim={s}:{e},setpts=PTS-STARTPTS,fps=30[v{i}];[0:a]atrim={s}:{e},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st={e - s - .012:.3f}:d=0.012[a{i}];" for i, (s, e) in enumerate(SEGS))
+        fc += "".join(f"[v{i}][a{i}]" for i in range(len(SEGS))) + f"concat=n={len(SEGS)}:v=1:a=1[v][a];[v]{GRADE}[vo]"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "raw.mp4", "-filter_complex", fc, "-map", "[vo]", "-map", "[a]", "-c:v", "libx264", "-crf", "15", "-preset", "veryfast", "-g", "15", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "head.mp4"], check=True)
+    elif sys.argv[1] == "shots":
+        prep(); o = Path(sys.argv[2]); o.mkdir(exist_ok=True)
+        with Pool(4) as p: p.map(shot, [((T(float(x)) if float(x) < 99 else TOTAL - .4), o / f"{i:02d}.jpg") for i, x in enumerate(sys.argv[3:], 1)])
+    else:
+        prep(); n = int(TOTAL * FPS); k = 12; b = [n * i // k for i in range(k + 1)]
+        with Pool(4) as p: parts = p.map(chunk, [(i, b[i], b[i + 1]) for i in range(k)], chunksize=1)
+        Path("parts.txt").write_text("".join(f"file '{x}'\n" for x in parts))
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", "parts.txt", "-c", "copy", sys.argv[2]], check=True)
