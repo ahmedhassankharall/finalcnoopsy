@@ -792,7 +792,7 @@ def card_leader(c, W, H, U):
 
 BUILDERS = {"glow": card_glow, "tag": card_tag, "product": card_product, "pill": card_pill, "spec": card_spec, "words": card_words, "price": card_price, "text": card_text,
             "display": card_display, "badge": card_badge, "subscribe": card_subscribe, "sheet": card_sheet, "leader": card_leader}
-PRICE_NOTE = "Price waqt ke sath change ho sakti hai"          # user rule: stands under every price
+PRICE_NOTE = "Price waqt ke sath change ho sakti hai"          # user rule: only on the closing price sheet
 ANIM_S = {"pop": 0.24, "wipe": 0.45, "slide": 0.32, "fade": 0.2, "none": 0.0, "grow": 0.17, "vwipe": 0.4, "dyn": 0.0}
 
 

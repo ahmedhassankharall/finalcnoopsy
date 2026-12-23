@@ -161,7 +161,6 @@ def price(cv, sp, t, d):
     put(cv, wipe(line("Pakistan Price", 62, INK, .5), (t - .3) / .3), 735, 265)
     pop(cv, big("Almost", 105, INK, mw=.5), 735, 385, t - 1.4)
     pop(cv, pill("*Rs 275,000*", 88, INK, LIME), 745, 530, t - 1.7)
-    q = min(1, max(0, t - 2.0) / .25); n = C.rich(C.PRICE_NOTE, C.fit_size(C.PRICE_NOTE, 40, "medium", W * .9), INK, bold="medium"); put(cv, n, W / 2, 715, q)
     stage(cv, sp, t, 0, (INK, "#3A3F2C"))
 def box(cv, sp, t, d):
     p = panel(PALE)
