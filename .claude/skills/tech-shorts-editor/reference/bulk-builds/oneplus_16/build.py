@@ -1,6 +1,7 @@
 """OnePlus 16 short. Landscape talking head in a vertical video WITHOUT a tight crop: the speaker is always shown at
 the full height of the raw frame (stage 1.09x, split 0.8x, circle), graphics fill the rest.
   python build.py head                 cut + grade raw.mp4 -> head.mp4 (30 fps, pauses removed)
+  python scripts/matte.py head.mp4 rvm.onnx 456 0 1200 720 420      head cut-out for `stage`
   python build.py shots OUT t1 t2 ...  single frames (t = raw time of the voice)
   python build.py render OUT.mp4       full video
 Work folder (cwd): raw.mp4, segs.json (kept ranges), a/ (images from the maker's launch page)."""
@@ -89,13 +90,32 @@ def prod(cv, name, x, y, t, tilt=0, rise=200, **k):
 
 
 # ---------- the speaker: never cropped tighter than the full raw height
-def stage(cv, sp, t, z=0.0, y0=760):
-    """big speaker panel in the lower part, 1.09x (z adds a small punch-in)"""
-    ph = H - y0; s = max(1.09, ph / 1080) + z
-    cw, ch = W / s, ph / s
-    x = FACE_X - cw / 2; y = min(20, 1080 - ch)
-    m = sp.resize((W, ph), Image.BICUBIC, box=(x, y, x + cw, y + ch)).convert("RGBA")
-    k = Image.new("L", (W, ph), 255); k.paste(mask(W, 300, 64).crop((0, 0, W, 150)), (0, 0)); cv.paste(m, (0, y0), k)
+FT, FB = 965, 1866                                     # top and bottom of the speaker frame
+MX, MW, MH = 456, 1200, 420                           # part of the raw frame covered by the head matte (matte.py)
+GLOW = ("#1E5BFF", "#7DB4FF")
+
+@lru_cache(None)
+def frame_art():
+    """soft shadow + blue border with a light streak at the top right"""
+    w, h, r, b = 972, FB - FT, 46, 11
+    big_ = Image.new("L", ((w + 160) * 2, (h + 160) * 2), 0); q = ImageDraw.Draw(big_)
+    q.rounded_rectangle((160, 160, 160 + 2 * w, 160 + 2 * h), 2 * r, fill=255); full = big_.resize((w + 160, h + 160), Image.LANCZOS)
+    q.rounded_rectangle((160 + 2 * b, 160 + 2 * b, 160 + 2 * (w - b), 160 + 2 * (h - b)), 2 * (r - b), fill=0); ring = big_.resize((w + 160, h + 160), Image.LANCZOS)
+    col = C.gradient(w + 160, h + 160, GLOW[0], GLOW[0]).convert("RGBA"); st = Image.new("L", col.size, 0); ImageDraw.Draw(st).ellipse((w - 150, 20, w + 110, 180), fill=255)
+    col.paste(C.rgb(GLOW[1]) + (255,), (0, 0), st.filter(ImageFilter.GaussianBlur(40)))
+    border = col.copy(); border.putalpha(ring); halo = col.copy(); halo.putalpha(full.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * .45)))
+    return halo, border
+
+def stage(cv, sp, t, z=0.0):
+    """speaker in a blue frame at 1.09x; the head comes out over the top edge (user's reference picture)"""
+    s = 1.09 + z; h = FB - FT; cw, ch = 972 / s, h / s; x = FACE_X - cw / 2
+    halo, border = frame_art(); C.comp(cv, halo, 54 - 80, FT - 80)
+    cv.paste(sp.resize((972, h), Image.BICUBIC, box=(x, 1080 - ch, x + cw, 1080)).convert("RGBA"), (54, FT), mask(972, h, 46))
+    C.comp(cv, border, 54 - 80, FT - 80)
+    k = sp.cut                                         # head: raw rows 0..MH, faded out just under the border
+    hw, hh = round(MW * s), round(MH * s); m = k.resize((hw, hh), Image.BICUBIC); top = round(FB - 1080 * s); edge = FT + 60 - top
+    f = Image.new("L", m.size, 255); ImageDraw.Draw(f).rectangle((0, edge, hw, hh), fill=0); f = f.filter(ImageFilter.BoxBlur(18))
+    m.putalpha(ImageChops.multiply(m.getchannel("A"), f)); C.comp(cv, m, round(54 + (MX - x) * s), top)
 
 def window(cv, m, y, h=864):
     cv.alpha_composite(split_shadow(h), (54 - 60, y - 60)) if y >= 60 else None
@@ -106,6 +126,7 @@ def split_shadow(h):
     s = Image.new("RGBA", (972 + 120, h + 120), (0, 0, 0, 0)); s.paste((0, 0, 0, 90), (60, 70), mask(972, h, 50))
     return s.filter(ImageFilter.GaussianBlur(22))
 
+GAP = 967                                             # captions of a split sit between the two windows
 def split(cv, sp, top):
     """two rounded windows; speaker at 0.8x = the whole height of the raw frame, no zoom"""
     window(cv, top, 70); x = FACE_X - 607.5
@@ -145,8 +166,7 @@ def box(cv, sp, t, d):
     if t > .9: put(p, line("box par?", 60, INK), 486, 130, min(1, (t - .9) / .2))
     pop(p, big("=", 120, INK), 486, 380, t - 1.0)
     pop(p, im("oppo_badge.png", w=330), 717, 380, t - 1.9)
-    pop(p, pill("Box par *OPPO* ka naam", 58, "#0A8A3C"), 486, 690, t - 2.0)
-    split(cv, sp, p)
+    split(cv, sp, p); pop(cv, pill("Box par *OPPO* ka naam", 58, "#0A8A3C"), W / 2, GAP, t - 2.0)
 def coloros(cv, sp, t, d):
     e = ease(t / .4); put(cv, im("os.png", h=1000, crop=(368, 0, 1368, 928), feather=70), W / 2, 830 + 90 * (1 - e), e)
     put(cv, wipe(big("ColorOS 17", 170, WHITE, "bold", .86), (t - 1.3) / .4), W / 2, 270)
@@ -223,7 +243,7 @@ def photos(cv, sp, t, d):
     p = panel(DARK); n = min(2, int(t / (d / 3))); q = t - n * d / 3
     m = im(("s1.png", "s2.jpg", "s3.jpg")[n], h=864, crop=((60, 60, 1469, 1000) if n == 0 else None)); z = 1 + .08 * q
     w, h = 972 / z, 864 / z; p = m.convert("RGB").resize((972, 864), Image.BICUBIC, box=((m.width - w) / 2, (864 - h) / 2, (m.width + w) / 2, (864 + h) / 2)).convert("RGBA")
-    pop(p, pill("Photos *bohat achi*", 60, "#0A8A3C"), 486, 770, t - .5); split(cv, sp, p)
+    split(cv, sp, p); pop(cv, pill("Photos *bohat achi*", 60, "#0A8A3C"), W / 2, GAP, t - .5)
 def video(cv, sp, t, d):
     put(cv, wipe(line("*Video* mein behtar", 92, INK), (t - .2) / .3), W / 2, 200)
     prod(cv, "findx.png", 250, 520, t - .3, 0, h=400)
@@ -277,9 +297,22 @@ def frame(t, sp):
         return cv.convert("RGB").resize((W, H), Image.BICUBIC, box=((W - w) / 2, (H - h) / 2, (W + w) / 2, (H + h) / 2))
     return cv.convert("RGB")
 
-def head(t):
-    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{min(t, VOICE - .1):.3f}", "-i", "head.mp4", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
-    return Image.frombytes("RGB", (1920, 1080), r.stdout)
+def reader(t, src, w, h, vf, pf="rgb24"):
+    return subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, t - .001):.4f}", "-i", src, *vf, "-f", "rawvideo", "-pix_fmt", pf, "-"], stdout=subprocess.PIPE), w * h * (3 if pf == "rgb24" else 1), (w, h), pf
+
+class Speaker:
+    """raw picture plus the cut-out head, read in step"""
+    def __init__(s, t):
+        t = min(t, VOICE - .1); s.r = [reader(t, "head.mp4", 1920, 1080, []), reader(t, "matte_fg.mp4", MW, MH, []), reader(t, "matte_a.mp4", MW, MH, [], "gray")]; s.last = None
+    def next(s):
+        b = [r[0].stdout.read(r[1]) for r in s.r]
+        if all(len(x) == r[1] for x, r in zip(b, s.r)):
+            v, f, a = (Image.frombytes("RGB" if r[3] == "rgb24" else "L", r[2], x) for x, r in zip(b, s.r))
+            f.putalpha(a.point(lambda q: 0 if q < 12 else min(255, int((q - 12) * 1.1)))); v.cut = f; s.last = v
+        return s.last
+    def close(s): [r[0].kill() for r in s.r]
+
+def head(t): s = Speaker(t); v = s.next(); s.close(); return v
 
 def shot(a): t, p = a; frame(t, head(t)).save(p, quality=92)
 def prep():
@@ -287,14 +320,10 @@ def prep():
 
 def chunk(a):
     n, f0, f1 = a; out = f"part_{n:02d}.mp4"
-    rd = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{max(0, f0 / FPS - .001):.4f}", "-i", "head.mp4", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    rd = Speaker(f0 / FPS)
     wr = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-threads", "1", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
-    sp = Image.new("RGB", (1920, 1080))
-    for f in range(f0, f1):
-        b = rd.stdout.read(1920 * 1080 * 3)
-        if len(b) == 1920 * 1080 * 3: sp = Image.frombytes("RGB", (1920, 1080), b)
-        wr.stdin.write(frame(f / FPS, sp).tobytes())
-    rd.kill(); wr.stdin.close(); assert wr.wait() == 0; return out
+    for f in range(f0, f1): wr.stdin.write(frame(f / FPS, rd.next()).tobytes())
+    rd.close(); wr.stdin.close(); assert wr.wait() == 0; return out
 
 if __name__ == "__main__":
     if sys.argv[1] == "head":
