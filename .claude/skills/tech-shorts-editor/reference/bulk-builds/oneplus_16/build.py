@@ -21,8 +21,9 @@ TAIL = 2.6                                            # silent end sheet
 GRADE = ("colorchannelmixer=rr=0.96:gg=1.0:bb=1.06,eq=brightness=0.04:contrast=1.10:saturation=1.05:gamma=1.08,"
          "curves=all='0/0 0.2/0.17 0.5/0.52 0.8/0.84 1/1',hqdn3d=2:2:3:3,unsharp=5:5:0.6:5:5:0")
 FACE_X = 1056                                         # face centre in the raw frame
-RED, INK, WHITE = "#E5002D", "#14203A", "#FFFFFF"
-PALE, DARK, COPPER, BLACK = ("#F4F7FC", "#AEBDD6"), ("#04060B", "#1C2A47"), ("#FFEDE2", "#E2936F"), ("#040508", "#040508")
+LIME, INK, WHITE = "#CAF23E", "#111111", "#FFFFFF"         # LIME = the user's brand colour; on light backgrounds only as a fill
+SOFT = "#B9BDB0"
+PALE, DARK, BRAND, BLACK = ("#FAFBF6", "#C9CEBD"), ("#050604", "#2A2F20"), ("#DDFB6E", "#BBE32F"), ("#040508", "#040508")
 
 
 def T(raw):
@@ -70,7 +71,7 @@ def line(t, size, color, mw=0.88, light="medium"):
     return C.rich(t, fit(t, size, "bold", W * mw), color, bold="bold", light=light)
 
 @lru_cache(None)
-def pill(t, size=56, fill=RED, color=WHITE):
+def pill(t, size=56, fill=LIME, color=INK):
     x = C.rich(t, size, color, bold="bold", light="medium")
     p = C.panel(x.width + 64, x.height + 26, 26, fill, fill, alpha=255, bw=0, shadow=70, margin=26)
     p.alpha_composite(x, ((p.width - x.width) // 2, (p.height - x.height) // 2)); return p
@@ -92,24 +93,24 @@ def prod(cv, name, x, y, t, tilt=0, rise=200, **k):
 # ---------- the speaker: never cropped tighter than the full raw height
 FT, FB = 965, 1866                                     # top and bottom of the speaker frame
 MX, MW, MH = 456, 1200, 420                           # part of the raw frame covered by the head matte (matte.py)
-GLOW = ("#1E5BFF", "#7DB4FF")
+GLOW = (LIME, "#F1FFB8")
 
 @lru_cache(None)
-def frame_art():
-    """soft shadow + blue border with a light streak at the top right"""
+def frame_art(c0=GLOW[0], c1=GLOW[1]):
+    """soft shadow + lime border with a light streak at the top right"""
     w, h, r, b = 972, FB - FT, 46, 11
     big_ = Image.new("L", ((w + 160) * 2, (h + 160) * 2), 0); q = ImageDraw.Draw(big_)
     q.rounded_rectangle((160, 160, 160 + 2 * w, 160 + 2 * h), 2 * r, fill=255); full = big_.resize((w + 160, h + 160), Image.LANCZOS)
     q.rounded_rectangle((160 + 2 * b, 160 + 2 * b, 160 + 2 * (w - b), 160 + 2 * (h - b)), 2 * (r - b), fill=0); ring = big_.resize((w + 160, h + 160), Image.LANCZOS)
-    col = C.gradient(w + 160, h + 160, GLOW[0], GLOW[0]).convert("RGBA"); st = Image.new("L", col.size, 0); ImageDraw.Draw(st).ellipse((w - 150, 20, w + 110, 180), fill=255)
-    col.paste(C.rgb(GLOW[1]) + (255,), (0, 0), st.filter(ImageFilter.GaussianBlur(40)))
+    col = C.gradient(w + 160, h + 160, c0, c0).convert("RGBA"); st = Image.new("L", col.size, 0); ImageDraw.Draw(st).ellipse((w - 150, 20, w + 110, 180), fill=255)
+    col.paste(C.rgb(c1) + (255,), (0, 0), st.filter(ImageFilter.GaussianBlur(40)))
     border = col.copy(); border.putalpha(ring); halo = col.copy(); halo.putalpha(full.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * .45)))
     return halo, border
 
-def stage(cv, sp, t, z=0.0):
-    """speaker in a blue frame at 1.09x; the head comes out over the top edge (user's reference picture)"""
+def stage(cv, sp, t, z=0.0, border=GLOW):
+    """speaker in a lime frame at 1.09x; the head comes out over the top edge (user's reference picture)"""
     s = 1.09 + z; h = FB - FT; cw, ch = 972 / s, h / s; x = FACE_X - cw / 2
-    halo, border = frame_art(); C.comp(cv, halo, 54 - 80, FT - 80)
+    halo, border = frame_art(*border); C.comp(cv, halo, 54 - 80, FT - 80)
     cv.paste(sp.resize((972, h), Image.BICUBIC, box=(x, 1080 - ch, x + cw, 1080)).convert("RGBA"), (54, FT), mask(972, h, 46))
     C.comp(cv, border, 54 - 80, FT - 80)
     k = sp.cut                                         # head: raw rows 0..MH, faded out just under the border
@@ -142,35 +143,35 @@ def panel(c, h=864): return bg(c).resize((972, 1728)).crop((0, 200, 972, 200 + h
 
 # ---------- scenes: f(canvas, speaker frame, t since scene start, scene length)
 def hook(cv, sp, t, d):
-    put(cv, wipe(big("CONFUSED", 230, RED, mw=.94), (t + .25) / .35), W / 2, 195)
+    put(cv, wipe(big("CONFUSED", 230, LIME, mw=.94), (t + .25) / .35), W / 2, 195)
     prod(cv, "kv.png", W / 2, 548, t + .3, h=480)
     stage(cv, sp, t, .05 * min(1, t / d))
 def flagship(cv, sp, t, d):
     put(cv, wipe(line("*2026* ka sab se", 74, WHITE), (t - .05) / .3), W / 2, 215)
-    put(cv, wipe(big("CONFUSED", 215, "#FF2B52", mw=.9), (t - 1.1) / .3), W / 2, 380)
+    put(cv, wipe(big("CONFUSED", 215, LIME, mw=.9), (t - 1.1) / .3), W / 2, 380)
     put(cv, wipe(big("FLAGSHIP", 215, WHITE, mw=.9), (t - 1.7) / .3), W / 2, 585)
     stage(cv, sp, t, .06)
 def title(cv, sp, t, d):
     put(cv, wipe(line("OnePlus", 150, INK), t / .3), W / 2, 170)
-    put(cv, wipe(big("16", 760, RED, mw=.9), (t - .1) / .35), W / 2 - 20, 560)
+    put(cv, wipe(big("16", 760, INK, mw=.9), (t - .1) / .35), W / 2 - 20, 560)
     prod(cv, "pair.png", W / 2, 1210, t, 6, h=1220)
 def price(cv, sp, t, d):
     prod(cv, "red.png", 225, 420, t, -6, h=430)
     put(cv, wipe(line("Pakistan Price", 62, INK, .5), (t - .3) / .3), 735, 265)
     pop(cv, big("Almost", 105, INK, mw=.5), 735, 385, t - 1.4)
-    pop(cv, big("Rs 275,000", 175, RED, mw=.53), 745, 520, t - 1.7)
-    stage(cv, sp, t, 0)
+    pop(cv, pill("*Rs 275,000*", 88, INK, LIME), 745, 530, t - 1.7)
+    stage(cv, sp, t, 0, (INK, "#3A3F2C"))
 def box(cv, sp, t, d):
     p = panel(PALE)
     pop(p, im("oneplus_badge.png", w=330), 255, 380, t - .1)
     if t > .9: put(p, line("box par?", 60, INK), 486, 130, min(1, (t - .9) / .2))
     pop(p, big("=", 120, INK), 486, 380, t - 1.0)
     pop(p, im("oppo_badge.png", w=330), 717, 380, t - 1.9)
-    split(cv, sp, p); pop(cv, pill("Box par *OPPO* ka naam", 58, "#0A8A3C"), W / 2, GAP, t - 2.0)
+    split(cv, sp, p); pop(cv, pill("Box par *OPPO* ka naam", 58), W / 2, GAP, t - 2.0)
 def coloros(cv, sp, t, d):
     e = ease(t / .4); put(cv, im("os.png", h=1000, crop=(368, 0, 1368, 928), feather=70), W / 2, 830 + 90 * (1 - e), e)
     put(cv, wipe(big("ColorOS 17", 170, WHITE, "bold", .86), (t - 1.3) / .4), W / 2, 270)
-    put(cv, wipe(line("Software bhi *OPPO* ka", 68, "#C9D6F2"), (t - .2) / .4), W / 2, 420)
+    put(cv, wipe(line("Software bhi *OPPO* ka", 68, SOFT), (t - .2) / .4), W / 2, 420)
     circle(cv, sp)
 def under(cv, sp, t, d):
     put(cv, wipe(line("*OnePlus* ab", 100, INK), (t - .3) / .3), W / 2, 190)
@@ -179,7 +180,7 @@ def under(cv, sp, t, d):
     stage(cv, sp, t, .06)
 def weight(cv, sp, t, d):
     p = ease((t - 1.6) / 1.3) if t > 1.6 else 0
-    if p: put(cv, line(f"*{round(225 * p)}g*", 330, WHITE), W / 2, 260); put(cv, line("Wazan", 90, "#A9BBDD"), W / 2, 450)
+    if p: put(cv, line(f"*{round(225 * p)}g*", 330, WHITE), W / 2, 260); put(cv, line("Wazan", 90, SOFT), W / 2, 450)
     else: put(cv, wipe(big("HEAVY", 300, WHITE, mw=.8), (t - .5) / .35), W / 2, 280)
     e = ease(t / .45); put(cv, im("hand.png", h=1400), W / 2, 1220 + 250 * (1 - e), e)
 def light(cv, sp, t, d):
@@ -188,41 +189,41 @@ def light(cv, sp, t, d):
     put(cv, wipe(big("LIGHT EFFECT", 200, WHITE, mw=.88), (t - .5) / .35), W / 2, 260)
 def water(cv, sp, t, d):
     e = ease(t / .5); z = 1 + .05 * t / d; put(cv, im("water.png", w=1080, feather=30), W / 2, 1180 + 150 * (1 - e), e)
-    put(cv, wipe(big("IP68", 280, WHITE, mw=.41), (t - .4) / .3), 285, 300); put(cv, wipe(big("IP69", 280, "#7FC4FF", mw=.41), (t - 1.1) / .3), 795, 300)
-    put(cv, line("Water & Dust Rating", 62, "#A9BBDD"), W / 2, 460, min(1, max(0, t - 1.5) / .2))
+    put(cv, wipe(big("IP68", 280, WHITE, mw=.41), (t - .4) / .3), 285, 300); put(cv, wipe(big("IP69", 280, LIME, mw=.41), (t - 1.1) / .3), 795, 300)
+    put(cv, line("Water & Dust Rating", 62, SOFT), W / 2, 460, min(1, max(0, t - 1.5) / .2))
 def display(cv, sp, t, d):
     p = panel(BLACK); e = ease(t / .4)
     put(p, im("screen.png", h=780), 665, 520 + 200 * (1 - e), e)
-    put(p, wipe(line("*6.78\"*", 130, WHITE, .3), (t - 1.0) / .3), 210, 260); put(p, wipe(line("*1.5K*", 130, "#7FC4FF", .3), (t - 2.6) / .3), 200, 440)
+    put(p, wipe(line("*6.78\"*", 130, WHITE, .3), (t - 1.0) / .3), 210, 260); put(p, wipe(line("*1.5K*", 130, LIME, .3), (t - 2.6) / .3), 200, 440)
     put(p, wipe(line("AMOLED", 66, WHITE), (t - 3.0) / .3), 190, 570)
     split(cv, sp, p)
 def hz(cv, sp, t, d):
     v = round(1 + 164 * ease(t / 1.1)); put(cv, big(f"{v}Hz", 360, WHITE, mw=.92), W / 2, 330)
-    put(cv, line("Refresh Rate", 80, "#A9BBDD"), W / 2, 530)
+    put(cv, line("Refresh Rate", 80, SOFT), W / 2, 530)
     e = ease(t / .4); put(cv, im("screen.png", h=1220), W / 2 - 20, 1310 + 200 * (1 - e), e); circle(cv, sp, 250, 1610)
 def bright(cv, sp, t, d):
     g = Image.new("L", (W // 8, 150), 0); r = 12 + 20 * ease(t / 1.4); ImageDraw.Draw(g).ellipse((67 - r * 1.6, 48 - r, 67 + r * 1.6, 48 + r), fill=210)
-    cv.paste((255, 226, 130, 255), (0, 0), g.filter(ImageFilter.GaussianBlur(12)).resize((W, 1200), Image.BICUBIC))
+    cv.paste(C.rgb(LIME) + (255,), (0, 0), g.filter(ImageFilter.GaussianBlur(12)).resize((W, 1200), Image.BICUBIC))
     put(cv, wipe(line("Peak", 110, INK), (t - .2) / .3), W / 2, 300); put(cv, wipe(big("BRIGHTNESS", 210, INK, mw=.9), (t - .4) / .35), W / 2, 460)
     stage(cv, sp, t, .06)
 def chip(cv, sp, t, d):
     e = ease(t / .45); s = int(1080 * (1 + .04 * t / d)) // 2 * 2
     put(cv, im("chip.png", w=1080, crop=(736, 0, 1664, 928), feather=60).resize((s, s), Image.BILINEAR), W / 2, 1130, e)
-    put(cv, wipe(line("Snapdragon", 140, WHITE), (t - .5) / .3), W / 2, 225); put(cv, wipe(big("8 ELITE", 240, "#FFB23E", mw=.8), (t - .9) / .35), W / 2, 440)
+    put(cv, wipe(line("Snapdragon", 140, WHITE), (t - .5) / .3), W / 2, 225); put(cv, wipe(big("8 ELITE", 240, LIME, mw=.8), (t - .9) / .35), W / 2, 440)
 def score(cv, sp, t, d):
-    v = 4.5 * ease((t - .4) / 1.5); p = panel(COPPER)
-    put(p, line("Benchmark Score", 70, INK), 486, 170, min(1, t / .2)); put(p, big(f"{max(0, v):.1f}M+", 330, RED, mw=.8), 486, 390)
-    ImageDraw.Draw(p).rounded_rectangle((96, 610, 876, 660), 25, fill=(255, 255, 255, 255)); ImageDraw.Draw(p).rounded_rectangle((96, 610, 96 + 50 + 730 * max(0, v) / 4.5, 660), 25, fill=C.rgb(RED) + (255,))
+    v = 4.5 * ease((t - .4) / 1.5); p = panel(BRAND)
+    put(p, line("Benchmark Score", 70, INK), 486, 170, min(1, t / .2)); put(p, big(f"{max(0, v):.1f}M+", 330, INK, mw=.8), 486, 390)
+    ImageDraw.Draw(p).rounded_rectangle((96, 610, 876, 660), 25, fill=(255, 255, 255, 255)); ImageDraw.Draw(p).rounded_rectangle((96, 610, 96 + 50 + 730 * max(0, v) / 4.5, 660), 25, fill=C.rgb(INK) + (255,))
     split(cv, sp, p)
 def cooling(cv, sp, t, d):
     e = ease(t / .5); m = im("cool.jpg", h=900, crop=(1700, 700, 3960, 2000)); x = W / 2 - 60 * (t / d)
     put(cv, im("cool.jpg", h=760, crop=(260, 640, 3990, 2060), feather=40), W / 2 + 330 - 660 * ease(t / (d + .8)), 1000, e)
-    put(cv, wipe(line("Bada", 100, "#A9BBDD"), t / .3), W / 2, 260); put(cv, wipe(big("VAPOR CHAMBER", 200, WHITE, mw=.92), (t - .3) / .35), W / 2, 420); circle(cv, sp)
+    put(cv, wipe(line("Bada", 100, SOFT), t / .3), W / 2, 260); put(cv, wipe(big("VAPOR CHAMBER", 200, WHITE, mw=.92), (t - .3) / .35), W / 2, 420); circle(cv, sp)
 def trigger(cv, sp, t, d):
-    pop(cv, big("NO", 260, RED), W / 2, 270, t - .15); put(cv, wipe(line("*Physical* Triggers", 104, INK), (t - .5) / .35), W / 2, 510)
+    pop(cv, pill("*NO*", 190), W / 2, 270, t - .15); put(cv, wipe(line("*Physical* Triggers", 104, INK), (t - .5) / .35), W / 2, 510)
     stage(cv, sp, t, 0)
 def updates(cv, sp, t, d):
-    pop(cv, big("4", 420, RED), 215, 400, t - .35); put(cv, wipe(line("*OS*", 150, INK), (t - .7) / .3), 690, 310); put(cv, wipe(line("*Updates*", 130, INK, .6), (t - .9) / .3), 715, 480)
+    pop(cv, disc("4"), 225, 395, t - .35); put(cv, wipe(line("*OS*", 150, INK), (t - .7) / .3), 690, 310); put(cv, wipe(line("*Updates*", 130, INK, .6), (t - .9) / .3), 715, 480)
     stage(cv, sp, t, .06)
 def camera(cv, sp, t, d):
     ph = im("pair.png", h=1330); px, py = W / 2, 1210 + 250 * (1 - ease(t / .4)); a = min(1, t / .3)
@@ -236,28 +237,29 @@ def camera(cv, sp, t, d):
         for (x0, y0), (x1, y1) in zip(P, P[1:]):
             g = math.dist((x0, y0), (x1, y1)); k = min(1, left / g) if g else 0
             if k <= 0: break
-            dr.line((x0, y0, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k), fill=C.rgb(RED) + (255,), width=6); left -= g
-        x, y = P[0]; dr.ellipse((x - 13, y - 13, x + 13, y + 13), fill=C.rgb(RED) + (255,), outline=(255, 255, 255, 255), width=4)
+            for col, wd in ((INK, 13), (LIME, 6)): dr.line((x0, y0, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k), fill=C.rgb(col) + (255,), width=wd)
+            left -= g
+        x, y = P[0]; dr.ellipse((x - 13, y - 13, x + 13, y + 13), fill=C.rgb(LIME) + (255,), outline=(17, 17, 17, 255), width=4)
         put(cv, wipe(line(txt, 140, INK, .4), (t - t0 - .15) / .35), lx, 250); put(cv, wipe(line(sub, 70, INK), (t - t0 - .3) / .35), lx, 385)
 def photos(cv, sp, t, d):
     p = panel(DARK); n = min(2, int(t / (d / 3))); q = t - n * d / 3
     m = im(("s1.png", "s2.jpg", "s3.jpg")[n], h=864, crop=((60, 60, 1469, 1000) if n == 0 else None)); z = 1 + .08 * q
     w, h = 972 / z, 864 / z; p = m.convert("RGB").resize((972, 864), Image.BICUBIC, box=((m.width - w) / 2, (864 - h) / 2, (m.width + w) / 2, (864 + h) / 2)).convert("RGBA")
-    split(cv, sp, p); pop(cv, pill("Photos *bohat achi*", 60, "#0A8A3C"), W / 2, GAP, t - .5)
+    split(cv, sp, p); pop(cv, pill("Photos *bohat achi*", 60), W / 2, GAP, t - .5)
 def video(cv, sp, t, d):
     put(cv, wipe(line("*Video* mein behtar", 92, INK), (t - .2) / .3), W / 2, 200)
     prod(cv, "findx.png", 250, 520, t - .3, 0, h=400)
-    put(cv, wipe(line("OPPO", 70, INK), (t - 1.2) / .3), 720, 400); put(cv, wipe(line("*Find X10*", 110, RED, .5), (t - 1.3) / .3), 720, 510); put(cv, wipe(line("*Pro Max*", 110, RED, .5), (t - 1.6) / .3), 720, 635)
+    put(cv, wipe(line("OPPO", 70, INK), (t - 1.2) / .3), 730, 340); pop(cv, pill("*Find X10*", 76), 730, 470, t - 1.3); pop(cv, pill("*Pro Max*", 76), 730, 625, t - 1.6)
     stage(cv, sp, t, 0)
 def batt(cv, sp, t, d):
     e = ease(t / .45); w = int(1080 * (1 + .05 * t / d)); m = im("batt.png", w=1080, crop=(400, 0, 1550, 928), feather=60); m = m.resize((w, int(m.height * w / 1080)), Image.BILINEAR)
     put(cv, m, W / 2, 1000, e); v = 0 if t < 2.1 else ease((t - 2.1) / 1.2)
     if t < 2.1: put(cv, wipe(line("Sab se badi *khasiyat*", 92, WHITE), (t - .3) / .4), W / 2, 300)
-    else: put(cv, big(f"{round(9000 * v)}", 380, "#7FC4FF", mw=.86), W / 2, 270); put(cv, line("*mAh* Battery", 110, WHITE), W / 2, 480)
+    else: put(cv, big(f"{round(9000 * v)}", 380, LIME, mw=.86), W / 2, 270); put(cv, line("*mAh* Battery", 110, WHITE), W / 2, 480)
     circle(cv, sp)
 def charge(cv, sp, t, d):
-    p = panel(("#101B33", "#2A4274"))
-    for i, (v, l, c, t0) in enumerate((("100W", "Wired Charging", "#FFB23E", .05), ("50W", "Wireless", "#7FC4FF", 1.35))):
+    p = panel(("#14160F", "#343A26"))
+    for i, (v, l, c, t0) in enumerate((("100W", "Wired Charging", LIME, .05), ("50W", "Wireless", WHITE, 1.35))):
         put(p, wipe(big(v, 250, c, mw=.62), (t - t0) / .3), 486, 200 + i * 400); put(p, wipe(line(l, 74, WHITE), (t - t0 - .2) / .3), 486, 350 + i * 400)
     split(cv, sp, p)
 def verdict(cv, sp, t, d):
@@ -266,26 +268,31 @@ def verdict(cv, sp, t, d):
             y = 200 + i * 175; pop(cv, tick(), 190, y, t - t0); m = line(x, 100, INK, .7); put(cv, wipe(m, (t - t0) / .35), 270 + m.width / 2, y)
     stage(cv, sp, t, .06 if t > 2 else 0)
 @lru_cache(None)
+def disc(t, d=330):
+    m = Image.new("RGBA", (d * 2, d * 2), (0, 0, 0, 0)); ImageDraw.Draw(m).ellipse((4, 4, d * 2 - 4, d * 2 - 4), fill=C.rgb(LIME) + (255,)); m = m.resize((d, d), Image.LANCZOS)
+    x = big(t, 290, INK, "bold"); m.alpha_composite(x, ((d - x.width) // 2, (d - x.height) // 2)); return m
+
+@lru_cache(None)
 def tick():
-    m = Image.new("RGBA", (440, 440), (0, 0, 0, 0)); q = ImageDraw.Draw(m); q.ellipse((8, 8, 432, 432), fill=(16, 160, 84, 255))
-    q.line((120, 230, 195, 305, 325, 150), fill=(255, 255, 255, 255), width=44, joint="curve"); return m.resize((110, 110), Image.LANCZOS)
+    m = Image.new("RGBA", (440, 440), (0, 0, 0, 0)); q = ImageDraw.Draw(m); q.ellipse((8, 8, 432, 432), fill=C.rgb(LIME) + (255,))
+    q.line((120, 230, 195, 305, 325, 150), fill=(17, 17, 17, 255), width=46, joint="curve"); return m.resize((110, 110), Image.LANCZOS)
 def find(cv, sp, t, d):
     p = panel(PALE); prod(p, "findx.png", 735, 460, t, 0, h=500)
-    put(p, wipe(line("*Video* ke liye", 70, INK, .38), (t - .4) / .3), 250, 330); put(p, wipe(big("Find Series", 150, "#0A8A3C", mw=.4), (t - 1.3) / .3), 250, 450)
+    put(p, wipe(line("*Video* ke liye", 70, INK, .38), (t - .4) / .3), 250, 330); pop(p, pill("*Find Series*", 62), 250, 450, t - 1.3)
     split(cv, sp, p)
 def cta(cv, sp, t, d):
     put(cv, wipe(line("Phone kaisa laga?", 110, WHITE), (t - .1) / .35), W / 2, 260); pop(cv, pill("*Comment* karna", 92), W / 2, 480, t - 1.2)
     stage(cv, sp, t, .05 * min(1, t / d))
 
-SHEET = dict(type="sheet", start=0, end=TAIL + .4, title="OnePlus 16", image="a/pair.png", tint="#D5DEEC", dark="#7A0C22", badges=["a/oneplus_badge.png", "a/priceoye_badge.png"],
+SHEET = dict(type="sheet", start=0, end=TAIL + .4, title="OnePlus 16", image="a/pair.png", tint="#E3E8D3", dark="#1B2010", badges=["a/oneplus_badge.png", "a/priceoye_badge.png"],
              rows=['6.78" 1.5K 165Hz AMOLED', "Snapdragon 8 Elite", "ColorOS 17", "9000mAh Battery", "100W Wired | 50W Wireless", "200MP Main | 50MP Telephoto", "IP68 | IP69 | 225g"],
              icons=["display", "chip", "os", "battery", "battery", "camera", "water"], price="Almost Rs 275,000")
 def sheet(cv, sp, t, d):
     cv.alpha_composite(Image.open(f"sheet/f_{min(int(t * FPS), int(TAIL * FPS)):04d}.png").convert("RGBA").resize((W, H)))
 
-SC = [(.85, hook, DARK), (3.42, flagship, DARK), (6.6, title, PALE), (8.2, price, COPPER), (12.2, box, PALE), (15.24, coloros, BLACK), (18.6, under, PALE),
+SC = [(.85, hook, DARK), (3.42, flagship, DARK), (6.6, title, BRAND), (8.2, price, BRAND), (12.2, box, PALE), (15.24, coloros, BLACK), (18.6, under, PALE),
       (21.3, weight, BLACK), (25.76, light, DARK), (27.6, water, ("#000000",) * 2), (30.7, display, DARK), (34.58, hz, BLACK), (36.55, bright, PALE), (38.65, chip, BLACK),
-      (41.2, score, COPPER), (44.7, cooling, BLACK), (47.07, trigger, PALE), (49.0, updates, PALE), (51.06, camera, PALE), (55.63, photos, PALE), (57.36, video, PALE),
+      (41.2, score, BRAND), (44.7, cooling, BLACK), (47.07, trigger, PALE), (49.0, updates, PALE), (51.06, camera, PALE), (55.63, photos, PALE), (57.36, video, PALE),
       (60.9, batt, BLACK), (65.02, charge, DARK), (68.67, verdict, PALE), (73.85, find, PALE), (77.05, cta, DARK), (99, sheet, PALE)]
 ST = [T(s) for s, _, _ in SC] + [TOTAL]
 
@@ -338,4 +345,12 @@ if __name__ == "__main__":
         prep(); n = int(TOTAL * FPS); k = 12; b = [n * i // k for i in range(k + 1)]
         with Pool(4) as p: parts = p.map(chunk, [(i, b[i], b[i + 1]) for i in range(k)], chunksize=1)
         Path("parts.txt").write_text("".join(f"file '{x}'\n" for x in parts))
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", "parts.txt", "-c", "copy", sys.argv[2]], check=True)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", "parts.txt", "-c", "copy", "silent.mp4"], check=True)
+        subprocess.run([sys.executable, str(SK / "scripts/make_music.py"), "bed.wav", str(int(TOTAL) + 2)], check=True)
+        fx = "".join(f"[w{i}]adelay={max(0, int(x * 1000) - 30)}:all=1[x{i}];" for i, x in enumerate(ST[1:-1])); m = len(ST) - 2
+        fc = (f"[1:a]aresample=48000,highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2,apad=whole_dur={TOTAL:.2f},aformat=channel_layouts=stereo,asplit=2[v][k];"
+              f"[3:a]aresample=48000,volume=-20dB,aformat=channel_layouts=stereo,asplit={m}" + "".join(f"[w{i}]" for i in range(m)) + ";" + fx +
+              f"[2:a]atrim=0:{TOTAL:.2f},volume=-20dB,afade=t=out:st={TOTAL - 1:.2f}:d=1[b];[b][k]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[bd];"
+              "[v][bd]" + "".join(f"[x{i}]" for i in range(m)) + f"amix=inputs={m + 2}:normalize=0:duration=first,loudnorm=I=-14:TP=-1:LRA=7,aresample=48000[a]")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "silent.mp4", "-i", "head.mp4", "-i", "bed.wav", "-i", str(SK / "sfx/whoosh.wav"), "-filter_complex", fc, "-map", "0:v", "-map", "[a]",
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{TOTAL:.2f}", "-movflags", "+faststart", sys.argv[2]], check=True)

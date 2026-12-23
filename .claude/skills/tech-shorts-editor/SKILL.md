@@ -366,3 +366,6 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Speaker frame (user's reference picture):** the full-width speaker scenes use `stage` of the OnePlus 16 build: rounded blue frame in the lower half,
   background only inside it, the head comes out over the top edge (`scripts/matte.py` cuts the head out). The two-window split stays as it is ("perfect").
 - **Captions of a split screen sit between the two windows** (centre y about 967 of 1920), not inside the upper window.
+- **Brand colour: lime `#CAF23E`** (read from the user's own picture), with near-black `#111111` and white. It is the accent in every video: speaker frame,
+  pills, key words, callout lines, ticks. On light backgrounds lime is a fill with black text, never lime text; on a lime background the speaker frame is
+  black. This replaces the "different accent colour per video" rule; vary layouts, backgrounds and product colours instead. OnePlus, OPPO etc. logos keep their colours.
