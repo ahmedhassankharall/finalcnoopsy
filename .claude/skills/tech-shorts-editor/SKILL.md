@@ -345,3 +345,11 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 | Galaxy Watch | big spec text, price card | `display`, `spec` white |
 
 - Do not send the user through multi-step terminal or GitHub work. For new files ask only for a Google Drive link ("Anyone with the link").
+- **Hero shots approved** ("mind blowing"): `scripts/hero.py` + `reference/hero-example.json`, rendered in
+  `deliverables/samples/product_styles_sample.mp4`. Keep this look (motion, lighting, lettering); only phone, colours and text change.
+- **Camera callouts must land on the right lens.** Before every camera shot find out which lens is main, telephoto and ultrawide
+  (maker's page, reviews, the user's spec sheet) and put the line's dot on the centre of that lens; never on the flash, a ring, a
+  logo or empty space. Measure the lens centres on an enlarged crop of the photo and use `via` to go around another lens. If the
+  position cannot be confirmed, still put the dot on a real lens (main on top) and tell the user it is unconfirmed. Look at a frame.
+  Vivo V80: two large lenses at the left (50MP main, 50MP telephoto; order NOT confirmed, main drawn on top), small lens = 8MP
+  ultrawide by size.

@@ -11,7 +11,8 @@ Modes and their text fields (*asterisks* = bold part):
   behind   title (list of lines): huge letters behind the phone          (moto g max / tablet references)
   display  above, below (lists): text lying along the tilted phone       ("This phone in 2026" reference)
   battery  value (int), unit, label, fill (hex), fill_top (0-1, stop below the camera): number counts up while the phone fills  (Samsung reference)
-  camera   labels [{text, sub, x, y, to:[x,y]}]: thin line from the label to a point of the photo (0-1 of the photo)
+  camera   labels [{text, sub, x, y, to:[x,y], via:[[x,y]]}]: line from the centre of the lens (0-1 of the
+           photo, after crop) to its label; via = bend points that take the line around another lens
   around   title, labels (up to 8): short labels placed around the phone ("Connectivity" shot)
 """
 import argparse
@@ -148,15 +149,24 @@ def frame(s, t):
             q = ease((t - 0.45 - 0.35 * i) / 0.4)
             if q <= 0:
                 continue
-            ex, ey = (l["to"][0] - .5) * ph.width, (l["to"][1] - .5) * ph.height
-            tx, ty = px + ex * math.cos(a) + ey * math.sin(a), py - ex * math.sin(a) + ey * math.cos(a)
+            pts = []
+            for u, v in [l["to"]] + l.get("via", []):
+                ex, ey = (u - .5) * ph.width, (v - .5) * ph.height
+                pts.append((px + ex * math.cos(a) + ey * math.sin(a), py - ex * math.sin(a) + ey * math.cos(a)))
             lx, ly = l["x"] * W, l["y"] * H
-            sy = ly + big.height * 0.55 + (small.height * 0.9 if l.get("sub") else 0)
-            ink = C.rgb(s.get("ink", "#FFFFFF"))
-            dr.line((tx, ty, tx, ty + (sy - ty) * q), fill=ink + (255,), width=5)
-            if q > 0.98:
-                dr.line((min(tx, lx), sy, max(tx, lx), sy), fill=ink + (255,), width=5)
-            dr.ellipse((tx - 12, ty - 12, tx + 12, ty + 12), fill=ink + (255,))
+            sy = ly + big.height * 0.55 + (small.height * 1.05 if l.get("sub") else 0)
+            pts += [(pts[-1][0], sy), (lx, sy)]
+            ink = C.rgb(s.get("ink", "#FFFFFF")) + (255,)
+            left = q * sum(math.dist(m, n) for m, n in zip(pts, pts[1:]))      # the line grows from the lens to the label
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                seg = math.dist((x0, y0), (x1, y1))
+                k = min(1, left / seg) if seg else 0
+                if k <= 0:
+                    break
+                dr.line((x0, y0, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k), fill=ink, width=5)
+                left -= seg
+            tx, ty = pts[0]
+            dr.ellipse((tx - 13, ty - 13, tx + 13, ty + 13), fill=ink)
             put(cv, wipe(big, (t - 0.65 - 0.35 * i) / 0.4), lx, ly)
             put(cv, wipe(small, (t - 0.8 - 0.35 * i) / 0.4), lx, ly + big.height * 0.8)
     elif m == "around":
