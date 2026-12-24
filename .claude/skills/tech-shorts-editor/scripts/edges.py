@@ -51,6 +51,16 @@ def refine(img, a, prob, y0, ty, face, plate=None, key=True):
         skin = skin * g; face = dict(face, face=skin, ear=face["ear"] * g)
     mid, eL, eR = ear_tops(face["ear"], skin, ty); et = np.where(np.arange(w) < mid, eL, eR).astype(np.float32)[None]; ear = np.arange(h, dtype=np.float32)[:, None] - et
     black = float(np.percentile(l[(hair > .9) & (row < 200) & (row > 40)], 4)) if ((hair > .9) & (row < 200) & (row > 40)).any() else .1
+    only = np.ones((h, w), np.float32); X = np.arange(w)
+    if key:                                            # the chair can also show beside the hair just above the ear: going down to the ear, the outline of the hair only goes inwards
+        full = ramp(blur(np.clip(hair + skin, 0, 1), 2.6), .46, .74)
+        for e, sg in ((int(eL), -1), (int(eR), 1)):
+            q0, q1, q2 = max(0, e - 135), min(h - 80, e + 8), min(h - 40, e + 60); side = (X - mid) * sg; out = lambda M: np.where(M.any(1), np.where(M, side[None], -1).max(1), -1).astype(np.float32)
+            xo = out(full[q0:q1] > .5); xb = float(np.median(out(skin[e + 6:e + 32] > .5)))
+            if (xo < 60).any() or xb < 60: continue
+            xo = np.array([np.median(xo[max(0, z - 3):z + 4]) for z in range(len(xo))]); xa = float(np.median(xo[:22])); t = ramp(np.arange(q1 - q0, dtype=np.float32), 22, 122); lim_ = np.minimum(xa + (min(xb, xa) - xa) * t + 5 * (1 - t), np.minimum.accumulate(xo) + 2); m_ = lim_[22:]
+            lim_[22:] = np.convolve(np.pad(m_, 5, "edge"), np.ones(11) / 11, "valid"); lim_ = np.concatenate([lim_, np.full(q2 - q1, lim_[-1])]); lim_[:22] = 1e4; only[q0:q2] *= 1 - ramp(side[None] - lim_[:, None], -1, 3)
+        hair = hair * only
     # 1 ears, jaw, neck and collar: the outline of the face model, smoothed, a hair's breadth inside
     x0, b0, sz = face["box"]; inbox = np.zeros((h, w), np.float32); inbox[b0:b0 + sz - 12, x0 + 12:x0 + sz - 12] = 1
     z = l[cloth > .9]; light = len(z) > 500 and np.median(z) > .38; mc = np.maximum(cloth, face["cloth"])
@@ -58,7 +68,7 @@ def refine(img, a, prob, y0, ty, face, plate=None, key=True):
     else: mc = mc * (1 - inbox) + np.maximum(face["cloth"], cloth * ramp(row, 760, 800)) * inbox; shirt = face["cloth"]
     fm = np.clip(skin + shirt + hair * (1 - ramp(ear, 6, 34)), 0, 1); n, lab, st, _ = cv2.connectedComponentsWithStats((fm > .5).astype(np.uint8))
     if n > 2: fm = fm * (cv2.dilate((lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8), K(5)))
-    ei = .13 * blur(cv2.dilate((face["ear"] > .4).astype(np.float32), K(15)), 3); fs = ramp(blur(fm, 2.6), .46 + ei, .74 + ei); s1 = blur(l, 1.0); X = np.arange(w)
+    ei = .13 * blur(cv2.dilate((face["ear"] > .4).astype(np.float32), K(15)), 3); fs = ramp(blur(fm, 2.6), .46 + ei, .74 + ei); s1 = blur(l, 1.0)
     for e, sg in ((int(eL), -1), (int(eR), 1)):        # a thin dark line outside the ear is the chair: nothing dark stays outside the last lit pixel of a row
         half = np.zeros((1, w), bool); half[0, slice(0, mid) if sg < 0 else slice(mid, w)] = True; er = (face["ear"] > .5) & half; rr = np.where(er.sum(1) > 3)[0]; rr = rr[(rr > e - 25) & (rr < e + 220)]
         if len(rr) < 60: continue
@@ -81,6 +91,7 @@ def refine(img, a, prob, y0, ty, face, plate=None, key=True):
     else:                                              # colourful wall: smooth outline of the hair, what is bright or strongly coloured at the border is not hair
         s2 = blur(img, .8); sat = s2.max(2) - s2.min(2); ring = (1 - blur(cv2.erode(ph, K(61)).astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5))
         top = np.minimum(a, 1 - ramp(D, 5, 11)) * (1 - ring * np.maximum(ramp(s2 @ LUM, black + .22, black + .36), ramp(sat, .15, .25))); top = ramp(blur(cv2.medianBlur((top * 255).astype(np.uint8), 9).astype(np.float32) / 255, 2.6), .22, .86)
+    top = top * only
     top = np.maximum(top * reach, ramp(blur(np.clip(skin + hair * ramp(ear, -62, -30), 0, 1), 2.6), .46, .74))
     if same is not None: top = top * (1 - same * (1 - blur(cv2.erode(ph, K(41)).astype(np.float32), 4)))
     t = ramp(ear, -16, 6); a = top * (1 - t) + low * t

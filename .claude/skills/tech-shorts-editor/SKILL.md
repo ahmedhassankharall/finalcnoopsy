@@ -387,6 +387,8 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   Needs `PERSON_MODEL`, `FACE_MODEL` (resnet34.onnx from the release "weights" of github.com/yakhyo/face-parsing; ears, jaw and neck follow its outline, never colour guesses:
   a dark beard and a black chair cannot be told apart by colour) and `short.py plate`. `matte.json`: `"key": 0` for a colourful room behind the hair (iOS 27.3.1).
   Before `matte`: `scripts/zoom.py OUT.jpg t1 t2 ..` in the video folder shows recorded frame, cut-out on lime and on dark, from the head to the collar. Check at least 4 moments per video.
+  After `matte`: `scripts/matte_check.py DIR OUT.jpg 32` shows 32 moments of the finished cut-out; look at every one (ears, jaw, hair above the ears) before sending a video.
+  Only some parts wrong: `short.py matte 4 3 5` does parts 3 and 5 of 8 again.
 - A caption must say what the voice says (voice "20 se 100%" is not "Full charge").
 - **Selfie recordings are mirrored:** shirt logos read backwards ("adidas"). Flip the speaker horizontally (`"flip": 1` in matte.json); check any writing on the shirt.
 

@@ -3,7 +3,7 @@ Every video is one folder with a scenes.py; run from that folder:
   python short.py cut                 raw video -> head.mp4 (kept ranges only, graded)      needs segs.json
   python short.py plate               optional, fixed camera with a busy room: learns the empty room for cleaner hair edges
   python short.py grade               measures the colours of this recording -> grade.json (matte.json: tone, clothes, flip; see grade.py)
-  python short.py matte [workers]     cut the speaker out of every frame                     needs RVM_MODEL (rvm_mobilenetv3_fp32.onnx)
+  python short.py matte [workers [parts]]     cut the speaker out of every frame                     needs RVM_MODEL (rvm_mobilenetv3_fp32.onnx)
                                      and PERSON_MODEL (MediaPipe selfie_multiclass_256x256.tflite, pip ai-edge-litert) and FACE_MODEL (edges.py): remove the chair
   python short.py shots OUT t1 t2 ..  still pictures; t = raw time of the voice, "end" = closing sheet (works before `matte`)
   python short.py render OUT.mp4 [n..]  full video, or only parts n.. of 12 again
@@ -384,13 +384,19 @@ def mjob(x):
     for p in (A, F): p.stdin.close(); assert p.wait() == 0
     return ms
 
-def matte(k=4):
+def matte(k=4, only=()):
     n = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", "head.mp4"], capture_output=True, text=True).stdout.strip().strip(","))
     c = 8; b = [n * i // c for i in range(c + 1)]
-    with Pool(k) as p: ms = sum(p.map(mjob, [(i, b[i], b[i + 1]) for i in range(c)], chunksize=1), [])
+    if only:                                           # do some of the 8 parts again, keep the others
+        for i in set(range(c)) - set(only):
+            for t, f in (("a", "matte_a.mp4"), ("f", "matte_fg.mp4")): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f, "-vf", f"trim=start_frame={b[i]}:end_frame={b[i + 1]},setpts=PTS-STARTPTS", "-c:v", "libx264", "-crf", "9", "-preset", "veryfast", "-g", "15", "-pix_fmt", "yuv444p", f"mt_{t}{i:02d}.mp4"], check=True)
+        with Pool(k) as p: p.map(mjob, [(i, b[i], b[i + 1]) for i in only], chunksize=1)
+    else:
+        with Pool(k) as p: ms = sum(p.map(mjob, [(i, b[i], b[i + 1]) for i in range(c)], chunksize=1), [])
     for t, o in (("a", "matte_a.mp4"), ("f", "matte_fg.mp4")):
         Path("mt.txt").write_text("".join(f"file 'mt_{t}{i:02d}.mp4'\n" for i in range(c))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", "mt.txt", "-c", "copy", o], check=True)
         for i in range(c): os.remove(f"mt_{t}{i:02d}.mp4")
+    if only: return print("parts", *only)
     pos = []
     for o, (a, e) in zip(STARTS, SEGS):               # one framing per kept range: no drifting, small natural movement stays
         z = np.array(ms[round(o * FPS):max(round(o * FPS) + 1, round((o + e - a) * FPS))]) if round(o * FPS) < len(ms) else np.array(ms[-1:]); pos.append([float(np.median(z[:, 0])), float(np.median(z[:, 1]))])
@@ -442,7 +448,7 @@ if __name__ == "__main__":
     if c == "cut": cut()
     elif c == "plate": room()
     elif c == "grade": grade()
-    elif c == "matte": matte(int(sys.argv[2]) if len(sys.argv) > 2 else 4)
+    elif c == "matte": matte(int(sys.argv[2]) if len(sys.argv) > 2 else 4, [int(x) for x in sys.argv[3:]])
     elif c == "shots":
         F = Film(); sheet_frames(F.m); o = Path(sys.argv[2]); o.mkdir(exist_ok=True)
         for sc in F.sc:
