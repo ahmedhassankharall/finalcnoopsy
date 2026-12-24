@@ -177,6 +177,30 @@ SFX entry: `{"t": 4.06, "name": "pop"}` (optional `"db"`). The script already pl
 - Frames at 0.3 s, 2 s, each card type used, one B-roll, the last 2 s: text inside the frame,
   nothing over the face, no two cards overlapping, no empty boxes (missing glyphs).
 
+### Never again: every mistake the user (or a check) has found so far
+Go through this list for EVERY video before it is sent ("must save in our rules so we don't make these mistakes every time", user, 24 December 2026).
+
+| # | Mistake | Check / tool |
+|---|---|---|
+| 1 | Phone screens, apps, icons or chips drawn by us instead of real ones | every picture has a source in SOURCES.md; "Real screenshots only" below |
+| 2 | E-mail, name, phone or account number, Wi-Fi name, address, licence plate, serial number readable in a screenshot | look at every screenshot enlarged; `scripts/blur_details.py`, also when it is only half a second on screen |
+| 3 | A person other than the user (photo, profile picture, reflection, transition frame) | contact sheet with one frame per second, all pictures in `a/` |
+| 4 | Bits of the chair or the wall at ears, hair, neck; ear or hair cut away; light spots above the ear | `matte_check.py` (40 moments), `ear_check.py` (whole video), `ear_pairs.py` (original next to cut-out) |
+| 5 | Outline of the head flickers | `jump_check.py`: every jump over about 8 px is looked at |
+| 6 | Fingers with dark lines, cut tips, stretched stripes | `hand_moments.py`, then those frames in full size |
+| 7 | Shalwar or anything below the shirt visible, mirrored writing on the shirt | frames with the speaker, `"flip"` |
+| 8 | Face too dark, too yellow or washed out | one graded frame next to the approved one (tone 1) |
+| 9 | Wrong number on screen, or voice and screen say different things | `numbers_check.py`, all numbers in words, maker's page |
+| 10 | Repeated words, half sentences, long pauses | read the transcript of the FINISHED file |
+| 11 | Scene starts with an empty upper half; text too short on screen | `timing_check.py`, `layout_check.py` |
+| 12 | Callout on the wrong lens, black outline on callout lines, caption not between the two windows | frames of every camera scene and every split scene |
+| 13 | Price note in the middle of the video | only on the closing sheet |
+| 14 | Another channel's logo, watermark or burned-in text in a clip | contact sheet |
+| 15 | Sound too loud or disturbing | -14 LUFS, true peak under -1.5 dB, approved sound recipe |
+| 16 | Videos sent one by one, or before all checks are done | whole batch in one message |
+
+A flaw found in one video is looked for in all others of the batch, and the check for it goes into this table.
+
 ## 8. Landscape footage in a vertical video
 
 The user films landscape (talking head and B-roll) and publishes vertical. `cut` keeps the whole
@@ -391,6 +415,12 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   `matte` skips the frames of "full" scenes (no speaker there); after changing scenes run it again (render stops with a message). `"ds": 0.4` is enough for the white wall.
   After `matte`: `scripts/matte_check.py DIR OUT.jpg 32` shows 32 moments of the finished cut-out; look at every one (ears, jaw, hair above the ears) before sending a video.
   `scripts/speaker_check.py` (in the video folder) proves that the speaker is there in every frame of his scenes.
+  Every frame, not samples: `scripts/ear_check.py DIR` (dark bump of the chair above an ear, light spots beside the hair) and `scripts/jump_check.py DIR` (outline jumps from one frame to the
+  next), 10 to 30 s each; look at what they list with `scripts/ear_pairs.py DIR OUT.jpg t1 t2 ..` (original | cut-out, both ears). A few single frames with 5 to 7 px are normal.
+  How ears are found (24 December 2026): skin has far more red than blue (0.11 to 0.32), chair, wall, mesh and rim have none, so the colour completes an ear the face model misses in front of the black chair;
+  a tilted head has its ears at different heights; hair only goes inwards on its way down to the ear, so where the chair is right behind it the line of the free hair above goes on to the ear; a colourful
+  room (wooden post) needs `R - 2G + B`: the ear is pinkish, wood is yellowish. New edge code: save difficult moments with `edge_inputs.py`, compare old and new with `edge_compare.py`; frames that
+  were good must stay the same (change below 20).
   Only some parts wrong: `short.py matte 4 3 5` does parts 3 and 5 of 8 again.
 - **Check every spoken number in words:** the speech model writes wrong digits for Urdu numbers (heard "RM 5,699", said was "unsath sau ninanway" = 5,999). Run
   `scripts/numbers_check.py` and compare all prices and specs on screen with it and with the maker's page. If the voice itself is wrong, show the right number large with
@@ -409,6 +439,10 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   (real iPhone and Galaxy screens for every step, images at content.sds.modeaondemand.com, needs a rogers.com referer), samsung.com support pages, developer.samsung.com/one-ui-beta, newsrooms, review
   sites (crop out their logo, credit them). Not usable: AI-made "screenshots" of blog sites, pictures with faces (profile photos, wallpapers with people). Sources of a batch go into SOURCES.md and as
   a credit line into the video description. Example: `reference/bulk-builds/batch_dec24/ios_27_3_1/scenes.py`.
+- **Blur personal details (user, 24 December 2026: "if there will be email or specific detail of someone must blur them"):** in every screenshot, photo and clip blur e-mail addresses, names and photos of
+  people, phone numbers, account, order, IMEI and serial numbers, Wi-Fi names and passwords, addresses, maps with a home position, chat texts and licence plates. `scripts/blur_details.py PICTURE x0,y0,x1,y1 ..`
+  (averages the text away, soft border, keeps the original outside of `a/`; originals never go into the repo). Open every new screenshot enlarged before it is used: small Wi-Fi names in a Quick Panel count too.
+  Names that belong to the topic (phone, app, company, the network operator in the status bar) stay.
 - **Send a batch together (user, 24 December 2026: "send me all videos once, no need to rush, I want quality with perfection"):** do not send finished videos one by one. Check all, then
   send all in one message.
 - **Before the long run, always:** `scripts/timing_check.py` (no scene may start with an empty graphics area, nothing shorter than 0.75 s to read, something new at least every 3.2 s) and
