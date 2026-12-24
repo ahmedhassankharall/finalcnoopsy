@@ -1,10 +1,13 @@
 """Clean cut-out edges of the speaker: no chair, no bits of the old room, no light rim of the old wall around the hair.
-refine(img, a, prob, y0, ty, plate) -> (rgb, alpha); img = recorded frame 0..1 (not graded), a = alpha of the matting model,
-prob = class probabilities of the person model (256 px, crop 1080 x 1080 from row y0), ty = top of the head, plate = (empty room, known) or None."""
+Ears, jaw and neck come from a face-parsing model (FACE_MODEL, see `parse`), hair from brightness against the white wall, shirt from the matting model.
+refine(img, a, prob, y0, ty, face, plate) -> (rgb, alpha); img = recorded frame 0..1 (not graded), a = alpha of the matting model,
+prob = class probabilities of the person model (256 px, crop 1080 x 1080 from row y0), ty = top of the head, face = result of `parse`, plate = (empty room, known) or None."""
 import cv2
 import numpy as np
 cv2.setNumThreads(1)
+LUM = np.array([.299, .587, .114], np.float32)
 ramp = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1)
+K = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
 def blur(x, s):
     if s < 6: return cv2.GaussianBlur(x, (0, 0), s)
     h, w = x.shape[:2]; return cv2.resize(cv2.GaussianBlur(cv2.resize(x, (w // 4, h // 4), interpolation=cv2.INTER_AREA), (0, 0), s / 4), (w, h), interpolation=cv2.INTER_LINEAR)
@@ -14,71 +17,79 @@ def guided(I, p, r, eps):
     box = lambda x: cv2.blur(x, (2 * r + 1, 2 * r + 1)); mi, mp = box(I), box(p); a = (box(I * p) - mi * mp) / (box(I * I) - mi * mi + eps); b = mp - a * mi
     return np.clip(box(a) * I + box(b), 0, 1)
 
-_MEM = {}                                              # picture, alpha and chair of the frame before
-_LAST = []                                             # ear rows of the last frames
-def ear_tops(skin, ty):
-    """(middle column, ear row left, ear row right): up from the widest part of the ears until the face gets narrow; steadied over the last frames"""
-    h, w = skin.shape; r0, r1 = ty + 262, min(h, ty + 560); m = skin[r0:r1] > .5; mid = int(np.median(np.where(m.any(0))[0])) if m.any() else w // 2; T, J = [], []
-    for side in (m[:, :mid][:, ::-1], m[:, mid:]):
-        x = np.where(side.any(1), side.shape[1] - 1 - np.argmax(side[:, ::-1], 1), 0).astype(np.float32); x = np.convolve(np.pad(x, 4, "edge"), np.ones(9) / 9, "valid"); k = 60 + int(np.argmax(x[60:210]))
-        lo = np.where(x[:k] < x[k] - 10)[0]; T.append(262 + (int(lo[-1]) if len(lo) else 0)); J.append(len(lo) > 0 and T[-1] > 285)
-    d = float(np.mean([t for t, j in zip(T, J) if j])) if any(J) else 340.; T = [t if j else d for t, j in zip(T, J)]
-    if abs(T[0] - T[1]) > 60: T = [d, d]
-    _LAST.append(T); del _LAST[:-9]; T = np.median(np.array(_LAST), 0); return mid, ty + float(T[0]), ty + float(T[1])
+def parse(ses, img, ty, cx, size=880):
+    """face, ears, hair and cloth probabilities in full-frame size. Model: resnet34.onnx of github.com/yakhyo/face-parsing (release "weights", BiSeNet, 19 CelebAMask classes)"""
+    h, w = img.shape[:2]; x0, y0 = int(np.clip(cx - size / 2, 0, w - size)), int(np.clip(ty - 60, 0, h - size)); z = cv2.resize(img[y0:y0 + size, x0:x0 + size], (512, 512), interpolation=cv2.INTER_AREA)
+    y = ses.run(["output"], {"input": ((z - np.array([.485, .456, .406], np.float32)) / np.array([.229, .224, .225], np.float32)).transpose(2, 0, 1)[None].astype(np.float32)})[0][0]
+    y = np.exp(y - y.max(0)); y /= y.sum(0); o = {}
+    for n, k in dict(face=(1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14), ear=(7, 8), hair=(17,), cloth=(16,)).items():
+        m = np.zeros((h, w), np.float32); m[y0:y0 + size, x0:x0 + size] = cv2.resize(y[list(k)].sum(0), (size, size), interpolation=cv2.INTER_CUBIC).clip(0, 1); o[n] = m
+    o["box"] = (x0, y0, size); return o
 
-def refine(img, a, prob, y0, ty, plate=None, key=True, jaw_=False):
-    h, w = a.shape; row = (np.arange(h, dtype=np.float32) - ty)[:, None]; l = img @ np.array([.299, .587, .114], np.float32); a = a.copy()
+_MEM = {}                                              # picture and alpha of the frame before, ear rows of the last frames
+def ear_tops(ear, face, ty):
+    """(middle column, ear row left, ear row right), steadied over the last frames"""
+    c = np.where((face[ty + 250:ty + 520] > .5).any(0))[0]; mid = int(np.median(c)) if len(c) else ear.shape[1] // 2; T = []
+    for m in (ear[ty + 230:ty + 640, :mid], ear[ty + 230:ty + 640, mid:]):
+        r = np.where((m > .5).sum(1) > 3)[0]; T.append(230 + int(r[0]) if len(r) > 40 else None)
+    if None not in T and abs(T[0] - T[1]) > 40: T = [min(T)] * 2                 # head turned: one ear is mostly hidden
+    k = [t for t in T if t is not None]; d = float(np.mean(k)) if k else 340.; L = _MEM.setdefault("ears", []); L.append([d if t is None else t for t in T]); del L[:-9]
+    T = np.median(np.array(L), 0); return mid, ty + float(T[0]), ty + float(T[1])
+
+def refine(img, a, prob, y0, ty, face, plate=None, key=True):
+    h, w = a.shape; row = (np.arange(h, dtype=np.float32) - ty)[:, None]; l = img @ LUM; rvm = a = a.astype(np.float32).copy()
     small = cv2.resize(img, (w // 4, h // 4), interpolation=cv2.INTER_AREA); old = _MEM.get("small")
-    if old is None or old.shape != small.shape or np.abs(old - small).mean() > .035: _MEM.clear(); _LAST.clear()         # a cut: forget the frame before
+    if old is None or old.shape != small.shape or np.abs(old - small).mean() > .035: _MEM.clear()                        # a cut: forget the frame before
     up = lambda p: cv2.copyMakeBorder(cv2.resize(p.astype(np.float32), (1080, 1080), interpolation=cv2.INTER_CUBIC).clip(0, 1), y0, h - 1080 - y0, 0, 0, cv2.BORDER_REPLICATE)
-    hair, skin, cloth = up(prob[..., 1]), up(prob[..., 2] + prob[..., 3]), up(prob[..., 4]); K = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
-    # 1 the chair is blue-black and darker than the hair; colour decides beside the ears, the class map below them
-    mid, eL, eR = ear_tops(skin, ty); et = np.where(np.arange(w) < mid, eL, eR).astype(np.float32)[None]; black = float(np.percentile(l[(hair > .9) & (row < 200) & (row > 40)], 4)); ear = np.arange(h, dtype=np.float32)[:, None] - et      # rows below the top of the ear of that side
-    soft = blur(img, 2.5); br = soft[..., 2] - soft[..., 0]; sl = blur(l, 2.0); s1 = blur(l, 1.0); body = (skin > .5).astype(np.uint8); rim = 1 - cv2.erode(body, K(61)); thin = 1 - cv2.erode(body, K(45))
-    was = cv2.dilate(_MEM["chair"], K(5)) > 0 if "chair" in _MEM else np.zeros((h, w), bool)
-    c = (((br > .026) & (sl < black + .085) | was & (br > .010) & (sl < black + .13)) & (ear > -110) & (ear < 300) & (cloth < .5) & (rim > 0)).astype(np.uint8); c = cv2.morphologyEx(c, cv2.MORPH_OPEN, K(7)); n, lab, st, _ = cv2.connectedComponentsWithStats(c)
-    for i in range(1, n):
-        if st[i, 4] < (70 if (was & (lab == i)).any() else 350) or st[i, 1] + st[i, 3] < et[0, st[i, 0] + st[i, 2] // 2] - 25: c[lab == i] = 0        # a small spot or one that ends above the ear is hair
-    weak = (((s1 < black + .10) & (br > -.012) | (s1 < black + .035) | was & (s1 < black + .12)) & (ear > 4) & (ear < 215) & (cloth < .6) & (thin > 0)).astype(np.uint8)
-    beard = (skin > .9) & (ear > 60) & (ear < 260) & (s1 < black + .20) & (thin == 0); ref = float(np.median(br[beard])) if beard.sum() > 300 else -.05           # beside the jaw: dark and clearly bluer than the beard
-    jaw = ((ear > 140) & (ear < 285) & (thin > 0) & (cv2.dilate((cloth > .3).astype(np.uint8), K(25)) == 0) & (s1 < black + .13) & (br > max(ref + .035, -.034))).astype(np.uint8); weak = weak | cv2.morphologyEx(jaw, cv2.MORPH_OPEN, K(3)) * int(bool(jaw_)); n, lab = cv2.connectedComponents(weak | (c & (ear > 4))); hit = np.zeros(n, bool)
-    hit[np.unique(lab[(c > 0) & (lab > 0)])] = True; hit[np.unique(lab[(cv2.erode(body, K(17)) == 0) & (weak > 0)])] = True; hit[0] = False; c = c | hit[lab].astype(np.uint8)
-    _MEM["chair"] = c.copy(); chair = guided(l, cv2.dilate(c, K(9)).astype(np.float32), 4, 4e-4); chair = ramp(chair, .35, .7) * ramp(ear, -10, 4)       # above the ear only the outline below decides (side hair can look blue too)
-    keep = np.clip(skin + cloth + hair * (1 - ramp(ear, 0, 40)), 0, 1); keep = guided(l, ramp(keep, .25, .75), 5, 6e-4); keep = ramp(keep, .30, .70)
-    a *= np.minimum(1 - ramp(ear, -70, -10) * (1 - keep), 1 - chair)
-    # 2 white wall, dark hair: brightness decides around the hair, hair by hair (also inside loose locks)
-    near = cv2.dilate(((hair > .5) & (ear < 0)).astype(np.uint8), K(41)); inner = cv2.erode(((hair + skin) > .5).astype(np.uint8), K(91)); zone = blur(near.astype(np.float32), 4) * (1 - blur(inner.astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5)) * (1 - ramp(ear, -45, 0))
-    if not key:                                       # colourful wall: what is bright or strongly coloured at the border is not hair
-        s2 = blur(img, .8); sat = s2.max(2) - s2.min(2); a = a * (1 - zone * np.maximum(ramp(s2 @ np.array([.299, .587, .114], np.float32), black + .22, black + .36), ramp(sat, .15, .25)))
-    else:
-        far = cv2.erode((a < .02).astype(np.float32), K(9)); m = blur(far, 30); wall = np.where(m > .01, blur(l * far, 30) / np.maximum(m, .01), .8); dark = float(np.percentile(l[(hair > .9) & (row < 200) & (row > 40)], 60))
-        k = ramp((wall - l) / np.maximum(wall - dark, .2), .16, .80); a = a * (1 - zone) + np.where(a > .02, k, np.minimum(k, blur((a > .1).astype(np.float32), 8) * 3)) * zone
-    # where the chair touches the hair above the ear, the hair runs straight down to the ear
-    for e, sg in ((int(eL), -1), (int(eR), 1)):
-        half = (slice(None), slice(0, mid)) if sg < 0 else (slice(None), slice(mid, w)); X = np.arange(w, dtype=np.float32)
-        if c[max(0, e - 110):e + 60][half].sum() < 350 or e + 40 >= h: continue
-        out = lambda M: float(np.median([(mid - np.argmax(q[:mid])) if sg < 0 else (w - 1 - np.argmax(q[::-1]) - mid) for q in M]))
-        xa, xb = out(a[e - 84:e - 68] > .5), out(skin[e + 12:e + 36] > .5); t = ramp(np.arange(h, dtype=np.float32), e - 76, e - 4)[:, None]; lim = xa + (min(xa, xb) - xa) * t
-        cut = ramp((X[None] - mid) * sg - lim, 0, 4); top = np.arange(h)[:, None]; a = a * np.where((top > e - 76) & (top < e + 12), 1 - cut, 1)
-    # a thin dark line along the outside of the ear is the chair: outside the last lit skin pixel of a row nothing dark stays
-    for e, sg in ((int(eL), -1), (int(eR), 1)) if key else ():
-        r0, r1 = e + 4, min(h, e + 172); z = s1[r0:r1][(skin[r0:r1] > .8) & (rim[r0:r1] > 0) & ((np.arange(w) - mid)[None] * sg > 0)]; thr = max(black + .17, .70 * float(np.percentile(z, 75))) if len(z) > 200 else black + .19; lit = (s1[r0:r1] > thr) & (skin[r0:r1] > .35); any_ = skin[r0:r1] > .5; X = np.arange(w)
-        f = lambda M: np.where(M.any(1), np.where(M, (X - mid) * sg, -1).max(1), -1).astype(np.float32); xo, xs = f(lit), f(any_); ok_ = (xo > 60) & (xs - xo < 26)
-        if ok_.sum() < 40: continue
-        xo = np.array([np.median(xo[max(0, i - 6):i + 7]) for i in range(len(xo))]); cut = ramp((X[None] - mid) * sg - xo[:, None], 1, 4) * (1 - ramp(s1[r0:r1], thr - .02, thr + .05)) * ok_[:, None]; a[r0:r1] *= 1 - cut
-    # 3 what looks exactly like the empty room is the empty room
-    if plate is not None:
-        bg, ok = plate; n = ok.shape[0]; d = np.abs(blur(img[:n], 1.2) - blur(bg, 1.2)).max(2); same = np.where(ok, 1 - ramp(d, .05, .115), 0).astype(np.float32); same = cv2.medianBlur((same * 255).astype(np.uint8), 5).astype(np.float32) / 255
-        inside = blur(cv2.erode(((hair[:n] + skin[:n] + cloth[:n]) > .5).astype(np.uint8), K(41)).astype(np.float32), 4); a[:n] *= 1 - same * (1 - inside)
-    if not key: a = (a * (1 - zone) + ramp(blur(cv2.medianBlur((a * 255).astype(np.uint8), 9).astype(np.float32) / 255, 2.6), .22, .86) * zone).astype(np.float32)      # smooth outline instead of torn hair ends
-    # 4 pinholes in the skin and shirt border, then loose specks away from the body
-    a = np.where(ear > 0, cv2.morphologyEx(a.astype(np.float32), cv2.MORPH_CLOSE, K(7)), a).astype(np.float32)
-    if jaw_: a = np.where((ear > 90) & (ear < 300) & (cv2.dilate((cloth > .3).astype(np.uint8), K(15)) == 0), cv2.morphologyEx(a, cv2.MORPH_OPEN, K(11)), a)          # hair-thin leftover lines beside the jaw
+    body, cloth = up(prob[..., 2] + prob[..., 3]), up(prob[..., 4]); hair, skin = face["hair"], face["face"]
+    same = None
+    if plate is not None:                              # what looks exactly like the empty room is the empty room
+        bg, ok = plate; n = ok.shape[0]; d = np.abs(blur(img[:n], 1.2) - blur(bg, 1.2)).max(2); same = np.zeros((h, w), np.float32); q = np.where(ok, 1 - ramp(d, .05, .115), 0).astype(np.float32); same[:n] = cv2.medianBlur((q * 255).astype(np.uint8), 5).astype(np.float32) / 255
+    if not key:                                        # colourful room (a wooden post can look like an ear): only where the matting model and the room picture agree
+        g = ramp(blur(rvm, 1.0), .30, .75)
+        if same is not None: g = g * (1 - ramp(blur(same, 3), .25, .6) * (1 - ramp(blur(rvm, 2), .80, .95) * ramp(face["ear"], .4, .7)) * (1 - blur(cv2.erode((skin > .5).astype(np.uint8), K(61)).astype(np.float32), 4)))
+        skin = skin * g; face = dict(face, face=skin, ear=face["ear"] * g)
+    mid, eL, eR = ear_tops(face["ear"], skin, ty); et = np.where(np.arange(w) < mid, eL, eR).astype(np.float32)[None]; ear = np.arange(h, dtype=np.float32)[:, None] - et
+    black = float(np.percentile(l[(hair > .9) & (row < 200) & (row > 40)], 4)) if ((hair > .9) & (row < 200) & (row > 40)).any() else .1
+    # 1 ears, jaw, neck and collar: the outline of the face model, smoothed, a hair's breadth inside
+    x0, b0, sz = face["box"]; inbox = np.zeros((h, w), np.float32); inbox[b0:b0 + sz - 12, x0 + 12:x0 + sz - 12] = 1
+    z = l[cloth > .9]; light = len(z) > 500 and np.median(z) > .38; mc = np.maximum(cloth, face["cloth"])
+    if light: mc = mc * ramp(blur(l, 1.2), black + .10, black + .20); shirt = np.maximum(face["cloth"], mc)
+    else: mc = mc * (1 - inbox) + np.maximum(face["cloth"], cloth * ramp(row, 760, 800)) * inbox; shirt = face["cloth"]
+    fm = np.clip(skin + shirt + hair * (1 - ramp(ear, 6, 34)), 0, 1); n, lab, st, _ = cv2.connectedComponentsWithStats((fm > .5).astype(np.uint8))
+    if n > 2: fm = fm * (cv2.dilate((lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8), K(5)))
+    ei = .13 * blur(cv2.dilate((face["ear"] > .4).astype(np.float32), K(15)), 3); fs = ramp(blur(fm, 2.6), .46 + ei, .74 + ei); s1 = blur(l, 1.0); X = np.arange(w)
+    for e, sg in ((int(eL), -1), (int(eR), 1)):        # a thin dark line outside the ear is the chair: nothing dark stays outside the last lit pixel of a row
+        half = np.zeros((1, w), bool); half[0, slice(0, mid) if sg < 0 else slice(mid, w)] = True; er = (face["ear"] > .5) & half; rr = np.where(er.sum(1) > 3)[0]; rr = rr[(rr > e - 25) & (rr < e + 220)]
+        if len(rr) < 60: continue
+        r0, r1 = int(rr[0]) + 2, int(rr[-1]) + 1; sk = skin[r0:r1]; side = (X - mid)[None] * sg; zz = s1[r0:r1][er[r0:r1]]
+        if r1 - r0 < 40 or len(zz) < 300: continue
+        thr = max(black + .15, .66 * float(np.percentile(zz, 75))); f = lambda M: np.where(M.any(1), np.where(M, side, -1).max(1), -1).astype(np.float32); xo, xs = f((s1[r0:r1] > thr) & (sk > .35)), f(sk > .5); ok_ = (xo > 60) & (xs - xo < 30)
+        if ok_.sum() < 30: continue
+        q_ = np.arange(len(xo)); xo = np.interp(q_, q_[ok_], xo[ok_]); xo = np.array([np.median(xo[max(0, q - 9):q + 10]) for q in q_]); xo = np.convolve(np.pad(xo, 6, "edge"), np.ones(13) / 13, "valid") + 1.5
+        gone = np.interp(q_, [0, 10, len(q_) - 12, len(q_) - 1], [0, 1, 1, 0]) * ramp(xs - xo, 1, 4); gone = np.convolve(np.pad(gone, 6, "edge"), np.ones(13) / 13, "valid"); fs[r0:r1] *= 1 - ramp(side - xo[:, None], -1, 1.5) * np.minimum(1, gone * 1.6)[:, None]
+    # 2 shirt and hands: matting model inside the shirt / skin area of the person model; the dark chair is not a light shirt
+    dist = cv2.distanceTransform((skin < .5).astype(np.uint8), cv2.DIST_L2, 5); near = 1 - ramp(dist, 45, 85); near = near * blur(inbox, 4)
+    sh = ramp(guided(l, ramp(mc, .25, .75), 4, 6e-4), .30, .70); hand = ramp(blur(body, 2), .4, .7)
+    low = fs * near + np.maximum(rvm * np.maximum(sh, hand), fs * shirt) * (1 - near)
+    # 3 hair: strands may stand away from the head at the top, less and less down to the ear
+    ph = ((hair + skin) > .5).astype(np.uint8); D = cv2.distanceTransform(1 - ph, cv2.DIST_L2, 5); lim = np.interp(ear, [-190, -110, -50, 0], [48, 14, 4, 1]).astype(np.float32); reach = 1 - ramp(D, lim, lim + np.interp(ear, [-110, -40], [7, 2.5]).astype(np.float32))
+    if key:                                            # white wall, dark hair: brightness decides, hair by hair (also inside loose locks)
+        zone = blur((D < 40).astype(np.float32), 4) * (1 - blur(cv2.erode(ph, K(91)).astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5)); far = cv2.erode((a < .02).astype(np.float32), K(9)); m = blur(far, 30)
+        wall = np.where(m > .01, blur(l * far, 30) / np.maximum(m, .01), .8); dark = float(np.percentile(l[(hair > .9) & (row < 200) & (row > 40)], 60)); k = ramp((wall - l) / np.maximum(wall - dark, .2), .16, .80)
+        top = a * (1 - zone) + np.where(a > .02, k, np.minimum(k, blur((a > .1).astype(np.float32), 8) * 3)) * zone
+    else:                                              # colourful wall: smooth outline of the hair, what is bright or strongly coloured at the border is not hair
+        s2 = blur(img, .8); sat = s2.max(2) - s2.min(2); ring = (1 - blur(cv2.erode(ph, K(61)).astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5))
+        top = np.minimum(a, 1 - ramp(D, 5, 11)) * (1 - ring * np.maximum(ramp(s2 @ LUM, black + .22, black + .36), ramp(sat, .15, .25))); top = ramp(blur(cv2.medianBlur((top * 255).astype(np.uint8), 9).astype(np.float32) / 255, 2.6), .22, .86)
+    top = np.maximum(top * reach, ramp(blur(np.clip(skin + hair * ramp(ear, -62, -30), 0, 1), 2.6), .46, .74))
+    if same is not None: top = top * (1 - same * (1 - blur(cv2.erode(ph, K(41)).astype(np.float32), 4)))
+    t = ramp(ear, -16, 6); a = top * (1 - t) + low * t
+    # 4 loose specks away from the body
     n, lab, st, _ = cv2.connectedComponentsWithStats((a > .25).astype(np.uint8), connectivity=8)
-    if n > 2: a *= cv2.dilate((lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8), K(13))
+    if n > 2: a = a * cv2.dilate((lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8), K(13))
     # still parts keep the border of the frame before (no shimmer), moving parts do not
-    pic = blur(img, 1.5)
-    if "a" in _MEM: still = 1 - ramp(np.abs(pic - _MEM["pic"]).max(2), .012, .04); a = a + (_MEM["a"] - a) * .6 * still
+    a = a.astype(np.float32); pic = blur(img, 1.5)
+    if "a" in _MEM: still = 1 - ramp(np.abs(pic - _MEM["pic"]).max(2), .012, .04); a = a + (_MEM["a"] - a) * .6 * still * (1 - ramp(np.abs(_MEM["a"] - a), .2, .45))
     _MEM.update(small=small, pic=pic, a=a.copy())
     # 5 half-transparent border: colour comes from inside the body, never from the old wall
     a = np.where(a < .05, 0, ramp(a, .05, .97)).astype(np.float32); core = cv2.erode((a > .985).astype(np.float32), K(5)); out, tot = 0, 0

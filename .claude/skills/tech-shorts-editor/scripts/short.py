@@ -4,7 +4,7 @@ Every video is one folder with a scenes.py; run from that folder:
   python short.py plate               optional, fixed camera with a busy room: learns the empty room for cleaner hair edges
   python short.py grade               measures the colours of this recording -> grade.json (matte.json: tone, clothes, flip; see grade.py)
   python short.py matte [workers]     cut the speaker out of every frame                     needs RVM_MODEL (rvm_mobilenetv3_fp32.onnx)
-                                     and PERSON_MODEL (MediaPipe selfie_multiclass_256x256.tflite, pip ai-edge-litert): removes the chair
+                                     and PERSON_MODEL (MediaPipe selfie_multiclass_256x256.tflite, pip ai-edge-litert) and FACE_MODEL (edges.py): remove the chair
   python short.py shots OUT t1 t2 ..  still pictures; t = raw time of the voice, "end" = closing sheet (works before `matte`)
   python short.py render OUT.mp4 [n..]  full video, or only parts n.. of 12 again
 Folder: raw.mp4 (or a link), segs.json = [[start, end], ..] in raw seconds, a/ = pictures, scenes.py = PLATE, SCENES, SHEET (see `scene`).
@@ -318,9 +318,13 @@ _PM = None; _PR = (None, 0)
 def empty_room():
     if not Path("bgplate.npz").exists(): return None
     z = np.load("bgplate.npz"); return z["bg"].astype(np.float32) / 255, z["ok"]
+@lru_cache(1)
+def face_model():
+    import onnxruntime as ort; o = ort.SessionOptions(); o.intra_op_num_threads = 1; return ort.InferenceSession(os.environ["FACE_MODEL"], o, providers=["CPUExecutionProvider"])
 def clean_edges(b, p):
-    """new way: colours and edges from the recorded frame itself (edges.py)"""
-    import edges; person(b, p); a = p[0, 0]; y, a = edges.refine(np.frombuffer(b, np.uint8).reshape(RH, RW, 3).astype(np.float32) / 255, a, *_PR, measure((a * 255).astype(np.uint8))[0], empty_room(), key=conf("key", 1), jaw_=conf("jaw", 0)); return y.transpose(2, 0, 1)[None], a[None, None]
+    """new way: colours and edges from the recorded frame itself (edges.py); needs PERSON_MODEL and FACE_MODEL"""
+    import edges as E; person(b, p); a = p[0, 0]; ty, cx = measure((a * 255).astype(np.uint8)); x = np.frombuffer(b, np.uint8).reshape(RH, RW, 3).astype(np.float32) / 255
+    y, a = E.refine(x, a, *_PR, ty, E.parse(face_model(), x, ty, cx), empty_room(), key=conf("key", 1)); return y.transpose(2, 0, 1)[None], a[None, None]
 def person(b, p):
     """remove the chair and other things behind the neck: below the ears only hair, skin and clothes stay (PERSON_MODEL, optional)"""
     global _PM, _PR

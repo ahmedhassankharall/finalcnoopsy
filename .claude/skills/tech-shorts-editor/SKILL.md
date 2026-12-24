@@ -383,7 +383,9 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   HDR, most likely a smudged lens or light into the lens). Never brighten them. `matte.json` `"tone": 1` + `python short.py grade` = hair real black, shirt full colour,
   own soft curve for the skin, less yellow (`scripts/grade.py`, tone 1; tones 2 and 3 are too pale). `"tone": 0` for the recordings where the plain grade was already liked
   (iOS 27.3.1, Edge 70 Neo, One UI 9, V80); V80 pink shirt keeps its first look: `"clothes": "soft"`.
-- **Cut-out must be perfect (user's explicit wish, do not hurry):** no old wall through the hair, no chair beside ears, neck or jaw, no light rim. `scripts/edges.py` does it
-  (needs PERSON_MODEL and `short.py plate`). `matte.json`: `"key": 1` white wall (default), `"key": 0` colourful wall behind the hair (iOS 27.3.1); `"jaw": 1` only for hazy
-  recordings where the beard is clearly lighter than the chair (RedMagic, Honor), never for the others (it eats the jaw). Always check stills on lime AND dark, several times per video.
+- **Cut-out must be perfect (user's explicit wish, do not hurry):** no old wall through the hair, no chair beside ears, neck or jaw, no torn jaw line. `scripts/edges.py` does it.
+  Needs `PERSON_MODEL`, `FACE_MODEL` (resnet34.onnx from the release "weights" of github.com/yakhyo/face-parsing; ears, jaw and neck follow its outline, never colour guesses:
+  a dark beard and a black chair cannot be told apart by colour) and `short.py plate`. `matte.json`: `"key": 0` for a colourful room behind the hair (iOS 27.3.1).
+  Before `matte`: `scripts/zoom.py OUT.jpg t1 t2 ..` in the video folder shows recorded frame, cut-out on lime and on dark, from the head to the collar. Check at least 4 moments per video.
+- A caption must say what the voice says (voice "20 se 100%" is not "Full charge").
 - **Selfie recordings are mirrored:** shirt logos read backwards ("adidas"). Flip the speaker horizontally (`"flip": 1` in matte.json); check any writing on the shirt.
