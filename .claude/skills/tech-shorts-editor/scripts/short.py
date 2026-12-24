@@ -320,7 +320,7 @@ def empty_room():
     z = np.load("bgplate.npz"); return z["bg"].astype(np.float32) / 255, z["ok"]
 def clean_edges(b, p):
     """new way: colours and edges from the recorded frame itself (edges.py)"""
-    import edges; person(b, p); a = p[0, 0]; y, a = edges.refine(np.frombuffer(b, np.uint8).reshape(RH, RW, 3).astype(np.float32) / 255, a, *_PR, measure((a * 255).astype(np.uint8))[0], empty_room(), key=conf("key", 1)); return y.transpose(2, 0, 1)[None], a[None, None]
+    import edges; person(b, p); a = p[0, 0]; y, a = edges.refine(np.frombuffer(b, np.uint8).reshape(RH, RW, 3).astype(np.float32) / 255, a, *_PR, measure((a * 255).astype(np.uint8))[0], empty_room(), key=conf("key", 1), jaw_=conf("jaw", 0)); return y.transpose(2, 0, 1)[None], a[None, None]
 def person(b, p):
     """remove the chair and other things behind the neck: below the ears only hair, skin and clothes stay (PERSON_MODEL, optional)"""
     global _PM, _PR

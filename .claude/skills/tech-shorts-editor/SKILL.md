@@ -379,6 +379,11 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   false starts and doubled words. One raw file can hold several videos: split it by topic.
 - `scripts/short.py` is the current engine (vertical recordings, one folder per video, `scenes.py`); example `reference/bulk-builds/batch_dec24/`.
 - The user's scripts are sourced from ProPakistani, 9to5Mac, Android Authority and PhoneWorld; check facts and pictures there and on the makers' pages.
-- **Colour of the user's vertical recordings (24 Dec 2026):** they come out washed out (milky hair, face and shirt). Never brighten them. Grade per video with
-  `params` / `apply` of `scripts/grade_test.py`: hair to real black, natural brown skin (not orange), full shirt colour. Show one graded frame per video first.
-- **Selfie recordings are mirrored:** shirt logos read backwards ("adidas"). Flip the speaker horizontally; check any writing on the shirt.
+- **Colour of the user's vertical recordings (24 Dec 2026, approved: "perfect"):** many come out washed out (milky hair, face and shirt; not caused by compression or
+  HDR, most likely a smudged lens or light into the lens). Never brighten them. `matte.json` `"tone": 1` + `python short.py grade` = hair real black, shirt full colour,
+  own soft curve for the skin, less yellow (`scripts/grade.py`, tone 1; tones 2 and 3 are too pale). `"tone": 0` for the recordings where the plain grade was already liked
+  (iOS 27.3.1, Edge 70 Neo, One UI 9, V80); V80 pink shirt keeps its first look: `"clothes": "soft"`.
+- **Cut-out must be perfect (user's explicit wish, do not hurry):** no old wall through the hair, no chair beside ears, neck or jaw, no light rim. `scripts/edges.py` does it
+  (needs PERSON_MODEL and `short.py plate`). `matte.json`: `"key": 1` white wall (default), `"key": 0` colourful wall behind the hair (iOS 27.3.1); `"jaw": 1` only for hazy
+  recordings where the beard is clearly lighter than the chair (RedMagic, Honor), never for the others (it eats the jaw). Always check stills on lime AND dark, several times per video.
+- **Selfie recordings are mirrored:** shirt logos read backwards ("adidas"). Flip the speaker horizontally (`"flip": 1` in matte.json); check any writing on the shirt.
