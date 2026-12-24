@@ -370,15 +370,27 @@ def quick(t):
         f, p, r = rvm(_S, b, r)
     rd.kill(); a = (p[0, 0] * 255).round().astype(np.uint8); m = Image.fromarray(colour(f, a), "RGB").point(lift()); m.putalpha(tidy(Image.fromarray(a, "L"))); return (m, *measure(a))
 
+def needed(n):
+    """frames in which the speaker is on screen: scenes with layout "full" show no speaker, nothing to cut out there"""
+    F = Film(); o = np.zeros(n + 40, bool)
+    for i, sc in enumerate(F.sc):
+        if sc.layout != "full": o[max(0, int(F.st[i] * FPS) - 2):int(F.st[i + 1] * FPS) + 3] = True
+    return o[:n]
+
 def mjob(x):
-    k, f0, f1 = x; ses = session(); warm = min(10, f0); rd = reader((f0 - warm) / FPS, "head.mp4", RW, RH); r = ZERO; ms = []
+    k, f0, f1, need = x; ses = session(); warm = min(10, f0); rd = reader((f0 - warm) / FPS, "head.mp4", RW, RH); r = ZERO; ms = []
     enc = lambda p, pf: subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", pf, "-s", f"{RW}x{RH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-g", "15", "-threads", "1", "-pix_fmt", "yuv444p", p], stdin=subprocess.PIPE)
     A, F = enc(f"mt_a{k:02d}.mp4", "gray"), enc(f"mt_f{k:02d}.mp4", "rgb24")
     for i in range(f0 - warm, f1):
         b = rd.stdout.read(RW * RH * 3)
         if len(b) < RW * RH * 3: break
+        if not need[i:i + 11].any():                    # no speaker for a while: empty picture, the model starts fresh later
+            r = ZERO
+            if i >= f0: A.stdin.write(bytes(RW * RH)); F.stdin.write(bytes(RW * RH * 3)); ms.append(None)
+            continue
         f, p, r = rvm(ses, b, r)
-        if i >= f0:
+        if i >= f0 and not need[i]: A.stdin.write(bytes(RW * RH)); F.stdin.write(bytes(RW * RH * 3)); ms.append(None)
+        elif i >= f0:
             a = (p[0, 0] * 255).round().astype(np.uint8); A.stdin.write(a.tobytes()); F.stdin.write(colour(f, a).tobytes()); ms.append(measure(a))
     rd.kill()
     for p in (A, F): p.stdin.close(); assert p.wait() == 0
@@ -386,20 +398,21 @@ def mjob(x):
 
 def matte(k=4, only=()):
     n = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", "head.mp4"], capture_output=True, text=True).stdout.strip().strip(","))
-    c = 8; b = [n * i // c for i in range(c + 1)]
+    c = 8; b = [n * i // c for i in range(c + 1)]; need = needed(n)
     if only:                                           # do some of the 8 parts again, keep the others
         for i in set(range(c)) - set(only):
             for t, f in (("a", "matte_a.mp4"), ("f", "matte_fg.mp4")): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f, "-vf", f"trim=start_frame={b[i]}:end_frame={b[i + 1]},setpts=PTS-STARTPTS", "-c:v", "libx264", "-crf", "9", "-preset", "veryfast", "-g", "15", "-pix_fmt", "yuv444p", f"mt_{t}{i:02d}.mp4"], check=True)
-        with Pool(k) as p: p.map(mjob, [(i, b[i], b[i + 1]) for i in only], chunksize=1)
+        with Pool(k) as p: p.map(mjob, [(i, b[i], b[i + 1], need) for i in only], chunksize=1)
     else:
-        with Pool(k) as p: ms = sum(p.map(mjob, [(i, b[i], b[i + 1]) for i in range(c)], chunksize=1), [])
+        with Pool(k) as p: ms = sum(p.map(mjob, [(i, b[i], b[i + 1], need) for i in range(c)], chunksize=1), [])
     for t, o in (("a", "matte_a.mp4"), ("f", "matte_fg.mp4")):
         Path("mt.txt").write_text("".join(f"file 'mt_{t}{i:02d}.mp4'\n" for i in range(c))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", "mt.txt", "-c", "copy", o], check=True)
         for i in range(c): os.remove(f"mt_{t}{i:02d}.mp4")
     if only: return print("parts", *only)
     pos = []
     for o, (a, e) in zip(STARTS, SEGS):               # one framing per kept range: no drifting, small natural movement stays
-        z = np.array(ms[round(o * FPS):max(round(o * FPS) + 1, round((o + e - a) * FPS))]) if round(o * FPS) < len(ms) else np.array(ms[-1:]); pos.append([float(np.median(z[:, 0])), float(np.median(z[:, 1]))])
+        z = [m for m in ms[round(o * FPS):max(round(o * FPS) + 1, round((o + e - a) * FPS))] if m]; pos.append([float(np.median([m[0] for m in z])), float(np.median([m[1] for m in z]))] if z else None)
+    ok = [q for q in pos if q]; pos = [q or ok[0] for q in pos]; Path("matte_need.json").write_text(json.dumps([int(q) for q in need]))
     Path("pos.json").write_text(json.dumps(pos)); print(n, "frames")
 
 def cutjob(x):
@@ -427,7 +440,10 @@ def chunk(x):
     rd.close(); wr.stdin.close(); assert wr.wait() == 0
 
 def render(out, only):
-    F = Film(); sheet_frames(F.m); n = int(F.total * FPS); k = 12; b = [n * i // k for i in range(k + 1)]
+    F = Film(); sheet_frames(F.m)
+    if Path("matte_need.json").exists():
+        have = np.array(json.loads(Path("matte_need.json").read_text()), bool); lack = np.where(needed(len(have)) & ~have)[0]; assert not len(lack), f"scenes changed: the speaker is not cut out in frames {lack[0]}-{lack[-1]}, run matte again"
+    n = int(F.total * FPS); k = 12; b = [n * i // k for i in range(k + 1)]
     for sc in F.sc:                                    # unpack clips once, before the workers start
         for p in sc.parts:
             if p.draw.__qualname__.startswith("V."): p.draw(Image.new("RGBA", (W, H)), .01, INK)

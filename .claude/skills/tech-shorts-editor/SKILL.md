@@ -386,7 +386,9 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Cut-out must be perfect (user's explicit wish, do not hurry):** no old wall through the hair, no chair beside ears, neck or jaw, no torn jaw line. `scripts/edges.py` does it.
   Needs `PERSON_MODEL`, `FACE_MODEL` (resnet34.onnx from the release "weights" of github.com/yakhyo/face-parsing; ears, jaw and neck follow its outline, never colour guesses:
   a dark beard and a black chair cannot be told apart by colour) and `short.py plate`. `matte.json`: `"key": 0` for a colourful room behind the hair (iOS 27.3.1).
-  Before `matte`: `scripts/zoom.py OUT.jpg t1 t2 ..` in the video folder shows recorded frame, cut-out on lime and on dark, from the head to the collar. Check at least 4 moments per video.
+  Before `matte`: `scripts/precheck.py OUT.jpg 12` (12 moments on lime, head to collar) and `scripts/zoom.py OUT.jpg t1 t2 ..` (recorded frame next to the cut-out). Look at every
+  picture: hair above the ears, both ears, jaw, collar, no holes in the face. Lime is the hard test; in the video the ears are in front of the dark wall. Then start the long run.
+  `matte` skips the frames of "full" scenes (no speaker there); after changing scenes run it again (render stops with a message). `"ds": 0.4` is enough for the white wall.
   After `matte`: `scripts/matte_check.py DIR OUT.jpg 32` shows 32 moments of the finished cut-out; look at every one (ears, jaw, hair above the ears) before sending a video.
   Only some parts wrong: `short.py matte 4 3 5` does parts 3 and 5 of 8 again.
 - A caption must say what the voice says (voice "20 se 100%" is not "Full charge").
