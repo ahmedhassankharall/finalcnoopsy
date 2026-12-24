@@ -395,6 +395,9 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Check every spoken number in words:** the speech model writes wrong digits for Urdu numbers (heard "RM 5,699", said was "unsath sau ninanway" = 5,999). Run
   `scripts/numbers_check.py` and compare all prices and specs on screen with it and with the maker's page. If the voice itself is wrong, show the right number large with
   "Correct: *144Hz* hai, 120Hz nahi" (user's wish, 24 December 2026).
+- **Hands in the picture (24 December 2026):** the cut-out must keep hands whole. `edges.py` makes everything inside the body solid from the chest down (`solid`) and gives raised hands their own rule
+  (bare skin that is not face or neck, coming up from the chest), so there are no dark lines, stretched stripes or cut finger tips. Check it: `hand_moments.py` finds the for moments with much skin in the
+  lower part, `one_moment.py` makes one of them new: look at them full size; the 40-moment check only shows head to collar. Quick tests of edge code: save the inputs of `refine` for one moment and run it alone (1 s instead of 20 s).
 - **Real screenshots only (user, 24 December 2026: "why you are not using real pictures or screenshots of iPhone / Samsung UI"):** never draw a phone screen, app, icon or chip yourself when a
   real one exists. Use `scripts/real.py`: `SHOT` (screenshot or photo with bezel, fading bottom, lime marker / ring on the spoken word) and `STEPS` (step guide, one real screen per step). For claims show
   the maker's own page with the sentence marked (Apple security page). Where to find them: support.apple.com (cdsassets.apple.com, names like ios-27-iphone-17-pro-settings-..), Rogers device guides

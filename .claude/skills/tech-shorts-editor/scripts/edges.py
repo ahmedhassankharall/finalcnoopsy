@@ -37,6 +37,17 @@ def ear_tops(ear, face, ty):
     k = [t for t in T if t is not None]; d = float(np.mean(k)) if k else 340.; L = _MEM.setdefault("ears", []); L.append([d if t is None else t for t in T]); del L[:-9]
     T = np.median(np.array(L), 0); return mid, ty + float(T[0]), ty + float(T[1])
 
+def solid(low, rvm, pers, w, end):
+    """chest and hands: the border between a hand and the shirt is not an outline, and nothing is stretched below the last row of the person model (`end`).
+    Inside the body everything is solid; a hole stays only where the matting model really sees the wall (between arm and body)"""
+    h, W_ = low.shape; m = np.maximum(low, ramp(blur(pers, 2), .45, .7) * rvm)
+    if end < h:                                        # below the person model: the matting model alone, near the outline of the last row; the change is spread over 100 rows, so the sleeve has no step
+        last = cv2.dilate(m[end - 8:end - 7], np.ones((1, 121), np.uint8)); v = ramp(np.arange(h, dtype=np.float32), end - 110, end - 10)[:, None]; m = m * (1 - v) + rvm * np.maximum(last, 1 - ramp(np.arange(h, dtype=np.float32), end - 60, end - 10)[:, None]) * v
+    B = cv2.morphologyEx((m > .5).astype(np.uint8), cv2.MORPH_CLOSE, K(25)); B = cv2.copyMakeBorder(B, 1, 0, 1, 1, cv2.BORDER_CONSTANT, value=0); out = np.zeros((B.shape[0] + 2, B.shape[1] + 2), np.uint8); c = np.where(B[-1])[0]
+    if len(c): B[-1, c[0]:c[-1] + 1] = 1
+    cv2.floodFill(B, out, (0, 0), 2); inside = (B[1:, 1:-1] != 2).astype(np.float32); core = blur(cv2.erode(inside, K(7)), 1.5); m = np.maximum(m, core * ramp(blur(rvm, 2.5), .35, .75))
+    return low * (1 - w) + m * w
+
 def refine(img, a, prob, y0, ty, face, plate=None, key=True):
     h, w = a.shape; row = (np.arange(h, dtype=np.float32) - ty)[:, None]; l = img @ LUM; rvm = a = a.astype(np.float32).copy()
     small = cv2.resize(img, (w // 4, h // 4), interpolation=cv2.INTER_AREA); old = _MEM.get("small")
@@ -90,23 +101,29 @@ def refine(img, a, prob, y0, ty, face, plate=None, key=True):
     dist = cv2.distanceTransform((skin < .5).astype(np.uint8), cv2.DIST_L2, 5); near = 1 - ramp(dist, 45, 85); near = near * blur(inbox, 4)
     sh = ramp(guided(l, ramp(mc, .25, .75), 4, 6e-4), .30, .70); hand = ramp(blur(body, 2), .4, .7)
     low = fs * near + np.maximum(rvm * np.maximum(sh, hand), fs * shirt) * (1 - near)
+    hd = ((up(prob[..., 2]) > .5) & (rvm > .5) & (cv2.dilate((skin > .5).astype(np.uint8), K(9)) == 0)).astype(np.uint8); n, lab, st, _ = cv2.connectedComponentsWithStats(hd)          # a hand: bare skin that is not face or neck and comes up from the chest
+    hd = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 1500 and st[i, 1] + st[i, 3] > max(eL, eR) + 330]).astype(np.float32); HA = rvm * ramp(blur(hd, 3), .2, .5)
+    if hd.any(): cl = cv2.morphologyEx(np.maximum(low, HA).astype(np.float32), cv2.MORPH_CLOSE, K(15)); low = np.maximum(np.maximum(low, HA), np.minimum(cl, rvm) * blur(cv2.dilate(hd, K(21)), 4))          # no outline between finger and collar
+    low = solid(low, rvm, up(prob[..., 2:5].sum(-1)), ramp(ear, 235, 320), y0 + 1080)
     # 3 hair: strands may stand away from the head at the top, less and less down to the ear
-    ph = ((hair + skin) > .5).astype(np.uint8); D = cv2.distanceTransform(1 - ph, cv2.DIST_L2, 5); lim = np.interp(ear, [-190, -110, -50, 0], [48, 14, 4, 1]).astype(np.float32); reach = 1 - ramp(D, lim, lim + np.interp(ear, [-110, -40], [7, 2.5]).astype(np.float32))
+    ph = ((hair + skin) > .5).astype(np.uint8); D = cv2.distanceTransform(1 - ph, cv2.DIST_L2, 5); deep = cv2.distanceTransform(ph, cv2.DIST_L2, 5);          # deep = how far inside
+    lim = np.interp(ear, [-190, -110, -50, 0], [48, 14, 4, 1]).astype(np.float32); reach = 1 - ramp(D, lim, lim + np.interp(ear, [-110, -40], [7, 2.5]).astype(np.float32))
     if key:                                            # white wall, dark hair: brightness decides, hair by hair (also inside loose locks)
-        zone = blur((D < 40).astype(np.float32), 4) * (1 - blur(cv2.erode(ph, K(91)).astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5)); far = cv2.erode((a < .02).astype(np.float32), K(9)); m = blur(far, 30)
+        zone = blur((D < 40).astype(np.float32), 4) * (1 - blur((deep > 45.5).astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5)); far = cv2.erode((a < .02).astype(np.float32), K(9)); m = blur(far, 30)
         wall = np.where(m > .01, blur(l * far, 30) / np.maximum(m, .01), .8); dark = float(np.percentile(l[(hair > .9) & (row < 200) & (row > 40)], 60)); k = ramp((wall - l) / np.maximum(wall - dark, .2), .16, .80)
         top = a * (1 - zone) + np.where(a > .02, k, np.minimum(k, blur((a > .1).astype(np.float32), 8) * 3)) * zone
     else:                                              # colourful wall: smooth outline of the hair, what is bright or strongly coloured at the border is not hair
-        s2 = blur(img, .8); sat = s2.max(2) - s2.min(2); ring = (1 - blur(cv2.erode(ph, K(61)).astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5))
+        s2 = blur(img, .8); sat = s2.max(2) - s2.min(2); ring = (1 - blur((deep > 30.5).astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5))
         top = np.minimum(a, 1 - ramp(D, 5, 11)) * (1 - ring * np.maximum(ramp(s2 @ LUM, black + .22, black + .36), ramp(sat, .15, .25))); top = ramp(blur(cv2.medianBlur((top * 255).astype(np.uint8), 9).astype(np.float32) / 255, 2.6), .22, .86)
     top = top * only
     top = np.maximum(top * reach, ramp(blur(np.clip(skin + hair * np.maximum(ramp(ear, -62, -30), run * ramp(ear, -110, -90)), 0, 1), 2.6), .46, .74))
-    if same is not None: top = top * (1 - same * (1 - blur(cv2.erode(ph, K(41)).astype(np.float32), 4)))
+    if same is not None: top = top * (1 - same * (1 - blur((deep > 20.5).astype(np.float32), 4)))
     t = ramp(ear, -16, 6); a = top * (1 - t) + low * t
     filled = np.zeros((h, w), np.float32)
     if rough.any():                                    # where the chair touched the hair: no spikes, dots or notches, one smooth line from the hair to the ear
         rough = cv2.blur(rough, (1, 21)); q = cv2.morphologyEx(cv2.morphologyEx(a.astype(np.float32), cv2.MORPH_CLOSE, K(19)), cv2.MORPH_OPEN, K(15)); q = ramp(blur(q, 3.5), .30, .70)
         q = a * (1 - rough) + q * rough; filled = np.clip(q - a, 0, 1).astype(np.float32); a = q
+    a = np.maximum(a, HA)                              # a finger beside the jaw or the ear stays whole
     # 4 loose specks away from the body
     n, lab, st, _ = cv2.connectedComponentsWithStats((a > .25).astype(np.uint8), connectivity=8)
     if n > 2: a = a * cv2.dilate((lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8), K(13))
