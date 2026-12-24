@@ -54,7 +54,7 @@ def row(n, text, y, at):
 SCENES = [
  scene(1.63, "stage", "dark", [B("iOS 27.3.1", 190, 210, LIME), L("Update *aaj hi* kar lein", 380, 92, at=4.45), P("*iPhone* users", 560, 70, at=1.95)], z=.05),
  scene(5.80, "full", "black", [Z("lock.jpg", 540, 1330, w=1500, feather=70), L("Is update mein", 210, 84, SOFT), B("3", 480, 460, LIME, at=7.8), L("*Security* problems theek", 760, 92, at=8.1)]),
- scene(12.87, "stage", "pale", [D("2", 250, 400, at=13.2), L("ka *zaroor*", 330, 120, x=700, at=13.95, mw=.55), L("pata hona chahiye", 480, 74, x=710, at=14.3, mw=.55)], z=.06),
+ scene(12.87, "stage", "pale", [D("2", 250, 400, at=13.2), L("ka *zaroor*", 330, 110, x=735, at=13.95, mw=.5), L("pata hona chahiye", 470, 70, x=740, at=14.3, mw=.5)], z=.06),
  scene(15.42, "split", "dark", [icon("backup", 486, 420, 760, 15.5)], cap=("Problem *1*: iPhone Backup", 15.9)),
  scene(17.52, "full", "black", [B("HACKER", 230, 230, LIME, at=18.2), L("apna *code* chala sakta tha", 430, 84, at=19.3), X(hacker, 17.6)]),
  scene(21.91, "stage", "pale", [L("*Apple* ka kehna hai", 220, 92), P("Kuch logon ko", 400, 84, at=23.7), P("*nuqsaan* hua hoga", 560, 84, at=24.6)]),

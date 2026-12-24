@@ -589,10 +589,11 @@ def card_sheet(c, W, H, U):
         canvas.alpha_composite(Image.fromarray(frame).convert("RGBA"))
 
     bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))           # everything that sits on the paper
-    src = c.get("image")
+    src, wide = c.get("image"), False
     if src and Path(src).exists():
         im = load_product(src)
-        k = min(700 * u / im.width, 714 * u / im.height)
+        k = min((470 if c.get("badges") else 700) * u / im.width, 714 * u / im.height)      # the tags must never touch the product
+        wide = im.width * k > 320 * u
         im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
         sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         px, py = X(538) - im.width // 2, Y(806) - im.height
@@ -704,10 +705,10 @@ def card_sheet(c, W, H, U):
         layers.append((n, (W - n.width) // 2, int(H * 0.872), 0.5, "fade"))
 
     badges = (c.get("badges") or [])[:2]
-    spots = [(X(255), 330 * u, 3, 21, 1.6, -0.9), (X(830), 500 * u, 12, 14, 1.8, 2.8)]
+    spots = [(X(172 if wide else 255), 330 * u, 3, 21, 1.6, -0.9), (X(830), 500 * u, 12, 14, 1.8, 2.8)]
     for n, b in enumerate(badges):
         ax, length, centre, amp, period, phase = spots[n]
-        amp *= c.get("swing", 1.0)                         # below 1 = calmer tags (wide product pictures)
+        amp *= min(.3, c.get("swing", 1.0)) if wide else c.get("swing", 1.0)                         # below 1 = calmer tags (wide product pictures)
         layers.append((swinging(b, ax, length, u, centre, amp, period, phase), 0, 0, 0.0, "dyn"))
     return W, H, layers
 

@@ -3,6 +3,7 @@ Every video is one folder with a scenes.py; run from that folder:
   python short.py cut                 raw video -> head.mp4 (kept ranges only, graded)      needs segs.json
   python short.py plate               optional, fixed camera with a busy room: learns the empty room for cleaner hair edges
   python short.py matte [workers]     cut the speaker out of every frame                     needs RVM_MODEL (rvm_mobilenetv3_fp32.onnx)
+                                     and PERSON_MODEL (MediaPipe selfie_multiclass_256x256.tflite, pip ai-edge-litert): removes the chair
   python short.py shots OUT t1 t2 ..  still pictures; t = raw time of the voice, "end" = closing sheet (works before `matte`)
   python short.py render OUT.mp4 [n..]  full video, or only parts n.. of 12 again
 Folder: raw.mp4 (or a link), segs.json = [[start, end], ..] in raw seconds, a/ = pictures, scenes.py = PLATE, SCENES, SHEET (see `scene`).
@@ -75,7 +76,7 @@ def disc(t, d=330, fill=LIME, color=INK):
     x = big(t, int(d * .88), color, "bold", .7 * d / W); m.alpha_composite(x, ((d - x.width) // 2, (d - x.height) // 2)); return m
 @lru_cache(None)
 def mark(ok=True, d=110):
-    m = Image.new("RGBA", (440, 440), (0, 0, 0, 0)); q = ImageDraw.Draw(m); q.ellipse((8, 8, 432, 432), fill=C.rgb(LIME if ok else INK) + (255,))
+    m = Image.new("RGBA", (440, 440), (0, 0, 0, 0)); q = ImageDraw.Draw(m); q.ellipse((8, 8, 432, 432), fill=C.rgb(LIME if ok else INK) + (255,), outline=C.rgb(LIME) + (255,), width=1 if ok else 22)
     if ok: q.line((120, 230, 195, 305, 325, 150), fill=C.rgb(INK) + (255,), width=46, joint="curve")
     else:
         q.line((145, 145, 295, 295), fill=C.rgb(LIME) + (255,), width=46); q.line((295, 145, 145, 295), fill=C.rgb(LIME) + (255,), width=46)
@@ -251,6 +252,10 @@ def measure(a):
     rows = (a[:, 150:930] > 128).sum(1); ys = np.nonzero(rows > 40)[0]
     if not len(ys): return 200, 540
     y = int(ys[0]); c = (a[y + 60:y + 420] > 128).sum(0).astype(float); return y, float((c * np.arange(a.shape[1])).sum() / max(1, c.sum()))
+@lru_cache(None)
+def lift():
+    """LIFT in scenes.py: brighten a dark recording (1.0 = off)"""
+    g = getattr(load(), "LIFT", 1.0); return [round(255 * (i / 255) ** (1 / g)) for i in range(256)] * 3
 def tidy(a): return a.point(lambda q: 0 if q < 14 else min(255, int((q - 14) * 1.12)))
 
 def reader(t, src, w, h, pf="rgb24", vf=()):
@@ -262,7 +267,7 @@ class Speaker:
     def next(s):
         f, a = s.f.stdout.read(RW * RH * 3), s.a.stdout.read(RW * RH)
         if len(f) == RW * RH * 3 and len(a) == RW * RH:
-            m = Image.frombytes("RGB", (RW, RH), f); m.putalpha(tidy(Image.frombytes("L", (RW, RH), a)))
+            m = Image.frombytes("RGB", (RW, RH), f).point(lift()); m.putalpha(tidy(Image.frombytes("L", (RW, RH), a)))
             i = max(k for k, o in enumerate(STARTS) if s.n / FPS >= o - 1e-6); s.last = (m, *s.pos[i]); s.n += 1
         return s.last
     def close(s): s.f.kill(); s.a.kill()
@@ -270,7 +275,8 @@ class Speaker:
 def session(threads=1):
     import onnxruntime as ort
     o = ort.SessionOptions(); o.intra_op_num_threads = threads; return ort.InferenceSession(MODEL, o, providers=["CPUExecutionProvider"])
-def ds(): return float(json.loads(Path("matte.json").read_text())["ds"]) if Path("matte.json").exists() else .4
+def conf(k, d): return json.loads(Path("matte.json").read_text()).get(k, d) if Path("matte.json").exists() else d
+def ds(): return float(conf("ds", .4))                 # matte.json: ds = detail of the cut-out (.6 for busy rooms), rows = how far down the empty room is used
 
 @lru_cache(None)
 def clean():
@@ -287,17 +293,34 @@ def tidy_edge(b, p):
     k = np.asarray(Image.fromarray((k * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1)), np.float32) / 255
     p = p.copy(); p[0, 0, :h] *= k; return p
 
+_PM = None
+def person(b, p):
+    """remove the chair and other things behind the neck: below the ears only hair, skin and clothes stay (PERSON_MODEL, optional)"""
+    global _PM
+    path = os.environ.get("PERSON_MODEL", "")
+    if not path: return p
+    if _PM is None:
+        from ai_edge_litert.interpreter import Interpreter
+        _PM = Interpreter(path, num_threads=1); _PM.allocate_tensors()
+    a = p[0, 0]; ty = measure((a * 255).astype(np.uint8))[0]; y0 = int(min(max(0, ty - 100), RH - 1080)); i, o = _PM.get_input_details()[0]["index"], _PM.get_output_details()[0]["index"]
+    im_ = Image.frombytes("RGB", (RW, RH), b).crop((0, y0, 1080, y0 + 1080)).resize((256, 256), Image.BILINEAR)
+    _PM.set_tensor(i, (np.asarray(im_, np.float32) / 255)[None]); _PM.invoke(); y = _PM.get_tensor(o)[0]; y = np.exp(y - y.max(-1, keepdims=True)); y /= y.sum(-1, keepdims=True); fg = 1 - y[..., 0]
+    low = np.clip((np.arange(256) * 1080 / 256 + y0 - ty - 400) / 60, 0, 1)[:, None]; fg = fg - low * y[..., 1]      # "hair" below the ears is the dark chair
+    g = np.asarray(Image.fromarray((fg * 255).clip(0, 255).astype(np.uint8)).resize((1080, 1080), Image.BICUBIC).filter(ImageFilter.GaussianBlur(2)), np.float32) / 255; g = np.clip((g - .18) / .35, 0, 1)
+    w = np.clip((np.arange(1080) + y0 - ty - 230) / 70, 0, 1)[:, None]          # the fine hair on top keeps the first model's edge
+    p = p.copy(); p[0, 0, y0:y0 + 1080] = a[y0:y0 + 1080] * (1 - w + w * g); return p
+
 def room():
     """`plate`: median picture of the room without the speaker (fixed camera only)"""
     ses = session(4); rd = subprocess.Popen(["ffmpeg", "-v", "error", "-i", "head.mp4", "-vf", "fps=1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE); F, A = [], []
     while len(b := rd.stdout.read(RW * RH * 3)) == RW * RH * 3 and len(F) < 60:
-        p = rvm(ses, b, ZERO, False)[1]; A.append(np.asarray(Image.fromarray((p[0, 0] * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)))[:720] > 4); F.append(np.frombuffer(b, np.uint8).reshape(RH, RW, 3)[:720])
+        p = rvm(ses, b, ZERO, False)[1]; A.append(np.asarray(Image.fromarray((p[0, 0] * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)))[:conf("rows", 720)] > 4); F.append(np.frombuffer(b, np.uint8).reshape(RH, RW, 3)[:conf("rows", 720)])
     rd.kill(); A = np.stack(A); m = np.ma.median(np.ma.masked_array(np.stack(F), np.repeat(A[..., None], 3, -1)), axis=0)
     np.savez_compressed("bgplate.npz", bg=m.filled(0).astype(np.uint8), ok=(~A).sum(0) >= 3)
 
 def rvm(ses, b, r, fix=True):
     src = (np.frombuffer(b, np.uint8).reshape(RH, RW, 3).transpose(2, 0, 1)[None] / 255).astype(np.float32)
-    f, p, *r = ses.run(None, dict(src=src, r1i=r[0], r2i=r[1], r3i=r[2], r4i=r[3], downsample_ratio=np.array([ds()], np.float32))); return f, (tidy_edge(b, p) if fix else p), r
+    f, p, *r = ses.run(None, dict(src=src, r1i=r[0], r2i=r[1], r3i=r[2], r4i=r[3], downsample_ratio=np.array([ds()], np.float32))); return f, (person(b, tidy_edge(b, p)) if fix else p), r
 ZERO = [np.zeros((1, 1, 1, 1), np.float32)] * 4
 
 def quick(t):
@@ -311,7 +334,7 @@ def quick(t):
         b = rd.stdout.read(RW * RH * 3)
         if len(b) < RW * RH * 3: break
         f, p, r = rvm(_S, b, r)
-    rd.kill(); a = (p[0, 0] * 255).round().astype(np.uint8); m = Image.fromarray((f[0].transpose(1, 2, 0) * 255).round().astype(np.uint8), "RGB"); m.putalpha(tidy(Image.fromarray(a, "L"))); return (m, *measure(a))
+    rd.kill(); a = (p[0, 0] * 255).round().astype(np.uint8); m = Image.fromarray((f[0].transpose(1, 2, 0) * 255).round().astype(np.uint8), "RGB").point(lift()); m.putalpha(tidy(Image.fromarray(a, "L"))); return (m, *measure(a))
 
 def mjob(x):
     k, f0, f1 = x; ses = session(); warm = min(10, f0); rd = reader((f0 - warm) / FPS, "head.mp4", RW, RH); r = ZERO; ms = []
