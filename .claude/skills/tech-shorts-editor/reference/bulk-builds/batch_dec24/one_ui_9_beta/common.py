@@ -16,7 +16,7 @@ def BARS(items):
     def mk(i, at, a, b, f, hot):
         def g(cv, q, ink):
             y = 190 + i * 330; d = ImageDraw.Draw(cv); put(cv, wipe(line(a, 62, ink, .7), q / .3), 96 + line(a, 62, ink, .7).width / 2, y); d.rounded_rectangle((96, y + 60, 876, y + 160), 34, fill=(66, 72, 58, 255) if ink == WHITE else (214, 218, 204, 255))
-            w = 100 + 680 * f * ease(q / .8); d.rounded_rectangle((96, y + 60, 96 + w, y + 160), 34, fill=LC if hot else (190, 195, 178, 255)); tx = C.rich(b, 66, ink if f < .5 else INK, bold="bold"); put(cv, tx, 96 + w + tx.width / 2 + 24 if f < .5 else 96 + w - tx.width / 2 - 24, y + 110, min(1, max(0, q - .35) / .2))
+            w = max(68, 780 * f * ease(q / .8)); d.rounded_rectangle((96, y + 60, 96 + w, y + 160), 34, fill=LC if hot else (190, 195, 178, 255)); tx = C.rich(b, 66, ink if f < .5 else INK, bold="bold"); put(cv, tx, 96 + w + tx.width / 2 + 24 if f < .5 else 96 + w - tx.width / 2 - 24, y + 110, min(1, max(0, q - .35) / .2))
         return X(g, at)
     return [mk(i, *v) for i, v in enumerate(items)]
 def CHECK(items, y0=190, dy=175, size=98):

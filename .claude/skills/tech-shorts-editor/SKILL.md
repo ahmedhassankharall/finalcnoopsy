@@ -190,8 +190,8 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 6 | Fingers with dark lines, cut tips, stretched stripes | `hand_moments.py`, then those frames in full size |
 | 7 | Shalwar or anything below the shirt visible, mirrored writing on the shirt | frames with the speaker, `"flip"` |
 | 8 | Face too dark, too yellow or washed out | one graded frame next to the approved one (tone 1) |
-| 9 | Wrong number on screen, or voice and screen say different things | `numbers_check.py`, all numbers in words, maker's page |
-| 10 | Repeated words, half sentences, long pauses | read the transcript of the FINISHED file |
+| 9 | Wrong number on screen, voice and screen say different things, comparison bars not in true proportion | `numbers_check.py`, all numbers in words, maker's page |
+| 10 | Repeated words, half sentences, long pauses | `final_text.py`: read the transcript of the FINISHED file |
 | 11 | Scene starts with an empty upper half; text too short on screen | `timing_check.py`, `layout_check.py` |
 | 12 | Callout on the wrong lens, black outline on callout lines, caption not between the two windows | frames of every camera scene and every split scene |
 | 13 | Price note in the middle of the video | only on the closing sheet |

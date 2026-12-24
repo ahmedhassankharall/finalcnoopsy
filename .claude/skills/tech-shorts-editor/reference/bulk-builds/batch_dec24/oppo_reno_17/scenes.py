@@ -5,7 +5,7 @@ PLATE = dict(kind="slats", top="#34392F", bottom="#10120D", tube=.90)
 SCENES = [
  scene(120.36, "stage", "dark", [B("OPPO RENO 17", 130, 190, LIME), I("back.png", 215, 515, tilt=0, sway=.6, h=560), P("*Global* launch", 400, 78, x=690, at=121.35, mw=.52), P("*8000mAh* battery", 570, 78, x=690, at=123.3, mw=.56)], z=.05),
  scene(124.62, "stage", "pale", [L("Kya ye *Reno 16* se", 190, 100, at=124.75), B("BEHTAR HAI?", 400, 230, at=126.2), P("Is video mein *dekhein*", 625, 78, at=127.5)]),
- scene(133.32, "split", "dark", BARS([(133.4, "*Reno 16*", "6700mAh", .772, False), (138.45, "*Reno 17*", "8000mAh", .95, True)]), cap=("Sab se bara farq: *battery*", 133.65)),
+ scene(133.32, "split", "dark", BARS([(133.4, "*Reno 16*", "6700mAh", .796, False), (138.45, "*Reno 17*", "8000mAh", .95, True)]), cap=("Sab se bara farq: *battery*", 133.65)),
  scene(140.00, "full", "lime", [L("Is ke sath", 170, 96), N(80, "{}W", 390, 400, INK, at=140.55), L("*fast* charging", 620, 120, at=141.05), SHOT("batt.png", 540, 1230, 800, r=64)]),
  scene(159.48, "split", "pale", [I("r16.png", 260, 380, 159.6, sway=0, h=600), P('Reno 16: *6.32"*', 745, 54, x=243, at=161.8, mw=.36, fill=INK, color=WHITE), I("back.png", 715, 370, 163.25, sway=0, h=630), P('Reno 17: *6.56"*', 745, 54, x=729, at=164.25, mw=.36)], cap=("Doosra farq: *screen*", 160.05)),
  scene(166.24, "stage", "lime", [L("*Chota size* pasand tha?", 190, 96, at=166.35), B("THORA BARA", 395, 230, at=169.2), L("lage ga", 600, 100, at=169.55)], z=.05),

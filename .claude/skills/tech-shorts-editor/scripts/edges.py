@@ -174,7 +174,7 @@ def refine(img, a, prob, y0, ty, face, plate=None, key=True):
     lim = np.interp(ear, [-190, -110, -50, 0], [48, 14, 4, 1]).astype(np.float32); reach = 1 - ramp(D, lim, lim + np.interp(ear, [-110, -40], [7, 2.5]).astype(np.float32))
     if key:                                            # white wall, dark hair: brightness decides, hair by hair (also inside loose locks)
         zone = blur((D < 40).astype(np.float32), 4) * (1 - blur((deep > 45.5).astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5)); far = cv2.erode((a < .02).astype(np.float32), K(9)); m = blur(far, 30)
-        wall = np.where(m > .01, blur(l * far, 30) / np.maximum(m, .01), .8); dark = float(np.percentile(l[(hair > .9) & (row < 200) & (row > 40)], 60)); k = ramp((wall - l) / np.maximum(wall - dark, .2), .16, .80)
+        wall = np.where(m > .01, blur(l * far, 30) / np.maximum(m, .01), .8); hq = l[(hair > .9) & (row < 200) & (row > 40)]; dark = float(np.percentile(hq, 60)) if hq.size else black + .1; k = ramp((wall - l) / np.maximum(wall - dark, .2), .16, .80)
         top = a * (1 - zone) + np.where(a > .02, k, np.minimum(k, blur((a > .1).astype(np.float32), 8) * 3)) * zone
     else:                                              # colourful wall: smooth outline of the hair, what is bright or strongly coloured at the border is not hair
         s2 = blur(img, .8); sat = s2.max(2) - s2.min(2); ring = (1 - blur((deep > 30.5).astype(np.float32), 6)) * (1 - ramp(blur(skin, 3), .15, .5))
