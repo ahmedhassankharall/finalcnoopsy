@@ -24,9 +24,9 @@ SCENES = [
  scene(313.36, "split", "pale", [X(halves)], cap=("Zyada *sharp*, tez *colors*", 314.6)),
  scene(323.45, "stage", "pale", [L("Software mein", 190, 88), B("FALTU APPS", 370, 220, at=323.9), P("*Delete* ho sakti hain", 590, 76, at=326.8)], z=.05),
  scene(338.27, "full", "dark", [N(233, "{}g", 270, 380, WHITE, at=338.4), L("Wazan", 480, 100, SOFT, at=339.4), I("back.png", 540, 1140, tilt=-8, h=1080), P("Ek haath se *mushkil*", 1760, 80, at=340.7)]),
- scene(349.02, "stage", "lime", [I("back.png", 200, 440, tilt=-5, h=620, sway=.6), L("*Malaysia* price", 200, 76, x=710, at=349.7, mw=.56), L("512GB model", 320, 66, x=710, at=350.4, mw=.56), P("*RM 5,699*", 500, 104, x=710, at=351.7, fill=INK, color=LIME, mw=.56)]),
+ scene(349.02, "stage", "lime", [I("back.png", 200, 440, tilt=-5, h=620, sway=.6), L("*Malaysia* price", 200, 76, x=710, at=349.7, mw=.56), L("512GB model", 320, 66, x=710, at=350.4, mw=.56), P("*RM 5,999*", 500, 104, x=710, at=351.7, fill=INK, color=LIME, mw=.56)]),
  scene(353.62, "stage", "pale", CHECK([(354.5, True, "Lambi *battery*"), (355.0, True, "Zabardast *zoom*")], 270, 220, 110)),
  scene(357.14, "split", "dark", [I("night.png", 486, 432, sh=False, sway=0, rise=0, w=1010)], cap=("Pehle *sample photos* dekh lein", 359.6)),
  scene(366.80, "stage", "dark", [L("*Natural* photos", 190, 110, at=367.1), P("*YA*", 340, 66, at=368.4), L("*Tez colors*?", 490, 120, LIME, at=368.6), P("*Comment* karna", 670, 80, at=369.4)], z=.05),
 ]
-SHEET = dict(title="Honor Magic 9 Pro Max", image="a/back.png", badges=["a/honor_badge.png", "a/priceoye_badge.png"], rows=['6.8" Bright Display', "Snapdragon 8 Elite Extreme Gen 6", "200MP Main | 200MP Telephoto", "3.5x Zoom | ARRI Filters", "8000mAh Battery", "512GB Storage", "233g"], icons=["display", "chip", "camera", "camera", "battery", "storage", "dot"], price="Malaysia RM 5,699")
+SHEET = dict(title="Honor Magic 9 Pro Max", image="a/back.png", badges=["a/honor_badge.png", "a/priceoye_badge.png"], rows=['6.8" Bright Display', "Snapdragon 8 Elite Extreme Gen 6", "200MP Main | 200MP Telephoto", "3.5x Zoom | ARRI Filters", "8000mAh Battery", "512GB Storage", "233g"], icons=["display", "chip", "camera", "camera", "battery", "storage", "dot"], price="Malaysia RM 5,999")

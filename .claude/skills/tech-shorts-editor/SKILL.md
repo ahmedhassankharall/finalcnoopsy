@@ -391,6 +391,9 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   `matte` skips the frames of "full" scenes (no speaker there); after changing scenes run it again (render stops with a message). `"ds": 0.4` is enough for the white wall.
   After `matte`: `scripts/matte_check.py DIR OUT.jpg 32` shows 32 moments of the finished cut-out; look at every one (ears, jaw, hair above the ears) before sending a video.
   Only some parts wrong: `short.py matte 4 3 5` does parts 3 and 5 of 8 again.
+- **Check every spoken number in words:** the speech model writes wrong digits for Urdu numbers (heard "RM 5,699", said was "unsath sau ninanway" = 5,999). Run
+  `scripts/numbers_check.py` and compare all prices and specs on screen with it and with the maker's page. If the voice itself is wrong, show the right number large with
+  "Correct: *144Hz* hai, 120Hz nahi" (user's wish, 24 December 2026).
 - A caption must say what the voice says (voice "20 se 100%" is not "Full charge").
 - **Selfie recordings are mirrored:** shirt logos read backwards ("adidas"). Flip the speaker horizontally (`"flip": 1` in matte.json); check any writing on the shirt.
 
