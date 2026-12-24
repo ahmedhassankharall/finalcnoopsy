@@ -61,9 +61,41 @@ def whole_ear(skin, ear, red, mid, ty):
         lim = np.zeros((h, 1), np.float32); lim[r0 + z.start:r0 + z.stop] = 1; add = add * cv2.blur(lim, (1, 9)); ear = np.maximum(ear, add * (side[None] > 40) * (skin < .5) * (red > .4)); skin = np.maximum(skin, add)
     return skin, ear, done
 
+def coloured_ear(pink, l, ear, cheek, mid, sg, ty, full, out):
+    """colourful room: the face model tells where the ear is, its pinkish colour gives the edge, row by row; steadied over time, so it never blinks. Writes into full (head up to the edge of the ear) and out (ear)"""
+    h, w = pink.shape; r0, r1 = ty + 230, min(h - 60, ty + 620); q = np.arange(330)[None]; P, E_, C_, L_ = (sidewise(m, mid, sg, r0, r1) for m in (pink, ear, cheek, l)); k = "pink%d" % sg; M = _MEM.get(k); rr = np.where((E_ > .4).sum(1) > 2)[0]
+    xk = med(last(C_ > .5), 4); xe = med(last(E_ > .35), 4)
+    if len(rr) > 40: a, b, life = float(rr[0]), float(rr[-1]), 1.
+    elif M: a, b, life = M["a"], M["b"], M["life"] - .12
+    else: return
+    if M and abs(M["a"] - a) < 40 and abs(M["b"] - b) < 60: a, b = .7 * M["a"] + .3 * a, .7 * M["b"] + .3 * b
+    a_, b_ = int(round(a)), min(len(xk) - 1, int(round(b))); i = np.arange(len(xk)); base = np.where(xe > 60, xe, M["x"] if M else xk + 4); base = np.where((base > 60) & (base < 320), base, xk); inn = E_ > .6; lev = float(np.percentile(P[inn], 60)) if inn.sum() > 150 else M["lev"] if M else .11
+    wl = np.array([np.median(P[z, min(300, int(base[z]) + 12):min(329, int(base[z]) + 34)]) for z in i], np.float32); wl = med(wl, 12); thr = np.clip(wl + .5 * (max(lev, .08) - wl), .035, .088)[:, None]          # half way between the colour of the ear and of what is behind it
+    c = (P > thr) & (L_ > .2) & (q <= base[:, None] + 10) & (q >= xk[:, None] - 6); xo = last(c); xo = np.where(xo > 60, xo, np.maximum(xk, base - 3)); xo = med(np.maximum(xo, xk), 6); xo = np.convolve(np.pad(xo, 4, "edge"), np.ones(9) / 9, "valid")
+    if M: xo = xo + np.clip(M["x"] - xo, -5, 5) * .5
+    seen = float((xo - xk)[a_:b_ + 1].clip(0, 12).mean()) if b_ > a_ else 0
+    if len(rr) <= 40 and seen > 3: life = min(1, life + .10)          # the model has lost the ear, the colour still shows it
+    if life <= .05: _MEM.pop(k, None); return
+    _MEM[k] = dict(a=a, b=b, x=xo.astype(np.float32), lev=.7 * M["lev"] + .3 * lev if M else lev, life=life); x = xk + (xo - xk) * life; v = np.clip(np.minimum((i - a_ + 3) / 6, (b_ + 3 - i) / 10), 0, 1); x = xk * (1 - v) + x * v
+    x = np.convolve(np.pad(x, 5, "edge"), np.ones(11) / 11, "valid"); side = ((np.arange(w) - mid) * sg)[None]; z = slice(r0 + max(0, a_ - 8), r0 + min(len(xk), b_ + 9)); m = ramp(x[z.start - r0:z.stop - r0, None] + .5 - side, -1.4, 1.4) * (side > 40); full[z] = np.maximum(full[z], m); out[z] = np.maximum(out[z], m * (side > np.minimum(xk + 1, x - 8)[z.start - r0:z.stop - r0, None]) * v[z.start - r0:z.stop - r0, None])
+
+def dark_run(L, xs, thr):
+    """per row: first and last dark pixel outside the edge of the skin xs (skin is bright, hair dark, wall bright); -1, 329 if there is none"""
+    q = np.arange(L.shape[1])[None]; D = (L < thr) & (q >= xs[:, None] - 3); d0 = np.where(D.any(1), D.argmax(1), -1); B = L >= thr; B = B & np.roll(B, -1, 1) & (q > d0[:, None]) & (d0[:, None] > 0) & (q < 328); return d0, np.where(B.any(1), B.argmax(1) - 1, 329)
+
+def thin_strip(skin, hair, l, mid, sg, e, thr):
+    """colourful room: the thin strip of hair between the temple and the wall above an ear (row e): solid from the skin to the last dark pixel. Thicker hair is left to the other rules"""
+    h, w = skin.shape; r0, r1 = max(0, int(e) - 95), min(h - 60, int(e) + 24); q = np.arange(330)[None]; S_, H_, L_ = (sidewise(m, mid, sg, r0, r1) for m in (skin, hair, l)); xs = med(last(S_ > .5), 4); xh = last((H_ > .30) & (q <= xs[:, None] + 34))
+    d0, xb = dark_run(L_, xs, thr); x = med(np.minimum(np.where(xh > 0, xh + 3, xs), xb.astype(np.float32)), 4); wd = x - xs
+    ok = ((wd > 1.5) & (wd < 17) & (d0 > 0) & (d0 - xs < 8) & (xs > 60)).astype(np.float32); ok = np.convolve(np.pad(ok, 6, "edge"), np.ones(13) / 13, "valid"); v = ramp(ok, .3, .8) * np.interp(np.arange(len(ok)), [0, 14, len(ok) - 16, len(ok) - 1], [0, 1, 1, 0])
+    M = _MEM.get("strip%d" % sg)
+    if M: at = np.arange(r0, r1) - M[0]; j = np.arange(len(M[1])); px, pv = np.interp(at, j, M[1]), np.interp(at, j, M[2], left=0, right=0); x = np.where((np.abs(px - x) < 6) & (pv > .2), .5 * x + .5 * px, np.where((v < .3) & (pv > .5), px, x)); v = np.maximum(v, pv * .8)          # steady: no blinking when one frame is unclear
+    _MEM["strip%d" % sg] = (r0, x.astype(np.float32), v.astype(np.float32))
+    x = np.convolve(np.pad(x, 4, "edge"), np.ones(9) / 9, "valid"); side = ((np.arange(w) - mid) * sg)[None]; o = np.zeros((h, w), np.float32); o[r0:r1] = ramp(x[:, None] + .6 - side, -1.2, 1.2) * (side > 40) * v[:, None]; return o
+
 def strip_end(l1, skin, mid, sg, r0, thr):
     """hidden ear: last row (counted from r0) where a dark strip of hair is seen between the temple and the bright wall"""
-    L = sidewise(l1, mid, sg, r0 - 12, r0 + 130); xs = med(last(sidewise(skin, mid, sg, r0 - 12, r0 + 130) > .5), 4); q = np.arange(330)[None]; br = (cv2.blur((L > thr).astype(np.float32), (3, 1)) > .9) & (q > np.maximum(xs, 60)[:, None] + 3); wl = np.where(br.any(1), br.argmax(1) - 1, 999)
+    L = sidewise(l1, mid, sg, r0 - 12, r0 + 130); xs = med(last(sidewise(skin, mid, sg, r0 - 12, r0 + 130) > .5), 4); d0, wl = dark_run(L, np.maximum(xs, 60), thr); wl = np.where((d0 > 0) & (d0 - xs < 8), np.where(wl < 329, wl, 999), 999)
     dark_ = np.array([(L[i, int(x) + 3:max(int(x) + 4, int(v) - 2)] < thr - .12).mean() if 60 < x < v - 6 else 0 for i, (x, v) in enumerate(zip(xs, np.minimum(wl, 329)))]); wall_ = np.array([(L[i, int(v) + 2:int(v) + 52] > thr).mean() if v < 270 else 0 for i, v in enumerate(wl)]); ok = (wl - xs > 7) & (wl - xs < 110) & (dark_ > .7) & (wall_ > .94); g = 0; e = 0          # an even wall, not the mesh of the chair
     if ok[:20].mean() < .6: return 0
     for i, k in enumerate(ok):
@@ -104,21 +136,26 @@ def refine(img, a, prob, y0, ty, face, plate=None, key=True):
     same = None
     if plate is not None:                              # what looks exactly like the empty room is the empty room
         bg, ok = plate; n = ok.shape[0]; d = np.abs(blur(img[:n], 1.2) - blur(bg, 1.2)).max(2); same = np.zeros((h, w), np.float32); q = np.where(ok, 1 - ramp(d, .05, .115), 0).astype(np.float32); same[:n] = cv2.medianBlur((q * 255).astype(np.uint8), 5).astype(np.float32) / 255
+    i1 = blur(img, 1.2); l1 = i1 @ LUM; skin0 = skin
+    black = float(np.percentile(l[(hair > .9) & (row < 200) & (row > 40)], 4)) if ((hair > .9) & (row < 200) & (row > 40)).any() else .1; z_ = slice(max(0, ty - 120), ty + 200); wall0 = float(np.percentile(l[z_][a[z_] < .02], 50)) if (a[z_] < .02).sum() > 2000 else .8; thr = black + .55 * (wall0 - black)
     if not key:                                        # colourful room (a wooden post can look like an ear): only where the matting model and the room picture agree
         g = ramp(blur(rvm, 1.0), .30, .75)
         if same is not None: same = same * (1 - ramp(blur(rvm, 2), .80, .95) * ramp(blur(np.clip(skin + hair, 0, 1), 2), .45, .75)); g = g * (1 - ramp(blur(same, 3), .25, .6))      # skin that has the colour of the wood: both models are sure, it stays
         pink = blur(img, 1.0) @ np.array([1, -2, 1], np.float32)          # an ear is pinkish, a wooden post yellowish, a wall grey: the colour gives the shape of the ear, the face model only the place
-        zone = blur(cv2.dilate((face["ear"] > .3).astype(np.float32), K(17)), 3); er = ramp(pink, .062, .098) * ramp(l, .22, .34); n, lab, st, _ = cv2.connectedComponentsWithStats(((er * zone) > .5).astype(np.uint8))
-        er = er * np.isin(lab, [i for i in range(1, n) if st[i, 4] > 250]); er = np.maximum(er, cv2.morphologyEx((er > .5).astype(np.float32), cv2.MORPH_CLOSE, K(13))) * zone
-        q = np.where((skin[ty + 250:ty + 520] > .5).any(0))[0]; m0 = int(np.median(q)) if len(q) else w // 2; er = er.astype(np.float32); full_ = np.where(np.arange(w) < m0, np.maximum.accumulate(er, 1), np.maximum.accumulate(er[:, ::-1], 1)[:, ::-1])          # everything between the ear and the cheek belongs to the head (dark sideburn)
-        full_ = ramp(blur(cv2.morphologyEx(full_, cv2.MORPH_OPEN, K(27)), 3.0), .36, .64)          # round like an ear, no corners
-        skin = np.clip(np.clip(skin - face["ear"], 0, 1) * g + full_, 0, 1).astype(np.float32); lo_ = cv2.dilate((er > .5).astype(np.uint8), K(41)); skin = np.maximum(skin, cv2.morphologyEx(np.maximum(skin, hair), cv2.MORPH_CLOSE, K(17)) * blur(lo_.astype(np.float32), 4) * (skin + hair > .02)); face = dict(face, face=skin, ear=er)
-    sure = False; T_ = {}
+        q = np.where((skin[ty + 250:ty + 520] > .5).any(0))[0]; m0 = int(np.median(q)) if len(q) else w // 2; full_ = np.zeros((h, w), np.float32); er = np.zeros((h, w), np.float32)
+        for sg in (-1, 1): coloured_ear(pink, l, face["ear"], np.clip(skin - face["ear"], 0, 1), m0, sg, ty, full_, er)          # everything between the ear and the cheek belongs to the head (dark sideburn)
+        skin = np.clip(np.clip(skin - face["ear"], 0, 1) * g + full_, 0, 1).astype(np.float32); lo_ = cv2.dilate((er > .5).astype(np.uint8), K(41)); skin = np.maximum(skin, cv2.morphologyEx(np.maximum(skin, hair), cv2.MORPH_CLOSE, K(17)) * blur(lo_.astype(np.float32), 4) * (skin + hair > .02)); 
+        E2 = {sg: _MEM["pink%d" % sg]["a"] + ty + 230 for sg in (-1, 1) if "pink%d" % sg in _MEM}; dk_ = l[(hair > .9) & (row < 200) & (row > 40)]; dk_ = (float(np.percentile(dk_, 4)) if dk_.size else .1) + .22
+        skin0 = skin
+        for sg in (-1, 1):
+            e_ = E2.get(sg); d_ = E2.get(-sg, ty + 340); e_ = d_ + strip_end(l1, skin0, m0, sg, int(d_), thr) if e_ is None else e_          # hidden ear: down to where the hair really ends
+            skin = np.maximum(skin, thin_strip(skin0, hair, l, m0, sg, e_, dk_))
+        face = dict(face, face=skin, ear=er)
+    sure = False; T_ = {}; c_ = np.where((skin[ty + 250:ty + 520] > .5).any(0))[0]; m_ = int(np.median(c_)) if len(c_) else w // 2
     if key:
-        i1 = blur(img, 1.2); l1 = i1 @ LUM; red = ramp(i1[..., 0] - i1[..., 2], .055, .10) * ramp(l1, .18, .28); c_ = np.where((skin[ty + 250:ty + 520] > .5).any(0))[0]; m_ = int(np.median(c_)) if len(c_) else w // 2; skin, e_, _ = whole_ear(skin, face["ear"], red, m_, ty); face = dict(face, face=skin, ear=e_)
+        red = ramp(i1[..., 0] - i1[..., 2], .055, .10) * ramp(l1, .18, .28); c_ = np.where((skin[ty + 250:ty + 520] > .5).any(0))[0]; m_ = int(np.median(c_)) if len(c_) else w // 2; skin, e_, _ = whole_ear(skin, face["ear"], red, m_, ty); face = dict(face, face=skin, ear=e_)
         F_ = _MEM.setdefault("sure", []); F_.append(all((red[e_ > .5] > .5).mean() > .7 if (e_ > .5).sum() > 250 else False for e_, red in ((e_[ty + 230:ty + 640, :m_], red[ty + 230:ty + 640, :m_]), (e_[ty + 230:ty + 640, m_:], red[ty + 230:ty + 640, m_:])))); del F_[:-9]; sure = np.mean(F_) > .5
-    black = float(np.percentile(l[(hair > .9) & (row < 200) & (row > 40)], 4)) if ((hair > .9) & (row < 200) & (row > 40)).any() else .1; z_ = slice(max(0, ty - 120), ty + 200); wall0 = float(np.percentile(l[z_][a[z_] < .02], 50)) if (a[z_] < .02).sum() > 2000 else .8; thr = black + .55 * (wall0 - black)
-    mid, eL, eR = ear_tops(face["ear"], skin, ty, sure, (lambda i, d: d + strip_end(l1, skin, m_, 2 * i - 1, int(ty + d), thr)) if key else None); et = np.where(np.arange(w) < mid, eL, eR).astype(np.float32)[None]; ear = np.arange(h, dtype=np.float32)[:, None] - et
+    mid, eL, eR = ear_tops(face["ear"], skin, ty, sure, lambda i, d: d + strip_end(l1, skin if key else skin0, m_, 2 * i - 1, int(ty + d), thr)); et = np.where(np.arange(w) < mid, eL, eR).astype(np.float32)[None]; ear = np.arange(h, dtype=np.float32)[:, None] - et
     only = np.ones((h, w), np.float32); rough = np.zeros((h, w), np.float32); X = np.arange(w)
     if key:                                            # the chair can also show beside the hair just above the ear: going down to the ear, the outline of the hair only goes inwards
         full = ramp(blur(np.clip(hair + skin, 0, 1), 2.6), .46, .74)

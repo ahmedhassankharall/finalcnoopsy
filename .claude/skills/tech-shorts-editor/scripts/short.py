@@ -154,6 +154,10 @@ def X(fn, at=None, until=None): return Part(at, lambda cv, q, ink: fn(cv, q, ink
 @lru_cache(None)
 def plate(kind="slats", top="#30342A", bottom="#0E100C", tube=.86, seed=3):
     """out-of-focus studio wall: wooden slats, one lime light tube, a soft lamp behind the head"""
+    if kind.startswith("wood"):                         # real-looking wooden strips, see wood_wall.py; a little out of focus like a real wall behind the speaker
+        import wood_wall, hashlib; f = Path(f"bg_{kind}_{hashlib.md5(Path(wood_wall.__file__).read_bytes()).hexdigest()[:6]}.png")
+        if not f.exists(): Image.fromarray(wood_wall.make(kind, 1100, 1300)).filter(ImageFilter.GaussianBlur(1.7)).save(f"{f}.{os.getpid()}.png"); os.replace(f"{f}.{os.getpid()}.png", f)
+        return Image.open(f).convert("RGBA")
     w, h = 1100, 1300; m = np.asarray(C.gradient(w, h, top, bottom), np.float32)
     x, y = np.meshgrid(np.arange(w), np.arange(h))
     if kind == "slats":

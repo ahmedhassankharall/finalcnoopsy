@@ -425,6 +425,11 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Check every spoken number in words:** the speech model writes wrong digits for Urdu numbers (heard "RM 5,699", said was "unsath sau ninanway" = 5,999). Run
   `scripts/numbers_check.py` and compare all prices and specs on screen with it and with the maker's page. If the voice itself is wrong, show the right number large with
   "Correct: *144Hz* hai, 120Hz nahi" (user's wish, 24 December 2026).
+  Single pictures do not show flicker: the iOS video looked right in 40 of 40 moments while an ear blinked 226 times (small pieces under a size limit were thrown away). New edge code is tested on 8 to 10 frames
+  in a row (`edge_sequence.py`), and `jump_check.py` runs over every finished cut-out BEFORE the video is rendered.
+- **Wooden walls (user, 24 December 2026, with a picture of a light slat wall):** `PLATE = dict(kind="wood_honey")` in scenes.py: honey-coloured strips (75 %), thin grey felt gaps (25 %), flat daylight. Also
+  `wood_honey_angled` (from the side, like the picture), `wood_honey_lime` (with our lime light), `wood_walnut`, `wood_oak`. Pictures of their own in 4K: `scripts/wood_wall.py OUT.jpg 2160 3840 wood_honey`; the green
+  wall: `scripts/background_picture.py OUTDIR`. When the user asks for a background as a picture: send vertical and wide in 4K, and one picture with him in front of it.
 - **Hands in the picture (24 December 2026):** the cut-out must keep hands whole. `edges.py` makes everything inside the body solid from the chest down (`solid`) and gives raised hands their own rule
   (bare skin that is not face or neck, coming up from the chest), so there are no dark lines, stretched stripes or cut finger tips. Check it: `hand_moments.py` finds the moments with much skin in the
   lower part, `one_moment.py` makes one of them new: look at them full size; the 40-moment check only shows head to collar. Quick tests of edge code: save the inputs of `refine` for one moment and run it alone (1 s instead of 20 s).
