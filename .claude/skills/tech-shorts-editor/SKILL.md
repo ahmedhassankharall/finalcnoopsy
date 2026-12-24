@@ -373,3 +373,9 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - Check maker's sample photos at full size for tiny people and camera watermarks before using them (both were in one OnePlus 16 lake photo).
 - **Price note only on the closing price sheet:** "Price waqt ke sath change ho sakti hai", small, under the price (`sheet` cards add it by themselves,
   field `note`). Do NOT put it in the price scene inside the video: the user tried it and found it crowded.
+- **Background: replace it** when the room looks untidy or has writing/posters (user, 24 Dec 2026): `scripts/short.py` cuts the speaker out and puts a studio
+  wall behind them. **Show only the shirt, never the shalwar / lap**: the frame ends at the chest.
+- **Retakes:** the user repeats words and restarts sentences. Transcribe every speech run separately, keep the last complete sentence, drop fragments,
+  false starts and doubled words. One raw file can hold several videos: split it by topic.
+- `scripts/short.py` is the current engine (vertical recordings, one folder per video, `scenes.py`); example `reference/bulk-builds/batch_dec24/`.
+- The user's scripts are sourced from ProPakistani, 9to5Mac, Android Authority and PhoneWorld; check facts and pictures there and on the makers' pages.
