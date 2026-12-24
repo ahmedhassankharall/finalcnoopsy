@@ -17,22 +17,29 @@ def guided(I, p, r, eps):
     box = lambda x: cv2.blur(x, (2 * r + 1, 2 * r + 1)); mi, mp = box(I), box(p); a = (box(I * p) - mi * mp) / (box(I * I) - mi * mi + eps); b = mp - a * mi
     return np.clip(box(a) * I + box(b), 0, 1)
 
-def parse(ses, img, ty, cx, size=880):
-    """face, ears, hair and cloth probabilities in full-frame size. Model: resnet34.onnx of github.com/yakhyo/face-parsing (release "weights", BiSeNet, 19 CelebAMask classes)"""
-    h, w = img.shape[:2]; x0, y0 = int(np.clip(cx - size / 2, 0, w - size)), int(np.clip(ty - 60, 0, h - size)); z = cv2.resize(img[y0:y0 + size, x0:x0 + size], (512, 512), interpolation=cv2.INTER_AREA)
-    y = ses.run(["output"], {"input": ((z - np.array([.485, .456, .406], np.float32)) / np.array([.229, .224, .225], np.float32)).transpose(2, 0, 1)[None].astype(np.float32)})[0][0]
-    y = np.exp(y - y.max(0)); y /= y.sum(0); o = {}
-    for n, k in dict(face=(1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14), ear=(7, 8), hair=(17,), cloth=(16,)).items():
-        m = np.zeros((h, w), np.float32); m[y0:y0 + size, x0:x0 + size] = cv2.resize(y[list(k)].sum(0), (size, size), interpolation=cv2.INTER_CUBIC).clip(0, 1); o[n] = m
-    o["box"] = (x0, y0, size); return o
+GROUPS = dict(face=(1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14), ear=(7, 8), hair=(17,), cloth=(16,))
+def parse(ses, img, ty, cx, size=880, raw=None):
+    """face, ears, hair and cloth probabilities in full-frame size. Model: resnet34.onnx of github.com/yakhyo/face-parsing (release "weights", BiSeNet, 19 CelebAMask classes); raw = small result of an earlier run"""
+    h, w = img.shape[:2]; x0, y0 = int(np.clip(cx - size / 2, 0, w - size)), int(np.clip(ty - 60, 0, h - size)); o = {}
+    if raw is None:
+        z = cv2.resize(img[y0:y0 + size, x0:x0 + size], (512, 512), interpolation=cv2.INTER_AREA)
+        y = ses().run(["output"], {"input": ((z - np.array([.485, .456, .406], np.float32)) / np.array([.229, .224, .225], np.float32)).transpose(2, 0, 1)[None].astype(np.float32)})[0][0]
+        y = np.exp(y - y.max(0)); y /= y.sum(0); raw = np.stack([(y[list(k)].sum(0) * 255).round() for k in GROUPS.values()]).astype(np.uint8)
+    for n, m_ in zip(GROUPS, raw): m = np.zeros((h, w), np.float32); m[y0:y0 + size, x0:x0 + size] = cv2.resize(m_.astype(np.float32) / 255, (size, size), interpolation=cv2.INTER_CUBIC).clip(0, 1); o[n] = m
+    o["box"] = (x0, y0, size); return o, raw
 
 _MEM = {}                                              # picture and alpha of the frame before, ear rows of the last frames
 def ear_tops(ear, face, ty, sure=False, hint=None):
     """(middle column, ear row left, ear row right), steadied over the last frames"""
-    c = np.where((face[ty + 250:ty + 520] > .5).any(0))[0]; mid = int(np.median(c)) if len(c) else ear.shape[1] // 2; T = []
+    c = np.where((face[ty + 250:ty + 520] > .5).any(0))[0]; mid = int(np.median(c)) if len(c) else ear.shape[1] // 2; R = []
     for m in (ear[ty + 230:ty + 640, :mid], ear[ty + 230:ty + 640, mid:]):
-        r = np.where((m > .5).sum(1) > 3)[0]; T.append(230 + int(r[0]) if len(r) > 40 else None)
-    if None not in T and abs(T[0] - T[1]) > (130 if sure else 40): T[int(T[1] > T[0])] = None                         # head turned: one ear is mostly hidden (sure = both rows are confirmed by the colour of the skin: the head is tilted, both rows are right)
+        r = np.where((m > .5).sum(1) > 3)[0]; R.append((230 + int(r[0]), 230 + int(r[-1])) if len(r) > 40 else None)
+    T = [r[0] if r else None for r in R]
+    if None not in R:                                  # of an ear that is nearly hidden the model often sees only the lower half: the lower ends of both ears tell how much the head is tilted, so where its top must be
+        for i in (0, 1):
+            est = R[1 - i][0] + R[i][1] - R[1 - i][1]
+            if R[i][0] > est + 15: T[i] = max(est, R[1 - i][0] - 60)
+        if abs(T[0] - T[1]) > 100: T[int(T[1] > T[0])] = None
     F = _MEM.setdefault("has", []); F.append([t is not None for t in T]); del F[:-9]
     k = [t for t in T if t is not None]; d = float(np.mean(k)) if k else 340.; L = _MEM.setdefault("ears", []); L.append([(d if hint is None or not k else hint(i, d)) if t is None else t for i, t in enumerate(T)]); del L[:-9]
     T = np.median(np.array(L), 0); return mid, ty + float(T[0]), ty + float(T[1])

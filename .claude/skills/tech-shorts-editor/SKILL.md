@@ -186,7 +186,7 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 2 | E-mail, name, phone or account number, Wi-Fi name, address, licence plate, serial number readable in a screenshot | look at every screenshot enlarged; `scripts/blur_details.py`, also when it is only half a second on screen |
 | 3 | A person other than the user (photo, profile picture, reflection, transition frame) | contact sheet with one frame per second, all pictures in `a/` |
 | 4 | Bits of the chair or the wall at ears, hair, neck; ear or hair cut away; light spots above the ear | `matte_check.py` (40 moments), `ear_check.py` (whole video), `ear_pairs.py` (original next to cut-out) |
-| 5 | Outline of the head flickers | `jump_check.py`: every jump over about 8 px is looked at |
+| 5 | Outline of the head flickers, a piece of ear, jaw or hair is missing for one to three frames | after every `matte`: `deglitch.py` (repairs it), then `jump_check.py`: every jump over about 8 px is looked at |
 | 6 | Fingers with dark lines, cut tips, stretched stripes | `hand_moments.py`, then those frames in full size |
 | 7 | Shalwar or anything below the shirt visible, mirrored writing on the shirt | frames with the speaker, `"flip"` |
 | 8 | Face too dark, too yellow or washed out | one graded frame next to the approved one (tone 1) |
@@ -425,9 +425,13 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Check every spoken number in words:** the speech model writes wrong digits for Urdu numbers (heard "RM 5,699", said was "unsath sau ninanway" = 5,999). Run
   `scripts/numbers_check.py` and compare all prices and specs on screen with it and with the maker's page. If the voice itself is wrong, show the right number large with
   "Correct: *144Hz* hai, 120Hz nahi" (user's wish, 24 December 2026).
+  After `matte` the models' results stay in `cut_cache/`: new edge code then needs only about half the time (delete the folder when the video is finished, it is large). Order for every video:
+  `matte`, `deglitch.py`, `jump_check.py`, `ear_check.py`, `matte_check.py`, `render`, `final_text.py`.
   Single pictures do not show flicker: the iOS video looked right in 40 of 40 moments while an ear blinked 226 times (small pieces under a size limit were thrown away). New edge code is tested on 8 to 10 frames
   in a row (`edge_sequence.py`), and `jump_check.py` runs over every finished cut-out BEFORE the video is rendered.
-- **Wooden walls (user, 24 December 2026, with a picture of a light slat wall):** `PLATE = dict(kind="wood_honey")` in scenes.py: honey-coloured strips (75 %), thin grey felt gaps (25 %), flat daylight. Also
+- **The wall behind him in the videos stays the green slat wall** (user, 24 December 2026: "tum jo pehlay background use kar rahay ho wohi karo, ye main ne aur kaam ke liye design karwaya hai"). The wooden walls below
+  were designed for his other work: use them in a video only when he asks for it.
+- **Wooden walls (user, 24 December 2026, with a picture of a light slat wall; for his other work, not for the videos):** `PLATE = dict(kind="wood_honey")` in scenes.py: honey-coloured strips (75 %), thin grey felt gaps (25 %), flat daylight. Also
   `wood_honey_angled` (from the side, like the picture), `wood_honey_lime` (with our lime light), `wood_walnut`, `wood_oak`. Pictures of their own in 4K: `scripts/wood_wall.py OUT.jpg 2160 3840 wood_honey`; the green
   wall: `scripts/background_picture.py OUTDIR`. When the user asks for a background as a picture: send vertical and wide in 4K, and one picture with him in front of it.
 - **Hands in the picture (24 December 2026):** the cut-out must keep hands whole. `edges.py` makes everything inside the body solid from the chest down (`solid`) and gives raised hands their own rule

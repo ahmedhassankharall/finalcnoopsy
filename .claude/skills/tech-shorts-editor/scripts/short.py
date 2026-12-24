@@ -327,10 +327,14 @@ def empty_room():
 @lru_cache(1)
 def face_model():
     import onnxruntime as ort; o = ort.SessionOptions(); o.intra_op_num_threads = 1; return ort.InferenceSession(os.environ["FACE_MODEL"], o, providers=["CPUExecutionProvider"])
-def clean_edges(b, p):
-    """new way: colours and edges from the recorded frame itself (edges.py); needs PERSON_MODEL and FACE_MODEL"""
-    import edges as E; person(b, p); a = p[0, 0]; ty, cx = measure((a * 255).astype(np.uint8)); x = np.frombuffer(b, np.uint8).reshape(RH, RW, 3).astype(np.float32) / 255
-    y, a = E.refine(x, a, *_PR, ty, E.parse(face_model(), x, ty, cx), empty_room(), key=conf("key", 1)); return y.transpose(2, 0, 1)[None], a[None, None]
+def clean_edges(b, p, keep=None):
+    """new way: colours and edges from the recorded frame itself (edges.py); needs PERSON_MODEL and FACE_MODEL. keep = file with what the models found in this frame: new edge code then runs without the models"""
+    import edges as E, pickle, zlib; x = np.frombuffer(b, np.uint8).reshape(RH, RW, 3).astype(np.float32) / 255; raw = None
+    if p is None: a, pr, y0, raw, ty, cx = pickle.loads(zlib.decompress(keep.read_bytes())); a, pr = a.astype(np.float32) / 255, pr.astype(np.float32) / 255
+    else: person(b, p); a = p[0, 0]; ty, cx = measure((a * 255).astype(np.uint8)); pr, y0 = _PR
+    face, raw = E.parse(face_model, x, ty, cx, raw=raw)
+    if p is not None and keep is not None: q = keep.with_suffix(f".{os.getpid()}"); q.write_bytes(zlib.compress(pickle.dumps(((a * 255).round().astype(np.uint8), (pr * 255).round().astype(np.uint8), y0, raw, ty, cx)), 1)); os.replace(q, keep)
+    y, a = E.refine(x, a, pr, y0, ty, face, empty_room(), key=conf("key", 1)); return y.transpose(2, 0, 1)[None], a[None, None]
 def person(b, p):
     """remove the chair and other things behind the neck: below the ears only hair, skin and clothes stay (PERSON_MODEL, optional)"""
     global _PM, _PR
@@ -357,10 +361,10 @@ def room():
     rd.kill(); A = np.stack(A); m = np.ma.median(np.ma.masked_array(np.stack(F), np.repeat(A[..., None], 3, -1)), axis=0)
     np.savez_compressed("bgplate.npz", bg=m.filled(0).astype(np.uint8), ok=(~A).sum(0) >= 3)
 
-def rvm(ses, b, r, fix=True):
+def rvm(ses, b, r, fix=True, keep=None):
     src = (np.frombuffer(b, np.uint8).reshape(RH, RW, 3).transpose(2, 0, 1)[None] / 255).astype(np.float32)
     f, p, *r = ses.run(None, dict(src=src, r1i=r[0], r2i=r[1], r3i=r[2], r4i=r[3], downsample_ratio=np.array([ds()], np.float32)))
-    return (*clean_edges(b, p), r) if fix and toned() else (f, (person(b, tidy_edge(b, p)) if fix else p), r)
+    return (*clean_edges(b, p, keep), r) if fix and toned() else (f, (person(b, tidy_edge(b, p)) if fix else p), r)
 ZERO = [np.zeros((1, 1, 1, 1), np.float32)] * 4
 
 def quick(t):
@@ -384,7 +388,9 @@ def needed(n):
     return o[:n]
 
 def mjob(x):
-    k, f0, f1, need = x; ses = session(); warm = min(10, f0); rd = reader((f0 - warm) / FPS, "head.mp4", RW, RH); r = ZERO; ms = []
+    k, f0, f1, need = x; ses = session(); warm = min(10, f0); st = os.stat("head.mp4"); cd = Path("cut_cache") / f"{st.st_size}_{ds()}"; cd.mkdir(parents=True, exist_ok=True); run = [i for i in range(f0 - warm, f1) if need[i:i + 11].any()]
+    old = toned() and all((cd / f"{i:05d}").exists() for i in run)          # all found before: only the edges are calculated again (about a third of the time). The folder cut_cache can be deleted any time
+    rd = reader((f0 - warm) / FPS, "head.mp4", RW, RH); r = ZERO; ms = []
     enc = lambda p, pf: subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", pf, "-s", f"{RW}x{RH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-g", "15", "-threads", "1", "-pix_fmt", "yuv444p", p], stdin=subprocess.PIPE)
     A, F = enc(f"mt_a{k:02d}.mp4", "gray"), enc(f"mt_f{k:02d}.mp4", "rgb24")
     for i in range(f0 - warm, f1):
@@ -394,7 +400,8 @@ def mjob(x):
             r = ZERO
             if i >= f0: A.stdin.write(bytes(RW * RH)); F.stdin.write(bytes(RW * RH * 3)); ms.append(None)
             continue
-        f, p, r = rvm(ses, b, r)
+        if old: f, p = clean_edges(b, None, cd / f"{i:05d}")
+        else: f, p, r = rvm(ses, b, r, keep=cd / f"{i:05d}" if toned() else None)
         if i >= f0 and not need[i]: A.stdin.write(bytes(RW * RH)); F.stdin.write(bytes(RW * RH * 3)); ms.append(None)
         elif i >= f0:
             a = (p[0, 0] * 255).round().astype(np.uint8); A.stdin.write(a.tobytes()); F.stdin.write(colour(f, a).tobytes()); ms.append(measure(a))
