@@ -395,6 +395,12 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Check every spoken number in words:** the speech model writes wrong digits for Urdu numbers (heard "RM 5,699", said was "unsath sau ninanway" = 5,999). Run
   `scripts/numbers_check.py` and compare all prices and specs on screen with it and with the maker's page. If the voice itself is wrong, show the right number large with
   "Correct: *144Hz* hai, 120Hz nahi" (user's wish, 24 December 2026).
+- **Real screenshots only (user, 24 December 2026: "why you are not using real pictures or screenshots of iPhone / Samsung UI"):** never draw a phone screen, app, icon or chip yourself when a
+  real one exists. Use `scripts/real.py`: `SHOT` (screenshot or photo with bezel, fading bottom, lime marker / ring on the spoken word) and `STEPS` (step guide, one real screen per step). For claims show
+  the maker's own page with the sentence marked (Apple security page). Where to find them: support.apple.com (cdsassets.apple.com, names like ios-27-iphone-17-pro-settings-..), Rogers device guides
+  (real iPhone and Galaxy screens for every step, images at content.sds.modeaondemand.com, needs a rogers.com referer), samsung.com support pages, developer.samsung.com/one-ui-beta, newsrooms, review
+  sites (crop out their logo, credit them). Not usable: AI-made "screenshots" of blog sites, pictures with faces (profile photos, wallpapers with people). Sources of a batch go into SOURCES.md and as
+  a credit line into the video description. Example: `reference/bulk-builds/batch_dec24/ios_27_3_1/scenes.py`.
 - **Send a batch together (user, 24 December 2026: "send me all videos once, no need to rush, I want quality with perfection"):** do not send finished videos one by one. Check all, then
   send all in one message.
 - **Before the long run, always:** `scripts/timing_check.py` (no scene may start with an empty graphics area, nothing shorter than 0.75 s to read, something new at least every 3.2 s) and
