@@ -37,6 +37,16 @@ def SHOT(name, x, y, w, crop=None, at=None, until=None, r=44, bezel=0, open_=0, 
         out.append(X(g, t, until))
     return out
 
+@lru_cache(None)
+def white(name, crop, w):
+    m = Image.open("a/" + name).convert("RGB"); m = m.crop(crop) if crop else m; return m.resize((w, round(m.height * w / m.width)), Image.LANCZOS)
+def MUL(name, x, y, w, crop=None, at=None, until=None, rise=80):
+    """official picture on white: its white takes the colour of the light background (only for pale / lime scenes)"""
+    def f(cv, q, ink):
+        m = white(name, crop, w); e = ease(q / .4); x0, y0 = round(x - w / 2), round(y - m.height / 2 + rise * (1 - e)); b = (max(0, x0), max(0, y0), min(cv.width, x0 + w), min(cv.height, y0 + m.height)); g = cv.crop(b).convert("RGB")
+        r = ImageChops.multiply(g, m.crop((b[0] - x0, b[1] - y0, b[2] - x0, b[3] - y0))); cv.paste(Image.blend(g, r, min(1, q / .25)), b[:2])
+    return [X(f, at, until)]
+
 def STEPS(items, y_label, size=66):
     """[(raw start time, label, [parts of SHOT ..])]: numbered label on top, the label changes with the step"""
     o = []
