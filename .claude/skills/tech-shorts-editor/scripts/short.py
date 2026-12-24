@@ -210,7 +210,8 @@ def panel(c, h=864): return bg(c).resize((972, 1728)).crop((0, 200, 972, 200 + h
 class scene:
     """scene(raw start time, layout, background, parts, ...)
     layout: stage (speaker in the lime frame, graphics above y 800) | split (parts draw in a 972 x 864 window) | circle | full (no speaker)
-    A part without `at` starts with the scene; `at` is a raw time, so graphics land on the word."""
+    A part without `at` starts with the scene; `at` is a raw time, so graphics land on the word.
+    cap = (text, raw time) between the two windows of split, or a list of them. Never start a scene with an empty graphics area (`timing_check.py`)."""
     def __init__(s, at, layout, bg_, parts, panel=None, cap=None, z=0.0, cx=800, cy=1610, ink=None):
         s.at, s.layout, s.bg, s.z, s.cx, s.cy, s.cap = at, layout, bg_, z, cx, cy, cap; s.panel = panel or bg_
         s.parts = [q for p in parts for q in (p if isinstance(p, list) else [p])]
@@ -223,7 +224,8 @@ def paint(sc, sp, t, d, pl):
         if q > 0 and not (p.until is not None and t >= T(p.until) - t0): p.draw(tgt, q + 1e-6, sc.ink)
     if sc.layout == "split":
         split(cv, sp, tgt, pl)
-        if sc.cap: text, at = sc.cap; pop(cv, pill(text, 58), W / 2, GAP, t - (T(at) - t0 if at else .3))
+        for text, at in reversed(sc.cap if isinstance(sc.cap, list) else [sc.cap] if sc.cap else []):      # one caption, or a list: the next one replaces the one before
+            if (q := t - (T(at) - t0 if at else .3)) > 0: pop(cv, pill(text, 58), W / 2, GAP, q); break
     elif sc.layout == "stage": stage(cv, sp, pl, sc.z * min(1, t / 1.5) if sc.z < 0.055 else sc.z, sc.bg == "lime")
     elif sc.layout == "circle": circle(cv, sp, pl, sc.cx, sc.cy)
     return cv
@@ -435,7 +437,7 @@ def cut():
 def shot(x): t, p = x; F = Film(); F.frame(t, quick(t)).save(p, quality=92)
 def chunk(x):
     n, f0, f1 = x; F = Film(); rd = Speaker(min(f0 / FPS, VOICE - .1)); out = f"part_{n:02d}.mp4"
-    wr = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-threads", "1", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    wr = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-threads", "1", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     for f in range(f0, f1): wr.stdin.write(F.frame(f / FPS, rd.next()).tobytes())
     rd.close(); wr.stdin.close(); assert wr.wait() == 0
 

@@ -20,4 +20,6 @@ def BARS(items):
         return X(g, at)
     return [mk(i, *v) for i, v in enumerate(items)]
 def CHECK(items, y0=190, dy=175, size=98):
-    return [q for i, (at, ok, t) in enumerate(items) for q in (M(ok, 170, y0 + i * dy, 116, at), X(lambda cv, q, ink, t=t, i=i: put(cv, wipe(line(t, size, ink, .74), q / .35), 250 + line(t, size, ink, .74).width / 2, y0 + i * dy), at))]
+    """ticks (True), crosses (False) or numbers ("1") with text: one text size, one common left edge, the whole list in the middle of the screen"""
+    sz = min(fit(t, size, "bold", W * .737) for _, _, t in items); ln = lambda t, ink: line(t, sz, ink, 1.0); x0 = round((W - 142 - max(ln(t, INK).width for _, _, t in items)) / 2)
+    return [q for i, (at, ok, t) in enumerate(items) for q in ((D(ok, x0 + 58, y0 + i * dy, 128, at) if isinstance(ok, str) else M(ok, x0 + 58, y0 + i * dy, 116, at)), X(lambda cv, q, ink, t=t, i=i: put(cv, wipe(ln(t, ink), q / .35), x0 + 142 + ln(t, ink).width / 2, y0 + i * dy), at))]

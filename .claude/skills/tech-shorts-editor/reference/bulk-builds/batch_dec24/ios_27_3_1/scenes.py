@@ -39,8 +39,8 @@ def relay(cv, q, ink):
     e = ease(q / .4)
     if e > 0: ipbox(cv, 130, int(1010 + 160 * (1 - e)), 820, "website.com", "", True, q, ink)
 def leak(cv, q, ink):
-    ipbox(cv, 90, 150, 792, "website.com", "203.0.113.7", q < 1.6, q, ink)
-    if q >= 1.6: pop(cv, mark(False, 120), 800, 395, q - 1.6)
+    ipbox(cv, 90, 235, 792, "website.com", "203.0.113.7", q < 1.6, q, ink)
+    if q >= 1.6: pop(cv, mark(False, 120), 800, 480, q - 1.6)
 
 def steps(cv, q, ink): pass
 def row(n, text, y, at):
@@ -54,12 +54,12 @@ def row(n, text, y, at):
 SCENES = [
  scene(1.63, "stage", "dark", [B("iOS 27.3.1", 190, 210, LIME), L("Update *aaj hi* kar lein", 380, 92, at=4.45), P("*iPhone* users", 560, 70, at=1.95)], z=.05),
  scene(5.80, "full", "black", [Z("lock.jpg", 540, 1330, w=1500, feather=70), L("Is update mein", 210, 84, SOFT), B("3", 480, 460, LIME, at=7.8), L("*Security* problems theek", 760, 92, at=8.1)]),
- scene(12.87, "stage", "pale", [D("2", 250, 400, at=13.2), L("ka *zaroor*", 330, 110, x=735, at=13.95, mw=.5), L("pata hona chahiye", 470, 70, x=740, at=14.3, mw=.5)], z=.06),
+ scene(12.87, "stage", "pale", [D("2", 250, 400, at=13.05), L("ka *zaroor*", 330, 110, x=735, at=13.7, mw=.5), L("pata hona chahiye", 470, 70, x=740, at=14.0, mw=.5)], z=.06),
  scene(15.42, "split", "dark", [icon("backup", 486, 420, 760, 15.5)], cap=("Problem *1*: iPhone Backup", 15.9)),
  scene(17.52, "full", "black", [B("HACKER", 230, 230, LIME, at=18.2), L("apna *code* chala sakta tha", 430, 84, at=19.3), X(hacker, 17.6)]),
  scene(21.91, "stage", "pale", [L("*Apple* ka kehna hai", 220, 92), P("Kuch logon ko", 400, 84, at=23.7), P("*nuqsaan* hua hoga", 560, 84, at=24.6)]),
  scene(37.70, "stage", "lime", [L("Problem *2*", 210, 92), B("PRIVACY", 420, 230, at=38.4)], z=.06),
- scene(39.60, "circle", "dark", [icon("shield", 540, 690, 460, 40.0), L("*Private Relay*", 230, 120, LIME, at=40.0), L("website se *IP address* chhupata hai", 400, 66, at=41.7), X(relay, 41.9)], cy=1640),
+ scene(39.60, "circle", "dark", [icon("shield", 540, 690, 460, 39.7), L("*Private Relay*", 230, 120, LIME, at=39.8), L("website se *IP address* chhupata hai", 400, 66, at=41.7), X(relay, 41.9)], cy=1640),
  scene(53.16, "split", "dark", [X(leak)], cap=("Website *IP address* dekh sakti thi", 55.6)),
  scene(62.63, "stage", "pale", [L("Aisa attack hone ka chance", 230, 80), B("BOHAT KAM", 430, 210, at=64.0), P("Ghabrane ki zaroorat *nahi*", 640, 60, at=65.8)], z=.05),
  scene(75.76, "stage", "lime", [L("Update bilkul", 210, 92), B("FREE", 430, 330, at=76.4), L("to risk kyun lena?", 650, 72, at=77.0)], z=.06),

@@ -395,6 +395,12 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Check every spoken number in words:** the speech model writes wrong digits for Urdu numbers (heard "RM 5,699", said was "unsath sau ninanway" = 5,999). Run
   `scripts/numbers_check.py` and compare all prices and specs on screen with it and with the maker's page. If the voice itself is wrong, show the right number large with
   "Correct: *144Hz* hai, 120Hz nahi" (user's wish, 24 December 2026).
+- **Send a batch together (user, 24 December 2026: "send me all videos once, no need to rush, I want quality with perfection"):** do not send finished videos one by one. Check all, then
+  send all in one message.
+- **Before the long run, always:** `scripts/timing_check.py` (no scene may start with an empty graphics area, nothing shorter than 0.75 s to read, something new at least every 3.2 s) and
+  `scripts/layout_check.py OUT.jpg [scenes]` (every scene at its start and end, quick, no model; `STANDIN=` cut-out picture of the speaker). Look at every scene.
+- **Pictures:** crop empty borders so the phone is big, show at most 1.1x of its real pixels, the opening scene shows the phone itself. No pop-up messages, account numbers or other
+  dirt inside screenshots (take a clean frame of the maker's clip or repair it). Lists (`CHECK`) have one text size and stand in the middle of the screen.
 - A caption must say what the voice says (voice "20 se 100%" is not "Full charge").
 - **Selfie recordings are mirrored:** shirt logos read backwards ("adidas"). Flip the speaker horizontally (`"flip": 1` in matte.json); check any writing on the shirt.
 
