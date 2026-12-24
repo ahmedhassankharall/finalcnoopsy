@@ -396,7 +396,19 @@ def mjob(x):
             a = (p[0, 0] * 255).round().astype(np.uint8); A.stdin.write(a.tobytes()); F.stdin.write(colour(f, a).tobytes()); ms.append(measure(a))
     rd.kill()
     for p in (A, F): p.stdin.close(); assert p.wait() == 0
-    return ms
+    assert len(ms) == f1 - f0, (k, len(ms), f1 - f0); Path(f"mt_m{k:02d}.json").write_text(json.dumps(ms)); return k
+
+def mrun(jobs, k):
+    """parts that are finished (mt_mNN.json) are not done again; a worker that dies (memory) is noticed and its part is repeated"""
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    for go in range(4):
+        left = [j for j in jobs if not Path(f"mt_m{j[0]:02d}.json").exists()]
+        if not left: return
+        if go: print("again, parts", [j[0] for j in left], flush=True)
+        try:
+            with ProcessPoolExecutor(max(1, k - go)) as p: [f.result() for f in as_completed([p.submit(mjob, j) for j in left])]
+        except Exception as e: print("worker stopped:", type(e).__name__, flush=True)
+    raise SystemExit("matte: parts missing")
 
 def matte(k=4, only=()):
     n = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", "head.mp4"], capture_output=True, text=True).stdout.strip().strip(","))
@@ -404,12 +416,12 @@ def matte(k=4, only=()):
     if only:                                           # do some of the 8 parts again, keep the others
         for i in set(range(c)) - set(only):
             for t, f in (("a", "matte_a.mp4"), ("f", "matte_fg.mp4")): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f, "-vf", f"trim=start_frame={b[i]}:end_frame={b[i + 1]},setpts=PTS-STARTPTS", "-c:v", "libx264", "-crf", "9", "-preset", "veryfast", "-g", "15", "-pix_fmt", "yuv444p", f"mt_{t}{i:02d}.mp4"], check=True)
-        with Pool(k) as p: p.map(mjob, [(i, b[i], b[i + 1], need) for i in only], chunksize=1)
-    else:
-        with Pool(k) as p: ms = sum(p.map(mjob, [(i, b[i], b[i + 1], need) for i in range(c)], chunksize=1), [])
+        mrun([(i, b[i], b[i + 1], need) for i in only], k)
+    else: mrun([(i, b[i], b[i + 1], need) for i in range(c)], k); ms = sum([json.loads(Path(f"mt_m{i:02d}.json").read_text()) for i in range(c)], [])
     for t, o in (("a", "matte_a.mp4"), ("f", "matte_fg.mp4")):
         Path("mt.txt").write_text("".join(f"file 'mt_{t}{i:02d}.mp4'\n" for i in range(c))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", "mt.txt", "-c", "copy", o], check=True)
         for i in range(c): os.remove(f"mt_{t}{i:02d}.mp4")
+    for q in Path(".").glob("mt_m*.json"): q.unlink()
     if only: return print("parts", *only)
     pos = []
     for o, (a, e) in zip(STARTS, SEGS):               # one framing per kept range: no drifting, small natural movement stays
