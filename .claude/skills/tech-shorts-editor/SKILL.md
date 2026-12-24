@@ -390,6 +390,7 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   picture: hair above the ears, both ears, jaw, collar, no holes in the face. Lime is the hard test; in the video the ears are in front of the dark wall. Then start the long run.
   `matte` skips the frames of "full" scenes (no speaker there); after changing scenes run it again (render stops with a message). `"ds": 0.4` is enough for the white wall.
   After `matte`: `scripts/matte_check.py DIR OUT.jpg 32` shows 32 moments of the finished cut-out; look at every one (ears, jaw, hair above the ears) before sending a video.
+  `scripts/speaker_check.py` (in the video folder) proves that the speaker is there in every frame of his scenes.
   Only some parts wrong: `short.py matte 4 3 5` does parts 3 and 5 of 8 again.
 - **Check every spoken number in words:** the speech model writes wrong digits for Urdu numbers (heard "RM 5,699", said was "unsath sau ninanway" = 5,999). Run
   `scripts/numbers_check.py` and compare all prices and specs on screen with it and with the maker's page. If the voice itself is wrong, show the right number large with
