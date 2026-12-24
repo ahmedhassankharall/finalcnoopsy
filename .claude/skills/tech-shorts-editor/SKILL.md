@@ -389,3 +389,5 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   Before `matte`: `scripts/zoom.py OUT.jpg t1 t2 ..` in the video folder shows recorded frame, cut-out on lime and on dark, from the head to the collar. Check at least 4 moments per video.
 - A caption must say what the voice says (voice "20 se 100%" is not "Full charge").
 - **Selfie recordings are mirrored:** shirt logos read backwards ("adidas"). Flip the speaker horizontally (`"flip": 1` in matte.json); check any writing on the shirt.
+
+- **Chat replies to the user are in simple English** (asked for on 24 December 2026). On-screen text and scripts in the videos stay in Roman Urdu.
