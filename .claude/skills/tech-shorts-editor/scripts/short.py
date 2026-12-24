@@ -305,9 +305,9 @@ def person(b, p):
     a = p[0, 0]; ty = measure((a * 255).astype(np.uint8))[0]; y0 = int(min(max(0, ty - 100), RH - 1080)); i, o = _PM.get_input_details()[0]["index"], _PM.get_output_details()[0]["index"]
     im_ = Image.frombytes("RGB", (RW, RH), b).crop((0, y0, 1080, y0 + 1080)).resize((256, 256), Image.BILINEAR)
     _PM.set_tensor(i, (np.asarray(im_, np.float32) / 255)[None]); _PM.invoke(); y = _PM.get_tensor(o)[0]; y = np.exp(y - y.max(-1, keepdims=True)); y /= y.sum(-1, keepdims=True); fg = 1 - y[..., 0]
-    low = np.clip((np.arange(256) * 1080 / 256 + y0 - ty - 400) / 60, 0, 1)[:, None]; fg = fg - low * y[..., 1]      # "hair" below the ears is the dark chair
+    low = np.clip((np.arange(256) * 1080 / 256 + y0 - ty - 400) / 60, 0, 1)[:, None]; fg = fg - low * y[..., 1] - np.clip((np.arange(256) * 1080 / 256 + y0 - ty - 150) / 40, 0, 1)[:, None] * y[..., 5]      # "hair" below the ears is the dark chair
     g = np.asarray(Image.fromarray((fg * 255).clip(0, 255).astype(np.uint8)).resize((1080, 1080), Image.BICUBIC).filter(ImageFilter.GaussianBlur(2)), np.float32) / 255; g = np.clip((g - .18) / .35, 0, 1)
-    w = np.clip((np.arange(1080) + y0 - ty - 230) / 70, 0, 1)[:, None]          # the fine hair on top keeps the first model's edge
+    w = np.clip((np.arange(1080) + y0 - ty - 190) / 70, 0, 1)[:, None]          # the fine hair on top keeps the first model's edge
     p = p.copy(); p[0, 0, y0:y0 + 1080] = a[y0:y0 + 1080] * (1 - w + w * g); return p
 
 def room():

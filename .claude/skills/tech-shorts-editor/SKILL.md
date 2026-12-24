@@ -379,3 +379,6 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   false starts and doubled words. One raw file can hold several videos: split it by topic.
 - `scripts/short.py` is the current engine (vertical recordings, one folder per video, `scenes.py`); example `reference/bulk-builds/batch_dec24/`.
 - The user's scripts are sourced from ProPakistani, 9to5Mac, Android Authority and PhoneWorld; check facts and pictures there and on the makers' pages.
+- **Colour of the user's vertical recordings (24 Dec 2026):** they come out washed out (milky hair, face and shirt). Never brighten them. Grade per video with
+  `params` / `apply` of `scripts/grade_test.py`: hair to real black, natural brown skin (not orange), full shirt colour. Show one graded frame per video first.
+- **Selfie recordings are mirrored:** shirt logos read backwards ("adidas"). Flip the speaker horizontally; check any writing on the shirt.
