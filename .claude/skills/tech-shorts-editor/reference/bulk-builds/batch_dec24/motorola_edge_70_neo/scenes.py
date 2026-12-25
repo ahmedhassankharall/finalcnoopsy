@@ -16,7 +16,7 @@ SCENES = [
  scene(468.66, "stage", "pale", CHECK([(468.7, True, "*Rozana* ka kaam"), (469.5, True, "Halki *gaming*"), (471.5, False, "Is se *tez* milte hain")], 210, 185, 100)),
  scene(478.18, "split", "dark", [I("wet.png", 486, 270, sh=False, sway=0, rise=0, w=1000), B("IP64", 712, 250, LIME, 486, at=479.2, mw=.8)], cap=[("*Paani* se protection", 478.45), ("Sirf *IP64* rating", 479.5)]),
  scene(480.66, "stage", "lime", [L("Sab se bada", 210, 96), B("MASLA", 420, 280, at=481.4)], z=.06),
- scene(482.16, "full", "pale", [L("Isi *price* mein", 180, 96, at=483.2), B("EDGE 70 FUSION", 350, 200, at=484.2), I("fusion.jpg", 540, 1080, 482.4, sway=.4, w=960, **KEY), P("*91mobiles* ke mutabiq", 1700, 70, at=482.6)]),
+ scene(482.16, "full", "pale", [L("Isi *price* mein", 180, 96, at=483.2), B("EDGE 70 FUSION", 350, 200, at=484.2), I("fusion.jpg", 540, 1080, 482.0, sway=.4, w=960, **KEY), P("*91mobiles* ke mutabiq", 1700, 70, at=482.6)]),
  scene(491.00, "stage", "dark", [L("Edge 70 *Fusion* mein", 140, 84, LIME), *CHECK([(491.4, True, "Naya *chipset*"), (492.3, True, "*Ultrawide* camera"), (493.4, True, "Tez *charging*")], 310, 170, 100)]),
  scene(501.68, "stage", "lime", [L("Mera *jawab* seedha hai", 210, 96, until=502.85), L("Phone *bura nahi*", 210, 104, at=502.9), P("Lekin *Edge 70 Fusion*", 420, 84, at=504.9, fill=INK, color=LIME), L("dekhna behtar hai", 600, 88, at=505.9)], z=.05),
  scene(507.38, "split", "pale", [L("Agar *Neo* ki price", 170, 84, x=486), B("KAM HO JAYE", 350, 180, x=486, at=508.4, mw=.84), M(True, 486, 610, 230, at=509.8)], cap=("To ye *acha option* hai", 510.0)),

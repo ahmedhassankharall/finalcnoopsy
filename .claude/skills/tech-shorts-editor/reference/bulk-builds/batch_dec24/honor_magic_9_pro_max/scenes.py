@@ -18,7 +18,7 @@ SCENES = [
  scene(267.44, "stage", "dark", [L("*ARRI*", 190, 130, LIME), L("filmon ke professional", 390, 86, at=268.3), L("*cameras* banati hai", 520, 92, at=269.4)], z=.05),
  scene(270.20, "full", "black", [Z("chip.png", 540, 1220, w=1900, feather=60), L("Performance bhi *strong*", 200, 80, SOFT), L("Snapdragon", 340, 140, WHITE, at=272.4), B("8 ELITE", 520, 250, LIME, at=273.0), L("Extreme *Gen 6*", 700, 90, at=273.5)]),
  scene(282.22, "split", "dark", [L("*Gaming*", 190, 110, SOFT, 486), N(60, "{} FPS", 430, 300, LIME, 486, at=283.0, mw=.82)], cap=("*Badi games* bhi smooth", 282.55)),
- scene(284.10, "full", "lime", [I("front.png", 540, 1250, tilt=6, h=1250), L("Screen", 180, 90), B('6.8" INCH', 340, 230, at=284.4), L("Dhoop mein bhi *saaf*", 520, 84, at=285.6)]),
+ scene(284.10, "full", "lime", [I("front.png", 540, 1250, tilt=6, h=1250), L("Screen", 180, 90), B('6.8 INCH', 340, 230, at=284.4), L("Dhoop mein bhi *saaf*", 520, 84, at=285.6)]),
  scene(292.28, "full", "black", [Z("batt.png", 540, 1130, w=1900, feather=60), N(8000, "{}", 260, 380, LIME, at=292.5), L("*mAh* Battery", 470, 110, at=293.0), P("Taqreeban *2 din*", 1600, 92, at=295.0)]),
  scene(296.87, "stage", "lime", [L("Lekin kuch cheezein", 210, 88), B("PASAND NAHI", 420, 210, at=297.7)], z=.06),
  scene(313.36, "split", "pale", [X(halves)], cap=("Zyada *sharp*, tez *colors*", 314.6)),

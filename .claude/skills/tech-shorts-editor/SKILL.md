@@ -192,7 +192,7 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 8 | Face too dark, too yellow or washed out | one graded frame next to the approved one (tone 1) |
 | 9 | Wrong number on screen, voice and screen say different things, comparison bars not in true proportion | `numbers_check.py`, all numbers in words, maker's page |
 | 10 | Repeated words, half sentences, long pauses | `final_text.py`: read the transcript of the FINISHED file |
-| 11 | Scene starts with an empty upper half; text too short on screen | `timing_check.py`, `layout_check.py` |
+| 11 | Scene starts with an empty page or an empty upper half; text too short on screen | `timing_check.py`, `layout_check.py`; on the finished file `empty_check.py DIR` (in a "full" scene the picture starts WITH the scene) |
 | 12 | Callout on the wrong lens, black outline on callout lines, caption not between the two windows | frames of every camera scene and every split scene |
 | 13 | Price note in the middle of the video | only on the closing sheet |
 | 14 | Another channel's logo, watermark or burned-in text in a clip | contact sheet |
@@ -203,6 +203,7 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 19 | The face turns brighter and yellower in the middle of the video and back again (stored model results were used without the skin mask of the same frame) | `tone_check.py DIR` after every `matte`: "colour steady"; every other line is looked at (a hand in front of the face is fine) |
 | 20 | A small black triangle of the chair stays between beard and a LIGHT collar (One UI 1.5 s, Motorola 47.5 s) | since 25 December 2026 `edges.py` does it by itself (`chair_corner`); older cut-outs: `corner_fix.py DIR`; look at both sides of the neck at full size, not only at the ears |
 | 21 | At a cut his picture jumps one frame before the scene changes (a tiny flicker) | the engine starts such scenes exactly on the cut since 25 December 2026; `cutsync.py DIR` on the finished file must say "always change together" |
+| 22 | A unit written twice (`6.8" INCH`) or a sign that says the same as the word beside it | read every text on screen once aloud; `6.8" screen` or `6.8 INCH`, never both |
 
 A flaw found in one video is looked for in all others of the batch, and the check for it goes into this table.
 
