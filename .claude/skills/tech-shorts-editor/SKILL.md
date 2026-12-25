@@ -201,6 +201,7 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 17 | A label or text is partly behind his hair ("Update aaj hi kar lein" lost "aaj hi") or behind his round window | `covered_check.py` after `matte`; in the big-frame layout nothing below about y 770 |
 | 18 | A number that counts up shows something false for a moment ("IP45" on its way to IP64) | count up only amounts (mAh, W, MP, FPS, g); ratings, model names, prices and versions appear at once |
 | 19 | The face turns brighter and yellower in the middle of the video and back again (stored model results were used without the skin mask of the same frame) | `tone_check.py DIR` after every `matte`: "colour steady"; every other line is looked at (a hand in front of the face is fine) |
+| 20 | A small black triangle of the chair stays between beard and a LIGHT collar (One UI 1.5 s, Motorola 47.5 s) | since 25 December 2026 `edges.py` does it by itself (`chair_corner`); older cut-outs: `corner_fix.py DIR`; look at both sides of the neck at full size, not only at the ears |
 
 A flaw found in one video is looked for in all others of the batch, and the check for it goes into this table.
 
@@ -428,6 +429,10 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   then look at 8 to 10 frames IN A ROW at every place `jump_check.py` lists.
   Single pictures do not show flicker: the iOS video looked right in 40 of 40 moments while an ear blinked 226 times (small pieces under a size limit were thrown away). New edge code is tested on 8 to 10 frames
   in a row (`edge_sequence.py`), and `jump_check.py` runs over every finished cut-out BEFORE the video is rendered.
+  Order after `matte`: `corner_fix.py DIR` (only for cut-outs made before 25 December 2026), `deglitch.py`, `jump_check.py`, `ear_check.py`, `tone_check.py`, `matte_check.py`, `covered_check.py`; then `render`; then one picture per
+  second of the finished file, five frames in full size (hands, neck, labels), loudness, `final_text.py`. Run them one after the other: four jobs at once on this machine make each of them five times slower.
+  Corner between beard and light collar: the chair is pure black without any red (brightness below .085, red - blue below 0), the darkest beard always has some red; the jaw line is continued smoothly down to the collar.
+  A repair must fade in and out with the size of the flaw: the first version switched at a limit and changed single frames (a blink). Test every repair on twelve frames in a row.
   `scripts/tone_check.py DIR` measures the colour of his face five times a second (10 s for a video): it must say "colour steady". On 25 December 2026 it found 15 s of RedMagic with a brighter, yellower face: `matte`
   had used stored model results (`cut_cache`) but the skin mask of another frame. The stored way and the fresh way must give the same colours: after every change of `short.py matte` cut 6 frames both ways and compare.
 - **The wall behind him in the videos stays the green slat wall** (user, 24 December 2026: "tum jo pehlay background use kar rahay ho wohi karo, ye main ne aur kaam ke liye design karwaya hai"). The wooden walls below

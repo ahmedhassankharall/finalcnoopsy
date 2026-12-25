@@ -147,6 +147,34 @@ def solid(low, rvm, pers, w, end):
     cv2.floodFill(B, out, (0, 0), 2); inside = (B[1:, 1:-1] != 2).astype(np.float32); core = blur(cv2.erode(inside, K(7)), 1.5); m = np.maximum(m, core * ramp(blur(rvm, 2.5), .35, .75))
     return low * (1 - w) + m * w
 
+def chair_corner(img, a, ty, mid):
+    """the narrow gap between beard and LIGHT collar: what is as black as the chair (no red in it, a beard has more) and touches the outline is the chair; there the line of the jaw goes on smoothly down to the collar.
+    The strength follows the size of the black area and the frames before, so nothing blinks. Returns what stays (1) and what goes (0), or None"""
+    h, w = a.shape; A = a > .5; keep = None; r0, r1 = ty + 380, min(h - 2, ty + 800)
+    if r1 - r0 < 60: return None
+    for sg in (-1, 1):
+        q = ~(A[r0:r1, mid:] if sg > 0 else A[r0:r1, mid::-1]); e = np.where(q.any(1), q.argmax(1), 999); i = int(np.argmin(e)); v = int(e[i]); y = r0 + i          # the corner: narrowest row between jaw and shoulder
+        key_ = "corner%d" % sg; w0 = _MEM.get(key_); _MEM[key_] = .5 * (w0 or 0)
+        if not 70 <= v <= 400: continue
+        z = slice(max(0, y - 95), min(h, y + 50)); xs = mid + sg * np.arange(v - 64, v + 32)
+        if xs.min() < 0 or xs.max() >= w: continue
+        p = img[z][:, xs]; B = A[z][:, xs]; n, m = B.shape; X = np.arange(m, dtype=np.float32); L, RB = cv2.blur(p @ LUM, (3, 3)), cv2.blur(p[..., 0] - p[..., 2], (5, 5)); q = ((L < .085) & (RB < 0) & B).astype(np.uint8); q = cv2.morphologyEx(q, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        if not q.any(): continue
+        d = cv2.distanceTransform(cv2.copyMakeBorder(B.astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_REPLICATE), cv2.DIST_L2, 5)[1:-1, 1:-1]; k, lab = cv2.connectedComponents(q); g = np.array([0.] + [float(ramp((d[lab == j] < 3.5).mean(), .06, .16)) for j in range(1, k)], np.float32); q = (g[lab] > 0) & (d < 26); rr = np.where(q.any(1))[0]
+        w1 = float(ramp((g[lab] * (d < 26)).sum(), 6, 36)); w1 = w1 if w0 is None else .5 * w0 + .5 * w1; _MEM[key_] = w1
+        if w1 < .02 or len(rr) < 3 or q.sum() < 9: continue
+        t0, t1 = int(rr[0]), int(rr[-1]); o = np.where((~B).any(1), (~B).argmax(1), m).astype(np.float32); lim = np.where(q.any(1), q.argmax(1), o).astype(np.float32); lim[:t1 + 1] = np.minimum(lim, o)[:t1 + 1]
+        c = np.full(m, np.nan, np.float32)             # top of the collar, column by column: first light row below the black
+        for u in np.where(q.any(0))[0]:
+            b = int(np.where(q[:, u])[0][-1]); g = np.where(L[b:b + 45, u] > .20)[0]; c[u] = b + (g[0] if len(g) else 2)
+        ok = ~np.isnan(c); c = np.interp(X, X[ok], c[ok]); c = np.convolve(np.pad(c, 3, "edge"), np.ones(7) / 7, "valid"); s0 = max(0, t0 - 26); g = np.arange(s0, t1 + 1); f = lim[s0:t1 + 1]
+        f = np.array([np.median(f[max(0, u - 3):u + 4]) for u in range(len(f))]); tail = np.polyfit(np.arange(min(14, len(f))), f[-14:], 1)[0]; ext = f[-1] + min(0., tail) * np.arange(1, 11); f = np.concatenate([f, ext])          # the jaw goes on to the collar with the same slope
+        f = np.convolve(np.pad(f, 7, "edge"), np.hanning(17)[1:-1] / np.hanning(17).sum(), "valid"); row = np.arange(s0, s0 + len(f)); on = row < n; row, f = row[on], f[on]; f = np.minimum(f, np.where(row <= t1, o[row] + .6, 999))
+        gone = np.zeros((n, m), np.float32); gone[row] = ramp(X[None] - f[:, None], -.9, .9) * ramp(c[None] - row[:, None], -.8, .8); gone = blur(gone, .7) * np.minimum(1, blur(cv2.dilate((q | (L < .10) & (RB < .01) & ~B).astype(np.uint8), K(9)).astype(np.float32), 1.5) * 1.15) * w1          # only beside the black, inside and outside the old outline
+        if keep is None: keep = np.ones((h, w), np.float32)
+        t = keep[z]; t[:, xs] = np.minimum(t[:, xs], 1 - gone)
+    return keep
+
 def refine(img, a, prob, y0, ty, face, plate=None, key=True):
     h, w = a.shape; row = (np.arange(h, dtype=np.float32) - ty)[:, None]; l = img @ LUM; rvm = a = a.astype(np.float32).copy()
     small = cv2.resize(img, (w // 4, h // 4), interpolation=cv2.INTER_AREA); old = _MEM.get("small")
@@ -250,6 +278,9 @@ def refine(img, a, prob, y0, ty, face, plate=None, key=True):
         q = a * (1 - rough) + q * rough; filled = np.clip(q - a, 0, 1).astype(np.float32); a = q
     if key: strip = np.maximum(strip, (rough > .5) * ramp(l1, thr - .06, thr + .06) * (1 - ramp(deep, 14, 22)) * (ear < 12) * (ear > -110)) * (1 - ramp(i1[..., 0] - i1[..., 2], .03, .08))
     a = np.maximum(a, HA)                              # a finger beside the jaw or the ear stays whole
+    if key and light:                                  # black chair between beard and light collar
+        k_ = chair_corner(img, a, ty, int(mid))
+        if k_ is not None: a = np.minimum(a, k_)
     # 4 loose specks away from the body
     n, lab, st, _ = cv2.connectedComponentsWithStats((a > .25).astype(np.uint8), connectivity=8)
     if n > 2: a = a * cv2.dilate((lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8), K(13))
