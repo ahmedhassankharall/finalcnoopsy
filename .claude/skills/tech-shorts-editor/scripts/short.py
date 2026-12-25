@@ -329,8 +329,9 @@ def face_model():
     import onnxruntime as ort; o = ort.SessionOptions(); o.intra_op_num_threads = 1; return ort.InferenceSession(os.environ["FACE_MODEL"], o, providers=["CPUExecutionProvider"])
 def clean_edges(b, p, keep=None):
     """new way: colours and edges from the recorded frame itself (edges.py); needs PERSON_MODEL and FACE_MODEL. keep = file with what the models found in this frame: new edge code then runs without the models"""
+    global _PR
     import edges as E, pickle, zlib; x = np.frombuffer(b, np.uint8).reshape(RH, RW, 3).astype(np.float32) / 255; raw = None
-    if p is None: a, pr, y0, raw, ty, cx = pickle.loads(zlib.decompress(keep.read_bytes())); a, pr = a.astype(np.float32) / 255, pr.astype(np.float32) / 255
+    if p is None: a, pr, y0, raw, ty, cx = pickle.loads(zlib.decompress(keep.read_bytes())); a, pr = a.astype(np.float32) / 255, pr.astype(np.float32) / 255; _PR = (pr, y0)          # the colour correction (`colour`) needs skin and clothes of THIS frame
     else: person(b, p); a = p[0, 0]; ty, cx = measure((a * 255).astype(np.uint8)); pr, y0 = _PR
     face, raw = E.parse(face_model, x, ty, cx, raw=raw)
     if p is not None and keep is not None: q = keep.with_suffix(f".{os.getpid()}"); q.write_bytes(zlib.compress(pickle.dumps(((a * 255).round().astype(np.uint8), (pr * 255).round().astype(np.uint8), y0, raw, ty, cx)), 1)); os.replace(q, keep)

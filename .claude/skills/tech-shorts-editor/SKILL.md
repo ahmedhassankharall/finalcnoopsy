@@ -200,6 +200,7 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 16 | Videos sent one by one, or before all checks are done | whole batch in one message |
 | 17 | A label or text is partly behind his hair ("Update aaj hi kar lein" lost "aaj hi") or behind his round window | `covered_check.py` after `matte`; in the big-frame layout nothing below about y 770 |
 | 18 | A number that counts up shows something false for a moment ("IP45" on its way to IP64) | count up only amounts (mAh, W, MP, FPS, g); ratings, model names, prices and versions appear at once |
+| 19 | The face turns brighter and yellower in the middle of the video and back again (stored model results were used without the skin mask of the same frame) | `tone_check.py DIR` after every `matte`: "colour steady"; every other line is looked at (a hand in front of the face is fine) |
 
 A flaw found in one video is looked for in all others of the batch, and the check for it goes into this table.
 
@@ -427,6 +428,8 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   then look at 8 to 10 frames IN A ROW at every place `jump_check.py` lists.
   Single pictures do not show flicker: the iOS video looked right in 40 of 40 moments while an ear blinked 226 times (small pieces under a size limit were thrown away). New edge code is tested on 8 to 10 frames
   in a row (`edge_sequence.py`), and `jump_check.py` runs over every finished cut-out BEFORE the video is rendered.
+  `scripts/tone_check.py DIR` measures the colour of his face five times a second (10 s for a video): it must say "colour steady". On 25 December 2026 it found 15 s of RedMagic with a brighter, yellower face: `matte`
+  had used stored model results (`cut_cache`) but the skin mask of another frame. The stored way and the fresh way must give the same colours: after every change of `short.py matte` cut 6 frames both ways and compare.
 - **The wall behind him in the videos stays the green slat wall** (user, 24 December 2026: "tum jo pehlay background use kar rahay ho wohi karo, ye main ne aur kaam ke liye design karwaya hai"). The wooden walls below
   were designed for his other work: use them in a video only when he asks for it.
 - **Wooden walls (user, 24 December 2026, with a picture of a light slat wall; for his other work, not for the videos):** `PLATE = dict(kind="wood_honey")` in scenes.py: honey-coloured strips (75 %), thin grey felt gaps (25 %), flat daylight. Also
