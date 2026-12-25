@@ -1,0 +1,64 @@
+hands at 27.67 32.67 47.33 53.50 61.17
+h264,1080,1920,yuv420p,30/1 aac,0/0 66.430000,31797052     I:         -14.1 LUFS     Peak:       -1.8 dBFS 
+ip20: 14 cuts, take and scene always change together
+ip20 | nothing empty
+--- cut-out
+ip20: 7 frames with a short glitch 
+     5.83 s   2616 px too much, left, 380 px below the top of the head
+     5.80 s   1704 px too much, left, 390 px below the top of the head
+     5.87 s   1348 px too much, left, 420 px below the top of the head
+     5.77 s   1160 px too much, left, 428 px below the top of the head
+     5.90 s    324 px too much, left, 452 px below the top of the head
+     5.73 s    184 px too much, left, 458 px below the top of the head
+     0.33 s    112 px too much, left, 460 px below the top of the head
+repaired
+ip20: 25 frames with a short glitch 
+     5.83 s   6216 px too much, left, 394 px below the top of the head
+     5.80 s   5156 px too much, left, 402 px below the top of the head
+     5.87 s   5024 px too much, left, 416 px below the top of the head
+     5.77 s   3896 px too much, left, 414 px below the top of the head
+    52.37 s   1900 px too much, left, 498 px below the top of the head
+    52.33 s   1772 px too much, left, 498 px below the top of the head
+    24.30 s   1728 px too much, left, 450 px below the top of the head
+    24.27 s   1712 px too much, left, 448 px below the top of the head
+     5.90 s   1608 px too much, left, 466 px below the top of the head
+    52.40 s   1540 px too much, left, 502 px below the top of the head
+    52.30 s   1484 px too much, left, 500 px below the top of the head
+    26.50 s   1448 px too much, left, 540 px below the top of the head
+    26.53 s   1328 px too much, left, 544 px below the top of the head
+    42.70 s   1324 px too much, left, 472 px below the top of the head
+    42.73 s   1252 px too much, left, 472 px below the top of the head
+    24.23 s   1200 px too much, left, 448 px below the top of the head
+repaired
+Created TensorFlow Lite XNNPACK delegate for CPU.
+ip20: 364 frames with holes below the head filled | 120 places filled, 26 stay (real gap between arm and body?)
+   filled  32.93 -  32.93 s   8220 px  look at 988:1004:1168
+   filled   5.77 -   6.23 s   5748 px  look at 174:376:632
+   filled  39.93 -  40.07 s   5708 px  look at 1201:624:1306
+   filled  25.27 -  25.47 s   4248 px  look at 760:628:1326
+   filled  44.37 -  44.50 s   4176 px  look at 1335:646:1334
+--- covered
+ip20: nothing covered
+--- voice
+===== /tmp/claude-0/s/400345259901/scratchpad/p/ip20/final.mp4
+  0.00 آئی فون ٹوانٹی پرو کے ڈیزائن کے بارے میں ایک نئی ریپورٹ آئی ہے اور اس کے مطابق ایپل نے اپنا سب سے بڑا پلان چھوٹا کر دیا ہے۔
+  6.80 اس ویڈیو میں میں آپ کو یہ بتاؤں گا کہ پہلے پلان کیا تھا اور اب فون کیسا ہو سکتے ہیں؟
+ 11.02 دوزار ستائیس میں آئی فون کو بیس سال پورے ہو رہے ہیں اس موقع پر ایپل ایک خاص آئی فون بنانا چاہتا تھا۔
+ 16.58 بلومبرگ کے مارک گرمن کے مطابق پلان یہ تھا کہ فون کے جو حصے میٹل کے ہوتے ہیں ان میں سے کچھ گلاس کے منائے جائیں گے
+ 23.22 لیکن مسئلہ یہ آیا کہ گلاس کے حصوں کو واپس میں کیسے جڑا جائے
+ 27.08 گرمن نے اشارہ دیا ہے کہ سکروز لگانے سے شاید گلاس ٹوٹ رہا تھا
+ 30.84 اس لئے ایپل نے یہ ڈیزائن سٹارٹ میں ہی چھوڑ دیا
+ 33.20 اب ریپورٹ یہ کہتی ہے کہ آگے اور پیچھے کے گلاس کے درمیان میٹل کی ایک پتلی سی سٹرپ رہ گی
+ 37.94 اچھی بات یہ ہے کہ سکرین کے بیزلز اتنے پتلے ہوں گے کہ مشکل سے نظر آئیں گے
+ 42.22 اور گلاس بھی چاروں طرح سے مڑا ہوا ہوگا
+ 44.28 یعنی فون پھر بھی آج کے آئی فون سے کافی الگ لگے گا
+ 47.04 آئی فون 20 پرو اور 20 پرو میکس سپٹمبر 2027 میں آنے کے امید ہے
+ 50.68 یاد رکھیں کہ یہ سب ابھی رپورٹس ہیں
+ 52.82 ایپل لیس میں سے کچھ بھی کنفرم نہیں کیا
+ 55.24 میرے خیال میں یہ فیصلہ ٹھیک ہے
+ 57.06 کیونکہ پورا گلاس کا فون دیکھنے میں اچھا لگتا ہے
+ 59.10 لیکن گرنے پر اس کا کیا ہوتا ہے
+ 60.62 یہ آپ خود سوچ سکتے ہیں
+ 62.08 تو آپ گلاس والا آئی فون لیتے ہیں
+ 64.00 یا میٹل والا کمڑ میں ضرور بتانا
+   TWICE 'میں' at 7.34
