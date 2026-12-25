@@ -210,6 +210,8 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 26 | A repair in `voice.wav` (muted rest of a word, soft ending) was not in the finished video, because the sound came from `head.mp4` | solved: `render` takes the sound from `voice.wav`. Never repair the sound of `head.mp4` |
 | 27 | Black shirt: a beige smear of about 25 px in the corner between neck and shoulder; a white dot of 6 px (wall) between the top of the ear and the hair | solved in `edges.py` step 5 (the strip of cloth keeps the colour of the cloth; a bit of white wall is never kept). Look at the corner with `zoomcorner.py` when the shirt is dark |
 | 28 | After a new cut a scene started 2 frames behind the cut (Motorola, Google Messages, Nova 17) or 7 frames before it (Nothing, Turbo 6): it looks like a stutter | `scene_on_cut.py DIR` after every change of `segs.json` or `scenes.py`; scenes start exactly on the cut |
+| 29 | Holes in the shirt between the fingers (up to 3500 px, 0.1 to 1 s: One UI 189 frames, iOS 67, Nothing 201), at the inside of the collar, a strip at the picture's edge for one frame (Honor 2.57 s): the wall shines through. All head checks were green, the holes are below the head | `holes.py` after `deglitch.py` (the production line does it); LOOK at every place it names (`holeview.py`: recording, before, after). Places marked "left" must be a real gap between arm and body |
+| 30 | A repair step itself did damage twice (cut real hair, cut notches into a moving finger) | after every automatic repair compare `cut_before` with the result at the biggest places, before the render |
 
 A flaw found in one video is looked for in all others of the batch, and the check for it goes into this table.
 

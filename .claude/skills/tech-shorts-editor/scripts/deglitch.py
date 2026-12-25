@@ -52,6 +52,8 @@ def mend(x):
     weak = ((np.abs(d) > (12 if LONG else 45)) & (((st > 127) == (c > 127)).sum(0) >= agree(len(st))) & ((d > 0) | (not LONG))).astype(np.uint8); q, lab = cv2.connectedComponents(cv2.morphologyEx(weak, cv2.MORPH_CLOSE, K(5))); m = np.isin(lab, [u for u in np.unique(lab[m]) if u]) | m          # the whole piece, also its thin ends
     q, lab = cv2.connectedComponents(m.astype(np.uint8)); m = np.isin(lab, [u for u in np.unique(lab[:max(1, ty + LOW - y0)]) if u])          # a piece of jaw may go on below the head zone, a hand that only shows below it stays
     m &= ~((d > 0) & (o[y0:y1, :, 0].astype(np.int16) - o[y0:y1, :, 2] > 26))          # skin that is "too much" is a finger, not a piece of the chair
+    if LONG:                                           # a hand is near: leave the whole place alone (the dark edge of a finger is not skin-coloured and was cut in the iOS video)
+        red = cv2.blur((o[y0:y1, :, 0].astype(np.int16) - o[y0:y1, :, 2] > 26).astype(np.float32), (25, 25)); q, lab = cv2.connectedComponents(cv2.dilate(m.astype(np.uint8), K(15))); m = m & ~np.isin(lab, [u for u in range(1, q) if red[lab == u].max() > .35])
     w = cv2.GaussianBlur(cv2.dilate(m.astype(np.float32), K(13)), (0, 0), 2.2); na = a.copy(); na[y0:y1] = (cur * (1 - w) + c * w).clip(0, 255).round().astype(np.uint8)
     s.person(o.tobytes(), a[None, None].astype(np.float32) / 255); col = np.asarray(s.colour((o.astype(np.float32) / 255).transpose(2, 0, 1)[None], na)).reshape(H, W, 3).astype(np.float32); v = np.zeros((H, W), np.float32); v[y0:y1] = cv2.GaussianBlur(cv2.dilate((m & (d < 0)).astype(np.float32), K(9)), (0, 0), 2.0)
     return i, na.tobytes(), (f * (1 - v[..., None]) + col * v[..., None]).clip(0, 255).round().astype(np.uint8).tobytes()
