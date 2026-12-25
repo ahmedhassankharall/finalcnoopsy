@@ -1,0 +1,142 @@
+ios4: 0 frames with a short glitch 
+ios4: 8 frames with a short glitch 
+     9.63 s   4564 px too much, left, 472 px below the top of the head
+     9.67 s   4416 px too much, left, 476 px below the top of the head
+     9.60 s   4056 px too much, left, 474 px below the top of the head
+     9.57 s   2844 px too much, left, 482 px below the top of the head
+     9.70 s   2416 px too much, left, 490 px below the top of the head
+    57.90 s   1856 px too much, left, 566 px below the top of the head
+     7.67 s   1808 px too much, left, 472 px below the top of the head
+    57.87 s   1568 px too much, left, 566 px below the top of the head
+repaired
+ios4: 375 frames with holes below the head filled | 143 places filled, 26 stay (real gap between arm and body?)
+   filled  17.77 -  17.93 s   4920 px  look at 537:678:1316
+   filled  41.90 -  42.13 s   4352 px  look at 1259:634:1340
+   filled   1.50 -   1.60 s   3876 px  look at 47:646:1324
+   filled  43.77 -  44.43 s   3500 px  look at 1320:630:1358
+   filled  31.63 -  31.73 s   3152 px  look at 951:646:1338
+   filled   2.40 -   2.43 s   3052 px  look at 72:660:1332
+   filled   1.63 -   1.63 s   2860 px  look at 49:668:1336
+   filled   0.00 -   0.43 s   2412 px  look at 11:700:1354
+   filled  29.43 -  29.50 s   2132 px  look at 884:678:1384
+   filled  10.80 -  10.87 s   2112 px  look at 325:646:1372
+   filled  60.57 -  60.70 s   2076 px  look at 1819:650:1380
+   filled  57.20 -  57.70 s   1776 px  look at 1729:690:1376
+   filled  59.40 -  59.50 s   1608 px  look at 1783:228:1276
+   filled  51.47 -  51.50 s   1532 px  look at 1545:646:1382
+   filled  55.07 -  55.17 s   1516 px  look at 1655:218:1260
+   filled   7.97 -   7.97 s   1468 px  look at 239:700:1304
+   filled  22.97 -  24.00 s   1348 px  look at 697:644:1364
+   filled  50.30 -  50.37 s   1348 px  look at 1509:216:1254
+   filled  29.27 -  29.30 s   1236 px  look at 879:704:1374
+   filled  33.67 -  33.70 s   1208 px  look at 1010:650:1342
+   filled   7.73 -   7.83 s   1204 px  look at 232:644:1380
+   filled  12.17 -  12.20 s   1204 px  look at 366:680:1280
+   filled  54.03 -  54.03 s   1088 px  look at 1621:678:1362
+   filled  10.90 -  10.90 s   1084 px  look at 327:586:1356
+   filled  47.77 -  47.87 s   1028 px  look at 1436:670:1328
+   filled  14.80 -  14.87 s    988 px  look at 444:692:1306
+   filled  53.73 -  53.77 s    980 px  look at 1613:696:1366
+   filled  58.67 -  58.73 s    948 px  look at 1760:218:1268
+   filled   8.23 -   8.33 s    888 px  look at 250:228:1250
+   filled  54.83 -  54.93 s    852 px  look at 1645:642:1390
+   filled  27.37 -  27.47 s    844 px  look at 821:220:1282
+   filled   5.93 -   5.97 s    752 px  look at 178:670:1286
+   filled  13.23 -  13.23 s    736 px  look at 397:652:1376
+   filled  10.07 -  10.20 s    732 px  look at 303:222:1274
+   filled  55.30 -  55.33 s    684 px  look at 1659:220:1252
+   filled  61.43 -  61.47 s    664 px  look at 1844:670:1320
+   filled  46.77 -  46.87 s    656 px  look at 1404:226:1286
+   filled  52.03 -  52.10 s    628 px  look at 1561:220:1248
+   filled   6.57 -   6.70 s    624 px  look at 199:676:1282
+   filled  19.57 -  19.57 s    608 px  look at 587:712:1324
+   filled  33.63 -  33.63 s    596 px  look at 1009:576:1416
+   filled  20.10 -  20.30 s    568 px  look at 607:760:1428
+   filled  47.80 -  47.87 s    560 px  look at 1435:654:1426
+   filled  43.40 -  43.73 s    544 px  look at 1311:624:1428
+   filled  46.83 -  46.87 s    540 px  look at 1406:676:1344
+   filled  45.63 -  45.63 s    508 px  look at 1369:684:1366
+   filled   6.70 -   6.87 s    488 px  look at 202:688:1386
+   filled  51.10 -  51.27 s    480 px  look at 1536:218:1400
+   filled  58.33 -  58.33 s    472 px  look at 1750:678:1282
+   filled   8.40 -   8.63 s    464 px  look at 253:678:1432
+   filled  21.13 -  21.17 s    460 px  look at 635:688:1424
+   filled  33.63 -  33.70 s    460 px  look at 1009:646:1426
+   filled  60.77 -  60.77 s    456 px  look at 1823:224:1284
+   filled  42.17 -  42.23 s    424 px  look at 1267:660:1428
+   filled  61.37 -  61.43 s    404 px  look at 1842:230:1276
+   filled  45.77 -  45.77 s    400 px  look at 1373:224:1272
+   filled  17.67 -  17.83 s    392 px  look at 532:230:1274
+   filled   2.20 -   2.20 s    388 px  look at 66:402:1042
+   filled  19.57 -  19.57 s    380 px  look at 587:682:1422
+   filled  13.23 -  13.23 s    376 px  look at 397:674:1290
+repaired
+ios4: 34 frames with holes below the head filled | 21 places filled, 15 stay (real gap between arm and body?)
+   filled   1.60 -   1.60 s   3996 px  look at 48:670:1324
+   filled  55.13 -  55.27 s   1660 px  look at 1654:218:1262
+   filled  50.20 -  50.27 s   1560 px  look at 1507:216:1258
+   filled  60.60 -  60.60 s   1340 px  look at 1818:656:1384
+   filled   8.37 -   8.37 s    908 px  look at 251:228:1248
+   filled  60.73 -  60.73 s    748 px  look at 1822:222:1282
+   filled  45.73 -  45.73 s    688 px  look at 1372:220:1270
+   filled  40.97 -  40.97 s    416 px  look at 1229:230:1284
+   filled  54.07 -  54.07 s    344 px  look at 1622:230:1270
+   filled  10.23 -  10.23 s    316 px  look at 307:234:1280
+   filled  50.40 -  50.40 s    260 px  look at 1512:226:1276
+   filled   5.93 -   5.93 s    228 px  look at 178:234:1272
+   filled   0.23 -   0.23 s    212 px  look at 7:226:1422
+   filled  47.23 -  47.23 s    212 px  look at 1417:234:1278
+   filled   5.63 -   5.63 s    200 px  look at 169:226:1422
+   filled  47.87 -  47.87 s    196 px  look at 1436:662:1426
+   filled  25.77 -  25.77 s    180 px  look at 773:234:1294
+   filled  59.53 -  59.57 s    172 px  look at 1786:234:1280
+   filled  58.57 -  58.63 s    136 px  look at 1757:230:1270
+   filled  11.93 -  12.10 s    116 px  look at 358:236:1278
+   filled  20.80 -  20.83 s    108 px  look at 624:230:1426
+   left    41.00 -  42.13 s   1200 px  look at 1242:222:1272
+   left    44.93 -  45.70 s   1116 px  look at 1355:224:1270
+   left    61.63 -  61.97 s   1104 px  look at 1852:224:1268
+   left    59.70 -  60.70 s   1004 px  look at 1819:224:1274
+   left    13.63 -  15.00 s    844 px  look at 442:226:1272
+   left    25.80 -  27.33 s    840 px  look at 817:226:1274
+   left    53.27 -  54.03 s    712 px  look at 1613:228:1268
+   left    10.30 -  10.53 s    540 px  look at 310:230:1268
+   left    51.73 -  52.00 s    496 px  look at 1560:232:1274
+   left    47.27 -  47.97 s    464 px  look at 1435:232:1280
+   left    56.40 -  56.53 s    300 px  look at 1692:216:1422
+   left    56.03 -  56.23 s    252 px  look at 1687:218:1414
+   left     5.97 -   6.37 s    244 px  look at 184:234:1268
+   left     8.43 -   8.43 s    100 px  look at 253:228:1424
+repaired
+ios4: 22 jumps in 8 places
+     7.53 -   7.70 s    11 px at 7.67 s, left, 468 px below the top of the head (5)
+    57.97 -  58.00 s     9 px at 57.97 s, right, 438 px below the top of the head (2)
+    21.70 -  21.97 s     7 px at 21.97 s, left, 466 px below the top of the head (4)
+     9.30 -   9.70 s     7 px at 9.67 s, left, 468 px below the top of the head (6)
+    33.47 -  33.53 s     6 px at 33.53 s, left, 450 px below the top of the head (2)
+    49.53 -  49.53 s     5 px at 49.53 s, left, 414 px below the top of the head (1)
+    50.80 -  50.80 s     5 px at 50.80 s, right, 466 px below the top of the head (1)
+     4.27 -   4.27 s     5 px at 4.27 s, right, 458 px below the top of the head (1)
+dark bump above the ear, left: 241 of 836 frames
+     1.67 -   3.93 s  worst 15 at 2.33 s (35 frames)
+    49.53 -  50.13 s  worst 13 at 49.60 s (10 frames)
+    19.20 -  20.07 s  worst 12 at 19.53 s (14 frames)
+    57.73 -  58.07 s  worst 16 at 57.93 s (6 frames)
+     9.27 -  13.73 s  worst 10 at 9.47 s (66 frames)
+    16.80 -  18.80 s  worst 10 at 16.93 s (27 frames)
+    20.80 -  21.33 s  worst 10 at 21.20 s (9 frames)
+    21.73 -  23.07 s  worst 10 at 22.00 s (20 frames)
+     5.60 -   6.40 s  worst 9 at 6.13 s (10 frames)
+     7.07 -   7.60 s  worst 8 at 7.40 s (8 frames)
+    52.67 -  53.33 s  worst 8 at 52.80 s (11 frames)
+    23.67 -  24.13 s  worst 9 at 23.67 s (6 frames)
+    55.13 -  55.40 s  worst 10 at 55.13 s (5 frames)
+    54.00 -  54.27 s  worst 8 at 54.13 s (4 frames)
+dark bump above the ear, right: 27 of 836 frames
+    55.60 -  57.00 s  worst 18 at 55.93 s (22 frames)
+    58.33 -  58.53 s  worst 9 at 58.47 s (4 frames)
+    40.33 -  40.33 s  worst 11 at 40.33 s (1 frames)
+light spot beside the hair, left: 0 of 836 frames
+light spot beside the hair, right: 0 of 836 frames
+ios4: face brightness 159, red - blue 70; 4 of 279 moments differ
+     42.0 -   42.6 s: brightness 146, red - blue 60

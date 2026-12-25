@@ -1,0 +1,69 @@
+hands at 4.00 21.83 50.83 55.33 60.83
+h264,1080,1920,yuv420p,30/1 aac,0/0 62.500000,26034376     I:         -13.8 LUFS     Peak:       -2.1 dBFS 
+ios4: 15 cuts, take and scene always change together
+ios4 | nothing empty
+--- cut-out
+ios4: 0 frames with a short glitch 
+ios4: 8 frames with a short glitch 
+     9.63 s   4564 px too much, left, 472 px below the top of the head
+     9.67 s   4416 px too much, left, 476 px below the top of the head
+     9.60 s   4056 px too much, left, 474 px below the top of the head
+     9.57 s   2844 px too much, left, 482 px below the top of the head
+     9.70 s   2416 px too much, left, 490 px below the top of the head
+    57.90 s   1856 px too much, left, 566 px below the top of the head
+     7.67 s   1808 px too much, left, 472 px below the top of the head
+    57.87 s   1568 px too much, left, 566 px below the top of the head
+repaired
+ios4: 375 frames with holes below the head filled | 143 places filled, 26 stay (real gap between arm and body?)
+   filled  17.77 -  17.93 s   4920 px  look at 537:678:1316
+   filled  41.90 -  42.13 s   4352 px  look at 1259:634:1340
+   filled   1.50 -   1.60 s   3876 px  look at 47:646:1324
+   filled  43.77 -  44.43 s   3500 px  look at 1320:630:1358
+   filled  31.63 -  31.73 s   3152 px  look at 951:646:1338
+   filled   2.40 -   2.43 s   3052 px  look at 72:660:1332
+   filled   1.63 -   1.63 s   2860 px  look at 49:668:1336
+   filled   0.00 -   0.43 s   2412 px  look at 11:700:1354
+   filled  29.43 -  29.50 s   2132 px  look at 884:678:1384
+   filled  10.80 -  10.87 s   2112 px  look at 325:646:1372
+   filled  60.57 -  60.70 s   2076 px  look at 1819:650:1380
+   filled  57.20 -  57.70 s   1776 px  look at 1729:690:1376
+   filled  59.40 -  59.50 s   1608 px  look at 1783:228:1276
+   filled  51.47 -  51.50 s   1532 px  look at 1545:646:1382
+   filled  55.07 -  55.17 s   1516 px  look at 1655:218:1260
+   filled   7.97 -   7.97 s   1468 px  look at 239:700:1304
+   filled  22.97 -  24.00 s   1348 px  look at 697:644:1364
+   filled  50.30 -  50.37 s   1348 px  look at 1509:216:1254
+   filled  29.27 -  29.30 s   1236 px  look at 879:704:1374
+   filled  33.67 -  33.70 s   1208 px  look at 1010:650:1342
+   filled   7.73 -   7.83 s   1204 px  look at 232:644:1380
+   filled  12.17 -  12.20 s   1204 px  look at 366:680:1280
+--- covered
+ios4: 
+   scene 1 (stage) 0.6 - 4.8 s: 'lock.jpg' 539 px covered, 0 %
+--- voice
+===== /tmp/claude-0/s/400345259901/scratchpad/p/ios4/final.mp4
+  0.00 آئیو ایس 2714 کا پہلا بیٹا آگیا ہے اور اس میں آئی فون کے لیے کچھ کام کے نئے فیچرز ہیں۔
+  5.06 اس ویڈیو میں دیکھتے ہیں کہ یہ فیچرز کیا ہیں اور آپ کو کم ملیں گے۔
+  8.38 سب سے بڑا فیچر سری ریکیب کا ہے۔
+ 10.34 یہ آپ کی دن بھر کی بات سن چاہا ہے اور اس کی ایک چھوٹی سی سمری سری ایب میں بنا لیتا ہے۔
+ 14.78 مثال کے طور پر اگر کسی میٹنگ میں چار کام تیہ ہوئے ہیں تو آپ بعد میں ان کو سمری میں دیکھ سکتے ہیں۔
+ 20.16 ایپل کے مطابق اصل آڈیو تو سیو نہیں ہوتی
+ 22.20 یہ فیچر آپ کو خود آر کرنا پڑتا ہے
+ 24.20 اور اس کے لیے ایپل وائز سیریز ٹویلو یا الٹرا فور چاہیے
+ 27.08 دوسرا فیچر سفاری میں ہے
+ 28.80 اگر آپ گوگل کو سرچ انجن کے طور پر یوز کرتے ہیں
+ 31.36 تو اب سفاری میں ایمج سرچ کا اپشن بھی آ گیا ہے
+ 33.90 تیسرا فیچر سرچ کا ہے
+ 35.30 ایپل میوزرک اور ایپ سٹور میں اے آئی والی سرچ آ رہی ہے
+ 37.96 لیکن ابھی یہ صرف کچھ یوزر کو دی گئی ہے
+ 40.24 اس کے لئے سری کی نئے انداز والی
+ 41.96 واشی 3 اور لینگویج میں آ رہی ہیں
+ 43.62 اب سوال یہ ہے کہ اپ ڈیٹ کب آئیں گے
+ 45.52 9 to 5 میں کے اندازے کے مطابق یہ
+ 47.46 جنوری کے انڈ یا فیبری کے سٹارڈ میں آ سکتی ہیں
+ 50.04 لیکن ایپن لے ابھی تک کوئی ڈیٹ نہیں دی
+ 51.98 میرا مشورہ یہ ہے کہ اپنے مین آئی فن پر
+ 54.04 بیٹا انسٹال نہ کریں پس ایک مہین اگر انزار ہے
+ 56.34 پھر فائنل اپڈیٹ آپ کو ویسے بھی مل جائے گی
+ 58.48 ان میں سے آپ کو کون سا فیچر سب سے کام کا لگا
+ 60.72 کامٹ میں ضرور بتانا
