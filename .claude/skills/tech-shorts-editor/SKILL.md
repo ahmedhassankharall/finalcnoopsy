@@ -204,6 +204,8 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 20 | A small black triangle of the chair stays between beard and a LIGHT collar (One UI 1.5 s, Motorola 47.5 s) | since 25 December 2026 `edges.py` does it by itself (`chair_corner`); older cut-outs: `corner_fix.py DIR`; look at both sides of the neck at full size, not only at the ears |
 | 21 | At a cut his picture jumps one frame before the scene changes (a tiny flicker) | the engine starts such scenes exactly on the cut since 25 December 2026; `cutsync.py DIR` on the finished file must say "always change together" |
 | 22 | A unit written twice (`6.8" INCH`) or a sign that says the same as the word beside it | read every text on screen once aloud; `6.8" screen` or `6.8 INCH`, never both |
+| 23 | A word is said twice at a cut ("Ye leak | Ye leak Debayan Roy", Reno 18 Pro); the transcript showed it only once | right after `cut`: `voice_joint_check.py DIR` compares the SOUND before and after every cut (0.8 and more = said twice), `voice_repeat_check.py` the whole voice |
+| 24 | The last word of a sentence loses its end ("bari batte-", "backup mein" without "thi", "mil jate" without "hain"); a rest of the next take stays ("N-") | right after `cut`, BEFORE the cut-out: `voice_tail_check.py DIR` (every end must fade out), `voice_flow_check.py DIR`, `voice_silence.py`. Transcripts guess missing words, so they prove nothing here. Send the user the cut voices before the renders (he asked for it on 25 December 2026) |
 
 A flaw found in one video is looked for in all others of the batch, and the check for it goes into this table.
 
