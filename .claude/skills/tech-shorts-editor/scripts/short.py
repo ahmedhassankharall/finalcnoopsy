@@ -385,7 +385,7 @@ def needed(n):
     """frames in which the speaker is on screen: scenes with layout "full" show no speaker, nothing to cut out there"""
     F = Film(); o = np.zeros(n + 40, bool)
     for i, sc in enumerate(F.sc):
-        if sc.layout != "full": o[max(0, int(F.st[i] * FPS) - 2):int(F.st[i + 1] * FPS) + 3] = True
+        if sc.layout != "full": o[max(0, int(F.st[i] * FPS + 1e-6) - 2):int(F.st[i + 1] * FPS - 1e-6) + 3] = True          # two spare frames on both sides
     return o[:n]
 
 def mjob(x):
