@@ -8,7 +8,22 @@ def mask(L,b):
     m=np.zeros((D.H,D.W),np.uint8)
     for q in L: cv2.fillPoly(m,[np.round(np.float32(q)*16).astype(np.int32)],255,cv2.LINE_AA,4)
     return cv2.GaussianBlur(m.astype(np.float32),(0,0),b)
+def cutjob(j):  # many frames where only something is removed: straight through the alpha video, nothing kept in memory
+    k,f0,f1,Q=j; r=D.rd('matte_a.mp4',f0,f1-f0,'gray'); e=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','gray','-s',f'{D.W}x{D.H}','-r','30','-i','-','-c:v','libx264','-crf','9','-preset','veryfast','-g','15','-threads','1','-pix_fmt','yuv444p',f'dg_a{k:02d}.mp4'],stdin=subprocess.PIPE); T=[]
+    for i in range(f0,f1):
+        b=r.stdout.read(D.W*D.H)
+        if i in Q: a=np.frombuffer(b,np.uint8).reshape(D.H,D.W); na=(a*(1-mask(Q[i]['cut'],.8)/255)).clip(0,255).round().astype(np.uint8); T.append((i,int(((a.astype(int)-na)>20).sum()))); b=na.tobytes()
+        e.stdin.write(b)
+    r.kill(); e.stdin.close(); assert e.wait()==0; return T
 P=json.load(open('handcut.json')); fix={}; V=[]
+if not dry and not any(q.get('add') for q in P.values()):
+    from concurrent.futures import ProcessPoolExecutor
+    n=len(json.load(open('matte_need.json'))); c=8; b=[n*i//c for i in range(c+1)]; Path('cut_before').mkdir(exist_ok=True); Q={int(k):v for k,v in P.items()}
+    with ProcessPoolExecutor(3) as p: T=sum(p.map(cutjob,[(i,b[i],b[i+1],{k:v for k,v in Q.items() if b[i]<=k<b[i+1]}) for i in range(c)]),[])
+    if len(T)<=40: [print('frame',i,'added 0 removed',x,'pixels') for i,x in T]
+    else: print(len(T),'frames, removed on average',int(np.mean([x for _,x in T])),'pixels, most',max((x,i) for i,x in T))
+    Path('dg.txt').write_text(''.join(f"file 'dg_a{i:02d}.mp4'\n" for i in range(c))); subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-i','dg.txt','-c','copy','dg_matte_a.mp4'],check=True); m=lambda x:int(subprocess.run(['ffprobe','-v','error','-count_packets','-select_streams','v:0','-show_entries','stream=nb_read_packets','-of','csv=p=0',x],capture_output=True,text=True).stdout.strip().strip(',')); assert m('dg_matte_a.mp4')==m('matte_a.mp4')
+    import shutil; os.replace('matte_a.mp4','cut_before/matte_a.mp4'); shutil.copy('matte_fg.mp4','cut_before/matte_fg.mp4'); os.replace('dg_matte_a.mp4','matte_a.mp4'); [os.remove(f'dg_a{i:02d}.mp4') for i in range(c)]; os.remove('dg.txt'); Path('holes.json').write_text(json.dumps(sorted(Q))); print('written'); sys.exit()
 for k,q in P.items():
     i=int(k); o=D.one('head.mp4',i,'rgb24',3); add=mask(q.get('add',[]),.9); cut=mask(q.get('cut',[]),.8)
     if dry:
