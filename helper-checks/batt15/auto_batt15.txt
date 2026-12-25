@@ -1,0 +1,67 @@
+hands at 22.17 33.17 42.00 55.67 62.17
+h264,1080,1920,yuv420p,30/1 aac,0/0 68.270000,28667407     I:         -14.4 LUFS     Peak:       -2.3 dBFS 
+batt15: 14 cuts, 2 not together:
+   scene at frame 1497 (49.90 s), his picture at 1498 (+1)   strength 23 / at the scene change 22
+   scene at frame 1892 (63.07 s), his picture at 1893 (+1)   strength 20 / at the scene change 18
+batt15 | upper half empty 45.83-46.13 s (0.30 s)
+--- cut-out
+batt15: 4 frames with a short glitch 
+     0.17 s   2576 px too much, left, 428 px below the top of the head
+     0.13 s   2152 px too much, left, 434 px below the top of the head
+     0.20 s    984 px too much, left, 450 px below the top of the head
+     0.10 s    240 px too much, left, 458 px below the top of the head
+repaired
+batt15: 11 frames with a short glitch 
+     0.17 s   5076 px too much, left, 440 px below the top of the head
+     0.13 s   4288 px too much, left, 448 px below the top of the head
+     0.20 s   4232 px too much, left, 456 px below the top of the head
+     0.10 s   3844 px too much, left, 468 px below the top of the head
+     5.93 s   2568 px too much, left, 418 px below the top of the head
+     5.90 s   2364 px too much, left, 426 px below the top of the head
+     5.97 s   2260 px too much, left, 422 px below the top of the head
+     5.87 s   1956 px too much, left, 430 px below the top of the head
+     6.00 s   1772 px too much, left, 430 px below the top of the head
+     0.23 s   1596 px too much, left, 490 px below the top of the head
+     6.03 s   1216 px too much, left, 438 px below the top of the head
+repaired
+batt15: 104 frames with holes below the head filled | 41 places filled, 11 stay (real gap between arm and body?)
+   filled   5.07 -   5.17 s   2576 px  look at 153:844:1200
+   filled   5.87 -   5.87 s   1168 px  look at 176:380:708  difference to the empty room 0.523
+   filled  39.27 -  39.30 s    724 px  look at 1179:650:1374
+   filled  20.70 -  21.00 s    692 px  look at 625:532:1426
+   filled  55.50 -  55.60 s    644 px  look at 1666:210:1296
+   filled  65.50 -  65.77 s    636 px  look at 1970:592:1428
+   filled   0.17 -   0.17 s    436 px  look at 5:372:838
+   filled  59.73 -  59.93 s    420 px  look at 1796:550:1430
+   filled   0.03 -   0.10 s    400 px  look at 2:238:1352
+   filled  33.07 -  33.07 s    368 px  look at 992:530:1430
+   filled   6.23 -   6.30 s    328 px  look at 188:648:1350
+   filled  10.80 -  10.90 s    324 px  look at 325:600:1430
+   filled  20.13 -  20.27 s    300 px  look at 606:648:1432
+   filled  22.50 -  22.50 s    296 px  look at 675:354:1428
+--- covered
+batt15: 
+   scene 6 (stage) 22.5 - 22.5 s: 'Leak: *Digital Chat Station*' 131 px covered, 0 %
+--- voice
+===== /tmp/claude-0/s/400345259901/scratchpad/p/batt15/final.mp4
+  0.00 گائز، 15,000 mAh بیٹری والا سمارٹھون 2027 میں آ سکتا ہے اور یہ کسی پاور بینک کی بات نہیں ہو رہی بلکہ فون کی بیٹری ہے۔
+  6.92 اس ویڈیو میں دیکھتے ہیں کہ لیک کیا کہتی ہے اور کیا ایسا فون لینا ٹھیک ہوگا۔
+ 10.70 یہ لیک ڈیجیلل چیٹ سٹیشن نے دی ہے جو چائنیز فون کے مشہور لیکر ہیں۔
+ 15.10 انہوں نے کمپنی کا نام نہیں بتایا لیکن انڈویڈو تھوٹی کے مطابق اشارہ ویو کی طرف جا رہا ہے۔
+ 19.70 پچھلے مہینے اسی لیکر نے کہا تھا کہ ویوو 11970 mAh کی بیٹری بنا رہا ہے
+ 24.02 اب اس نمبر کو سمجھ لیں
+ 25.58 سامسنگ گلیکسی ایس ٹونٹی سکس الٹرا میں پانچھر mAh کی بیٹری ہے
+ 28.90 یعنی یہ اس سے تین گناہ بڑی بیٹری ہوگی
+ 31.40 لیکن اس کا مطلب یہ نہیں کہ فون ابھی تین گناہ زیادہ چلے گا
+ 34.58 کیونکہ سکرین، چپ سیٹ اور سوفٹ ویر بھی بیٹری خرچ کرتے ہیں
+ 37.56 ویوو اس ریس میں اکیلا نہیں ہے
+ 39.18 آنر بھی دوزہ ستائیس کے لیے پندرہ زار ایمی ایس کی بیٹری پر کام کر رہا ہے
+ 42.82 اور ریل بھی ایسا ایک کنسپٹ فون پہلے دکھا ہو چکا ہے
+ 45.56 لیکن دو سوال ابھی باقی ہیں
+ 47.22 پہلا یہ کہ فون کتنا موٹا اور کتنا بھاری ہوگا
+ 49.70 دوسرا یہ کہ کیا یہ چائنہ سے باہر آئے گا
+ 52.10 کیونکہ اتنی بڑی بیٹری کو جہاز سے بھیجنے کے رولز کافی سخت ہے
+ 55.50 میرے حساب سے تو یہ ٹریول کرنے والوں اور ڈلیوری کا کام کرنے والوں کے لیے زبردست فون ہو جکتا ہے
+ 59.96 باقی لوگوں کے لیے 7000 یا 8000 امیچ بھی کافی ہے
+ 62.88 تو کیا آپ 15000 امیچ کی بیٹری کے لیے تھوڑا موٹا فون لے لیں گے
+ 66.42 کومنٹ میں ضرور بتانا
