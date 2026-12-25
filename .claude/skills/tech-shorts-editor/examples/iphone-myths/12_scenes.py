@@ -1,7 +1,12 @@
 from vo import *
 TAG = "iPhone *Myths*  #12"
+def FADE(y0, y1, dim, t0, t1, at=0):
+    """photo fades into the black below y1; from t0 to t1 it gets darker (the display goes to its always-on look)"""
+    def f(cv, t, q, ink):
+        g = np.clip((np.arange(H) - y0) / (y1 - y0), 0, 1) ** 1.3; d = dim * io2((t - t0) / (t1 - t0)); m = Image.fromarray(np.uint8(np.repeat((255 * (1 - (1 - g) * (1 - d)))[:, None], W, 1))); m.paste(0, (0, 0, W, 440)); cv.paste((0, 0, 0, 255), (0, 0), m)
+    return FN(f, at=at)
 SCENES = [
- S(0, "black", [PHOTO("lock.jpg", 540, 1010, 1080, 1000, [(0, (934, 700, 900)), (4.8, (934, 700, 780))], r=0, dark=.12), TX("*Always On Display*", 280, 104, at=.3), BAT(540, 1620, 440, [(1.6, 88), (3.0, 18)], at=1.5), ST("100% SACH NAHI", 540, 1330, at=4.0, size=105)]),
+ S(0, "black", [PHOTO("lock.jpg", 540, 1010, 1080, 1000, [(0, (934, 700, 900)), (4.8, (934, 700, 780))], r=0), FADE(1080, 1490, .5, .9, 1.7), TX("*Always On Display*", 280, 104, at=.3), BAT(540, 1620, 440, [(1.6, 88), (3.0, 18)], at=1.5), ST("100% SACH NAHI", 540, 1330, at=4.0, size=105)]),
  SERIES(4.8, 12, "sun", 6.6, "", 99),
  S(7.0, "studio", [IC("device-mobile", 540, 700, 400, at=7.1, color=LIME, w="fill"), TX("Always On Display", 1050, 96, at=8.1), BG_("HOTA KYA HAI?", 1210, 200, LIME, at=8.8)], tr="zoom"),
  S(9.5, "black", [PHOTO("m12_aod.jpg", 540, 720, 1080, 720, [(9.5, (570, 380, 900)), (15.9, (570, 390, 680))], r=0), PL("Lock ke baad bhi screen *off nahi*", 290, 68, at=11.0), TI("clock", 230, 1240, 220, at=12.8, style="dark"), TI("image", 540, 1240, 220, at=13.5, style="dark"), TI("squares-four", 850, 1240, 220, at=14.1, style="dark"), TX("*Time*", 1410, 54, x=230, at=12.9), TX("*Wallpaper*", 1410, 54, x=540, at=13.6), TX("*Widgets*", 1410, 54, x=850, at=14.2), PL("*Low brightness* mein", 1590, 78, at=14.6)], tr="up"),
