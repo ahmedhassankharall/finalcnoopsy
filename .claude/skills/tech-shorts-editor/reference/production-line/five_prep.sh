@@ -1,0 +1,3 @@
+# five_prep.sh d .. : new cut of the whole video (p/d_n) and cut-out of the few new frames (p/d_m); marker q/d_prep.ok
+S=/tmp/claude-0/s/400345259901/scratchpad; K=/home/user/finalcnoopsy/.claude/skills/tech-shorts-editor/scripts/short.py; export RVM_MODEL=$S/job/m/rvm.onnx PERSON_MODEL=$S/job/m/mc.tflite FACE_MODEL=$S/job/fp/resnet34.onnx
+for d in "$@"; do t=$(date +%s); for x in ${d}_m ${d}_n; do cd $S/p/$x; python3 -W ignore $K cut 2>&1 | grep -v INFO | grep -i "error\|traceback"; done; cd $S/p/${d}_m; python3 -W ignore $K matte ${W:-2} 2>&1 | grep -E "frames|Error"; [ -f matte_a.mp4 ] && touch $S/q/${d}_prep.ok; echo "$d prepared in $(( $(date +%s)-t )) s"; done
