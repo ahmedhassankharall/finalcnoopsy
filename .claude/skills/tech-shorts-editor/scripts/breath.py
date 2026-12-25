@@ -22,7 +22,8 @@ def speech(f):
             if ok: s[i] = True
             else: run = 99
     return y, T, s, db, v
-def main(a, b, w, pic=None):
+def words(a):
+    """[start, end] of every piece of speech; everything between them is breath, pause or noise"""
     y, T, s, db, v = speech(a); L = len(y) / SR; R = []; i = 0
     while i < len(s):
         if s[i]:
@@ -35,6 +36,9 @@ def main(a, b, w, pic=None):
     for r in R[1:]:
         if r[0] - M[-1][1] < KEEP + MINCUT: M[-1][1] = r[1]                                                             # closed lips inside a word (p, t, k) are no pause
         else: M.append(r)
+    return y, L, M
+def main(a, b, w, pic=None):
+    y, L, M = words(a)
     o, K, t = [], [[0., 0.]], 0.; n = int(.006 * SR); lead = .04; tail = KEEP - lead
     for k, (p, q) in enumerate(M):
         p1, q1 = max(0, p - lead), min(L, q + (tail if k < len(M) - 1 else .25)); g = y[int(p1 * SR):int(q1 * SR)].copy(); e = np.full(len(g), .12); c0, c1 = int((p - p1) * SR), int((q - p1) * SR); e[c0:c1] = 1; e = np.convolve(np.pad(e, n, mode="edge"), np.hanning(2 * n + 1) / n, "same")[n:-n]; e[:n] *= np.linspace(0, 1, n); e[-n:] *= np.linspace(1, 0, n); o.append(g * e)
