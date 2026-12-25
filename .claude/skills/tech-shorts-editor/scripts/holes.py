@@ -24,8 +24,8 @@ def find(job):
             x, y, ww, hh, s = st[u]
             if s < 10 or s > 1500 or y < y0 or x < 2 or y < 2 or x + ww > w - 2 or (y + hh > h - 2 and hh > 9): continue          # a thin rest at the very bottom counts too
             k = lab == u; solid = np.median([(buf[j][k] > 235).mean() for j in J])
-            neck = abs(x + ww / 2 - cx) < 115 and y + hh / 2 < r[0] + 330          # beside the neck there is never a real gap: inside of the collar
-            if a[k].min() < (225 if neck else 190): m[k] = 1 if solid > .5 or neck else 2
+            dx = abs(x + ww / 2 - cx); neck = dx < 115 and y + hh / 2 < r[0] + 330          # beside the neck there is never a real gap (inside of the collar), and behind a hand in the middle of the picture there is always the chest
+            if a[k].min() < (225 if neck else 190): m[k] = 1 if solid > .5 or neck or dx < 135 else 2
         near = [j for j in (i - 2, i - 1, i + 1, i + 2) if j in J]          # 2 pieces that both frames before and both frames after have
         if len(near) == 4:
             al = np.logical_and.reduce([buf[j] > 200 for j in near]) & (a < 128); al[:y0] = False; k = cv2.morphologyEx(al.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); q, lab, st, _ = cv2.connectedComponentsWithStats(k); m[np.isin(lab, [u for u in range(1, q) if st[u, 4] >= 25]) & (m == 0)] = 3
