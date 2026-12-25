@@ -1,0 +1,12 @@
+reno: 23 frames with holes below the head filled | 17 places filled, 3 stay (real gap between arm and body?)
+   filled  33.77 -  33.77 s    644 px  look at 1013:484:1430
+   filled  34.13 -  34.20 s    384 px  look at 1026:484:1430
+   filled   5.53 -   5.53 s    228 px  look at 166:394:1434
+   filled  33.40 -  33.40 s    152 px  look at 1002:562:1434
+   filled  13.70 -  13.73 s    148 px  look at 412:138:1406
+   filled  33.47 -  33.47 s    148 px  look at 1004:480:1432
+   filled   3.47 -   3.47 s    144 px  look at 104:134:1408
+   filled  33.43 -  33.43 s    124 px  look at 1003:696:1430
+   left     3.60 -   3.60 s    180 px  look at 108:134:1400
+   left    13.87 -  14.10 s     96 px  look at 419:140:1410
+repaired

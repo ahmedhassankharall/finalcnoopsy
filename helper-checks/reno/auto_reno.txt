@@ -1,0 +1,58 @@
+hands at 0.50 6.17 45.67 56.83 66.00
+h264,1080,1920,yuv420p,30/1 aac,0/0 69.300000,33417777     I:         -14.3 LUFS     Peak:       -1.6 dBFS 
+reno: 15 cuts, take and scene always change together
+reno | nothing empty
+--- cut-out
+reno: 14 frames with a short glitch 
+     7.33 s    560 px too much, left, 274 px below the top of the head
+    48.60 s    380 px too much, left, 340 px below the top of the head
+     3.97 s    352 px too much, left, 394 px below the top of the head
+    52.27 s    344 px missing, right, 372 px below the top of the head
+    14.30 s    340 px too much, left, 302 px below the top of the head
+     4.80 s    332 px too much, right, 330 px below the top of the head
+    19.20 s    316 px missing, left, 374 px below the top of the head
+    19.17 s    280 px missing, left, 376 px below the top of the head
+    52.30 s    256 px missing, right, 400 px below the top of the head
+    60.97 s    256 px missing, left, 350 px below the top of the head
+     3.53 s    252 px too much, right, 354 px below the top of the head
+     7.37 s    240 px too much, left, 278 px below the top of the head
+    45.27 s    224 px missing, right, 438 px below the top of the head
+     1.50 s    172 px too much, right, 322 px below the top of the head
+repaired
+reno: 0 frames with a short glitch 
+reno: 23 frames with holes below the head filled | 17 places filled, 3 stay (real gap between arm and body?)
+   filled  33.77 -  33.77 s    644 px  look at 1013:484:1430
+   filled  34.13 -  34.20 s    384 px  look at 1026:484:1430
+   filled   5.53 -   5.53 s    228 px  look at 166:394:1434
+   filled  33.40 -  33.40 s    152 px  look at 1002:562:1434
+   filled  13.70 -  13.73 s    148 px  look at 412:138:1406
+   filled  33.47 -  33.47 s    148 px  look at 1004:480:1432
+   filled   3.47 -   3.47 s    144 px  look at 104:134:1408
+   filled  33.43 -  33.43 s    124 px  look at 1003:696:1430
+   left     3.60 -   3.60 s    180 px  look at 108:134:1400
+   left    13.87 -  14.10 s     96 px  look at 419:140:1410
+repaired
+reno: 3 frames with holes below the head filled | 2 places filled, 2 stay (real gap between arm and body?)
+   filled  14.03 -  14.10 s     92 px  look at 421:140:1408
+   left     3.60 -   3.60 s    176 px  look at 108:134:1400
+   left    13.87 -  14.00 s     96 px  look at 419:140:1410
+repaired
+--- covered
+reno: nothing covered
+--- voice
+===== /tmp/claude-0/s/400345259901/scratchpad/p/reno/final.mp4
+  0.00 دوستو اوپو رینو 17 گلوبل مارکٹ میں لوچ ہو گیا ہے اور اس میں 8000 ایم ایج کی بیٹری ہے لیکن کیا یہاں رینو 16 سے واقعی بہتر ہے اس ویڈیو میں یہی جانیں گے سب سے بڑا فرق بیٹری کا ہے رینو 16 میں 6700 ایم ایج کی بیٹری تھی اور اس میں 8000 ایم ایج کی بیٹری ہے اس کے ساتھ 80 وارڈ کی فاسٹ چارجنگ بھی ملتی ہے دوسرا فرق سکرین کا ہے رینو 16 کی سکرین 6.32 انچ کی تھی اور رینو 17 کی سکرین 6.56 انچ کی ہے تو اگر آپ کو رینو 16 کا چھوٹا س
+ 29.00 کیمرہ ہے اور چاروں کیمرے 50 میگا پکسل کے ہیں ان میں ایک پیریسکوپ کیمرہ
+ 32.80 بھی ہے جو 3.5 ایکس آپٹیکل زوم کرتا ہے اس کا فائدہ یہ ہے کہ دور کی چیز کی
+ 36.92 فوٹو بھی صاف آتی ہے فون کی بوڈی کو ip68 ip69 اور ip69 کے کی ریٹنگ ملی ہے
+ 42.16 یعنی پانی اور دول سے اچھی پروٹیکشن ملتی ہے لیکن ایک چیز بالکل نہیں
+ 46.18 بدلی اور وہ ہے چپ سٹ اس میں وہی سناپ ڈریکن سیون جن فور ہے جو رینو
+ 49.94 16 میں تھا اس لئے سپیڈ میں آپ کو کوئی
+ 51.92 بڑا فرق نہیں ملے گا میرا مشورہ یہ ہے
+ 53.86 کہ اگر آپ کے پاس رینو 16 ہے تو صرف بیٹری
+ 55.94 کے لئے اپگریڈ نہ کریں لیکن اگر آپ کا
+ 58.00 فون پرانا ہے تو رینو 17 ایک اچھا
+ 59.96 اپشن ہو سکتا ہے پاکستان میں ابھی
+ 61.80 اس کی اوفیشل پرائس نہیں آئی آپ کے لئے بیٹری
+ 64.00 زیادہ ضروری ہے یا چھوٹا سائز کومنٹ میں
+ 65.98 ضرور بتانا

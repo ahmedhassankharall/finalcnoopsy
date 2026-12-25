@@ -1,0 +1,105 @@
+reno: 14 frames with a short glitch 
+     7.33 s    560 px too much, left, 274 px below the top of the head
+    48.60 s    380 px too much, left, 340 px below the top of the head
+     3.97 s    352 px too much, left, 394 px below the top of the head
+    52.27 s    344 px missing, right, 372 px below the top of the head
+    14.30 s    340 px too much, left, 302 px below the top of the head
+     4.80 s    332 px too much, right, 330 px below the top of the head
+    19.20 s    316 px missing, left, 374 px below the top of the head
+    19.17 s    280 px missing, left, 376 px below the top of the head
+    52.30 s    256 px missing, right, 400 px below the top of the head
+    60.97 s    256 px missing, left, 350 px below the top of the head
+     3.53 s    252 px too much, right, 354 px below the top of the head
+     7.37 s    240 px too much, left, 278 px below the top of the head
+    45.27 s    224 px missing, right, 438 px below the top of the head
+     1.50 s    172 px too much, right, 322 px below the top of the head
+repaired
+reno: 0 frames with a short glitch 
+reno: 23 frames with holes below the head filled | 17 places filled, 3 stay (real gap between arm and body?)
+   filled  33.77 -  33.77 s    644 px  look at 1013:484:1430
+   filled  34.13 -  34.20 s    384 px  look at 1026:484:1430
+   filled   5.53 -   5.53 s    228 px  look at 166:394:1434
+   filled  33.40 -  33.40 s    152 px  look at 1002:562:1434
+   filled  13.70 -  13.73 s    148 px  look at 412:138:1406
+   filled  33.47 -  33.47 s    148 px  look at 1004:480:1432
+   filled   3.47 -   3.47 s    144 px  look at 104:134:1408
+   filled  33.43 -  33.43 s    124 px  look at 1003:696:1430
+   left     3.60 -   3.60 s    180 px  look at 108:134:1400
+   left    13.87 -  14.10 s     96 px  look at 419:140:1410
+repaired
+reno: 3 frames with holes below the head filled | 2 places filled, 2 stay (real gap between arm and body?)
+   filled  14.03 -  14.10 s     92 px  look at 421:140:1408
+   left     3.60 -   3.60 s    176 px  look at 108:134:1400
+   left    13.87 -  14.00 s     96 px  look at 419:140:1410
+repaired
+reno: 166 jumps in 40 places
+    60.83 -  60.83 s    14 px at 60.83 s, left, 410 px below the top of the head (2)
+    45.03 -  45.30 s    13 px at 45.13 s, right, 444 px below the top of the head (3)
+     9.60 -  10.53 s    12 px at 10.53 s, right, 376 px below the top of the head (14)
+     0.30 -   1.90 s    11 px at 1.73 s, left, 358 px below the top of the head (17)
+    11.03 -  11.73 s    10 px at 11.03 s, left, 326 px below the top of the head (10)
+    18.67 -  18.97 s     9 px at 18.93 s, left, 432 px below the top of the head (3)
+    12.53 -  13.30 s     9 px at 12.97 s, left, 322 px below the top of the head (6)
+    37.27 -  37.43 s     9 px at 37.43 s, left, 400 px below the top of the head (2)
+    53.13 -  53.70 s     9 px at 53.27 s, left, 398 px below the top of the head (5)
+    25.10 -  25.20 s     9 px at 25.13 s, left, 384 px below the top of the head (3)
+    22.77 -  23.60 s     9 px at 22.77 s, left, 412 px below the top of the head (5)
+    24.07 -  24.53 s     9 px at 24.07 s, left, 402 px below the top of the head (3)
+    17.27 -  17.83 s     9 px at 17.43 s, left, 388 px below the top of the head (7)
+    14.07 -  14.07 s     8 px at 14.07 s, left, 362 px below the top of the head (1)
+    32.03 -  32.47 s     8 px at 32.03 s, left, 416 px below the top of the head (4)
+    32.97 -  33.27 s     8 px at 33.27 s, left, 406 px below the top of the head (3)
+dark bump above the ear, left: 646 of 809 frames
+    16.80 -  27.33 s  worst 18 at 21.53 s (159 frames)
+    31.40 -  37.47 s  worst 17 at 34.53 s (89 frames)
+    48.93 -  51.67 s  worst 17 at 50.73 s (37 frames)
+    11.00 -  14.47 s  worst 16 at 12.13 s (44 frames)
+     7.93 -   9.60 s  worst 14 at 9.13 s (23 frames)
+    57.53 -  62.13 s  worst 13 at 58.73 s (69 frames)
+    44.80 -  48.47 s  worst 12 at 46.00 s (46 frames)
+    53.07 -  57.00 s  worst 12 at 53.93 s (59 frames)
+     0.00 -   2.00 s  worst 11 at 0.67 s (28 frames)
+     3.47 -   4.40 s  worst 11 at 3.87 s (8 frames)
+     5.93 -   7.13 s  worst 10 at 6.53 s (16 frames)
+    62.60 -  65.53 s  worst 10 at 63.93 s (38 frames)
+    37.80 -  38.20 s  worst 11 at 37.87 s (7 frames)
+    52.13 -  52.67 s  worst 13 at 52.13 s (5 frames)
+dark bump above the ear, right: 179 of 809 frames
+    45.00 -  46.20 s  worst 13 at 45.20 s (13 frames)
+    64.87 -  65.53 s  worst 13 at 64.93 s (11 frames)
+    31.80 -  32.87 s  worst 10 at 32.40 s (16 frames)
+    65.87 -  66.67 s  worst 10 at 66.00 s (12 frames)
+    36.13 -  36.60 s  worst 10 at 36.20 s (7 frames)
+    17.07 -  17.80 s  worst 8 at 17.47 s (12 frames)
+    23.27 -  24.07 s  worst 8 at 23.40 s (12 frames)
+    25.67 -  26.27 s  worst 8 at 25.67 s (8 frames)
+    59.07 -  59.53 s  worst 8 at 59.07 s (8 frames)
+    52.73 -  53.33 s  worst 9 at 53.27 s (7 frames)
+    63.87 -  64.20 s  worst 10 at 63.93 s (6 frames)
+    35.27 -  35.60 s  worst 9 at 35.60 s (6 frames)
+    47.53 -  48.27 s  worst 6 at 47.53 s (8 frames)
+    37.20 -  37.53 s  worst 9 at 37.53 s (5 frames)
+light spot beside the hair, left: 12 of 809 frames
+    51.73 -  52.07 s  worst 81 at 52.00 s (3 frames)
+    50.60 -  50.67 s  worst 18 at 50.67 s (2 frames)
+    27.00 -  27.13 s  worst 17 at 27.00 s (2 frames)
+    65.93 -  65.93 s  worst 18 at 65.93 s (1 frames)
+    47.53 -  47.53 s  worst 15 at 47.53 s (1 frames)
+     6.07 -   6.07 s  worst 13 at 6.07 s (1 frames)
+     7.53 -   7.53 s  worst 13 at 7.53 s (1 frames)
+    52.67 -  52.67 s  worst 13 at 52.67 s (1 frames)
+light spot beside the hair, right: 0 of 809 frames
+reno: face brightness 166, red - blue 68; 53 of 271 moments differ
+     21.4 -   21.8 s: brightness 144, red - blue 51
+     23.4 -   23.6 s: brightness 151, red - blue 55
+     25.6 -   26.8 s: brightness 151, red - blue 56
+     31.4 -   31.4 s: brightness 160, red - blue 60
+     34.2 -   35.6 s: brightness 151, red - blue 55
+     36.6 -   36.6 s: brightness 159, red - blue 58
+     37.6 -   37.8 s: brightness 140, red - blue 56
+     45.2 -   46.0 s: brightness 148, red - blue 53
+     47.0 -   47.0 s: brightness 141, red - blue 47
+     51.2 -   52.8 s: brightness 134, red - blue 46
+     58.4 -   61.2 s: brightness 151, red - blue 56
+     62.2 -   62.4 s: brightness 156, red - blue 59
+     63.8 -   66.0 s: brightness 131, red - blue 47
