@@ -1,7 +1,8 @@
 from vo import *
 TAG = "iPhone *Myths*  #6"
 SCENES = [
- S(0, "black", [PHOTO("m06s.jpg", 540, 960, 1080, 1920, [(0, (1190, 800, 640)), (3.5, (1190, 800, 560))], r=0, dark=.4), TX("*Wi-Fi* aur *Bluetooth*", 1330, 92, at=.1), BG_("OFF KARNA?", 1480, 200, LIME, at=.8), PL("Battery mein khaas farq *nahi*", 1650, 72, at=1.9)]),
+ S(0, "dark", [TX("*Wi-Fi* aur *Bluetooth*", 330, 92, at=.05), TI("wifi-high", 320, 620, 330, at=.05, until=.95, style="blue"), TI("bluetooth", 760, 620, 330, at=.12, until=1.05, style="blue"), TI("wifi-slash", 320, 620, 330, at=.95, style="grey"), TI("bluetooth-slash", 760, 620, 330, at=1.05, style="grey"),
+  TOG(320, 900, 220, [(.8, 1), (1.05, 0)], at=.1), TOG(760, 900, 220, [(.9, 1), (1.15, 0)], at=.16), BG_("OFF KARNA?", 1100, 200, LIME, at=.95), BAT(540, 1370, 480, [(0, 74), (3.4, 74)], at=1.5), PL("Battery mein khaas farq *nahi*", 1590, 72, at=1.95)]),
  SERIES(3.35, 6, "wifi-high", 5.0, "", 99),
  S(5.4, "studio", [IC("clock", 540, 640, 330, at=5.5, color=LIME, w="fill"), TX("Ye *aadat*", 990, 100, at=6.2), BG_("PURANE PHONES", 1150, 190, LIME, at=7.0), TX("ke time se hai", 1300, 86, at=7.6)], tr="zoom"),
  S(8.3, "black", [PHONE("g27.png", [(8.3, (1.62, 245, 0, 540, 480)), (9.0, (1.62, 245, 0, 540, 480)), (10.0, (2.6, 185, 250, 540, 840))], at=8.35, crop=(0, 0, 490, 1008), marks=[("ring", 9.6, (72, 162, 246, 336))]), PL("Aaj ke *phones* mein", 340, 80, at=8.6), PL("Bohat *kam power*", 1500, 90, at=10.0), PL("khaas kar jab *use nahi* ho rahe", 1660, 68, at=12.2, fill=INK, color=WHITE)], tr="up"),
