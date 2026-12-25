@@ -233,6 +233,7 @@ def refine(img, a, prob, y0, ty, face, plate=None, key=True):
     z = l[cloth > .9]; light = len(z) > 500 and np.median(z) > .38; mc = np.maximum(cloth, face["cloth"])
     if light: mc = mc * ramp(blur(l, 1.2), black + .10, black + .20); shirt = np.maximum(face["cloth"], mc)
     else: mc = mc * (1 - inbox) + np.maximum(face["cloth"], cloth * ramp(row, 760, 800)) * inbox; shirt = face["cloth"]
+    if key: high = ramp(ear, 150, 195); shirt = shirt * high; mc = mc * (high * inbox + 1 - inbox)          # clothes are never beside the ear: there the black chair looks like a black shirt
     lit = skin > .5; run = np.where(np.arange(w) < mid, np.maximum.accumulate(lit, 1), np.maximum.accumulate(lit[:, ::-1], 1)[:, ::-1]).astype(np.float32)      # 1 = nearer to the nose than the outermost skin pixel of the row
     fm = np.clip(skin + shirt + hair * np.maximum(1 - ramp(ear, 6, 34), run), 0, 1); n, lab, st, _ = cv2.connectedComponentsWithStats((fm > .5).astype(np.uint8))
     if n > 2: fm = fm * (cv2.dilate((lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8), K(5)))
@@ -289,10 +290,19 @@ def refine(img, a, prob, y0, ty, face, plate=None, key=True):
     if "a" in _MEM: still = 1 - ramp(np.abs(pic - _MEM["pic"]).max(2), .012, .04); a = a + (_MEM["a"] - a) * .6 * still * (1 - ramp(np.abs(_MEM["a"] - a), .2, .45))
     _MEM.update(small=small, pic=pic, a=a.copy())
     # 5 half-transparent border: colour comes from inside the body, never from the old wall
-    a = np.where(a < .05, 0, ramp(a, .05, .97)).astype(np.float32); core = cv2.erode(((a > .985) & (filled < .05)).astype(np.float32), K(5)); out, tot = 0, 0
+    a = np.where(a < .05, 0, ramp(a, .05, .97)).astype(np.float32); dot = None
+    if key:                                            # a last bit of white wall between the round top of the ear and the hair: never white
+        dot = ramp(l1, wall0 - .20, wall0 - .08) * (1 - ramp(i1[..., 0] - i1[..., 2], .05, .10)) * (np.abs(ear) < 60) * (a > .03) * (cv2.distanceTransform((a > .5).astype(np.uint8), cv2.DIST_L2, 3) < 14); dot = blur(cv2.dilate(dot.astype(np.float32), K(5)), .8) if dot.max() > .2 else None
+    core = cv2.erode(((a > .985) & (filled < .05) & ((dot is None) | ((0 if dot is None else dot) < .1))).astype(np.float32), K(5)); out, tot = 0, 0
     for s in (3.0, 9.0, 27.0): n_ = blur(core, s); k = (ramp(n_, .01, .06) * (1 - tot))[..., None]; out = out + blur(img * core[..., None], s) / np.maximum(n_, 1e-4)[..., None] * k; tot = tot + k[..., 0]
-    out = np.where(tot[..., None] > .02, out / np.maximum(tot, .02)[..., None], img); edge = np.maximum(1 - ramp(blur(cv2.erode(a, K(3)), 1.0), .72, .985), ramp(blur(filled, 1.5), .04, .3))
+    out = np.where(tot[..., None] > .02, out / np.maximum(tot, .02)[..., None], img); edge = np.maximum(1 - ramp(blur(cv2.erode(a, K(3)), 1.0), .72, .985), ramp(blur(filled, 1.5), .04, .3)); edge = edge if dot is None else np.maximum(edge, dot)
     rgb = (img + (out - img) * edge[..., None]).clip(0, 1).astype(np.float32)
+    if key and not light:                              # black shirt: the narrow strip of cloth between neck and shoulder has no inside of its own, it took the colour of the skin beside it. What is not skin in the recording is cloth there
+        z = slice(min(h - 1, ty + 330), min(h, ty + 860)); rb = blur(img[z][..., 0] - img[z][..., 2], 1.0); dk = ((l1[z] < .17) & (rb < .03) & (a[z] > .9) & (cloth[z] > .5)).astype(np.float32); n0 = blur(dk, 14); c_ = np.median(img[z][dk > 0], 0) if dk.sum() > 500 else None
+        if c_ is not None:
+            o2, t2 = 0, 0
+            for s in (3.0, 9.0, 27.0): n_ = blur(dk, s); k = (ramp(n_, .01, .06) * (1 - t2))[..., None]; o2 = o2 + blur(img[z] * dk[..., None], s) / np.maximum(n_, 1e-4)[..., None] * k; t2 = t2 + k[..., 0]
+            o2 = o2 + c_ * (1 - t2)[..., None]; k = (edge[z] * (1 - ramp(rb, .02, .06)) * ramp(rgb[z][..., 0] - rgb[z][..., 2], .03, .07) * np.maximum(ramp(n0, .015, .08), ramp(blur(cloth[z], 9), .10, .35) * (1 - ramp(blur(l[z], 5), .24, .38)) * ramp(row[z], 420, 450)))[..., None]; rgb[z] = rgb[z] * (1 - k) + o2 * k
     if key and strip.max() > .1:                       # light spots of the wall or of the chair's rim between hair and ear take the colour of the dark hair beside them (never of the skin)
         z = slice(max(0, ty + 130), min(h, ty + 470)); hd_ = ((l1[z] < black + .17) & (a[z] > .9)).astype(np.float32) * (1 - red[z]); out, tot = 0, 0
         for s in (2.5, 8.0, 24.0): n_ = blur(hd_, s); k = (ramp(n_, .02, .10) * (1 - tot))[..., None]; out = out + blur(img[z] * hd_[..., None], s) / np.maximum(n_, 1e-4)[..., None] * k; tot = tot + k[..., 0]

@@ -5,7 +5,7 @@ PLATE = dict(kind="slats", top="#34392F", bottom="#10120D", tube=.90)
 UPDATE = lambda t, y, at, size=70: P("*Update:* " + t, y, size, at=at, fill=WHITE, color=INK)      # news of 24 December, after the recording
 SCENES = [
  scene(268.06, "stage", "black", [Z("teaser.jpg", 540, 470, w=1060, feather=50), B("NAYA NOTHING PHONE", 112, 150, LIME), P("India: *25,000 rupay* se kam", 748, 74, at=271.25)]),
- scene(273.36, "stage", "lime", [L("Baqi *markets* ka?", 185, 100), B("PATA NAHI", 390, 260, at=274.9)], z=.05),
+ scene(273.88, "stage", "lime", [L("Baqi *markets* ka?", 185, 100), B("PATA NAHI", 390, 260, at=274.9)], z=.05),
  scene(276.22, "stage", "pale", [L("Is video mein *dekhein*", 145, 96), *CHECK([(277.6, "1", "Kya *mil sakta* hai?"), (278.55, "2", "Kya *kam* hoga?")], 355, 215, 108)]),
  scene(287.50, "split", "pale", [SHOT("leak.png", 486, 432, 930, r=32, marks=[("row", 288.6, (24, 114, 1030, 164)), ("row", 289.6, (24, 210, 784, 260))])], cap=[("Khabar: *Yogesh Brar*", 288.0), ("India ke *mashhoor* tipster", 289.2)]),
  scene(296.94, "stage", "dark", [L("Launch *kab*?", 140, 104), *CHECK([(297.9, "1", "*Isi saal* ke end tak"), (300.55, "2", "Ya *2027* ka start")], 325, 180, 100), UPDATE("28 December (India)", 700, 299.6)]),

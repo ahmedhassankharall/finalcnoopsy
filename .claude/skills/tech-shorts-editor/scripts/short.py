@@ -485,7 +485,7 @@ def render(out, only):
           f"[3:a]aresample=48000,volume=-20dB,aformat=channel_layouts=stereo,asplit={m}" + "".join(f"[w{i}]" for i in range(m)) + ";" + fx +
           f"[2:a]atrim=0:{F.total:.2f},volume=-20dB,afade=t=out:st={F.total - 1:.2f}:d=1[b];[b][k]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[bd];"
           "[v][bd]" + "".join(f"[x{i}]" for i in range(m)) + f"amix=inputs={m + 2}:normalize=0:duration=first,loudnorm=I=-14:TP=-1:LRA=7,aresample=48000[a]")
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "silent.mp4", "-i", "head.mp4", "-i", "bed.wav", "-i", str(ws), "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{F.total:.2f}", "-movflags", "+faststart", out], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "silent.mp4", "-i", "voice.wav", "-i", "bed.wav", "-i", str(ws), "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{F.total:.2f}", "-movflags", "+faststart", out], check=True)
 
 if __name__ == "__main__":
     sys.modules["short"] = sys.modules["__main__"]; c = sys.argv[1]

@@ -15,7 +15,7 @@ SCENES = [
  scene(92.78, "stage", "dark", [L("*Fingerprint* sensor", 175, 104), B("ULTRASONIC", 385, 240, LIME, at=93.55), P("*Geele haath* se bhi behtar", 605, 80, at=94.45), P("Leak", 740, 40, at=93.9, fill=WHITE, color=INK)], z=.05),
  scene(97.77, "stage", "lime", [L("*China* mein launch", 160, 98), B("JANUARY 2027", 355, 220, at=99.15), P("*Global:* koi khabar nahi", 590, 82, at=101.95, fill=INK, color=LIME), P("Leak", 738, 42, at=99.5, fill=WHITE, color=INK)], z=.05),
  scene(122.36, "split", "pale", [SHOT("dcs.png", 486, 400, 930, r=30, marks=[("row", 122.9, (194, 36, 552, 86)), ("row", 124.45, (482, 230, 1146, 278)), ("row", 124.8, (858, 290, 1192, 338))]), TAG("Source: *XimiTimes*", 486, 640)], cap=[("Leak: *Digital Chat Station*", 122.9), ("In ki leaks *aksar sahi*", 124.45)]),
- scene(125.68, "stage", "dark", [L("Lekin *Xiaomi* ne abhi", 145, 98), *CHECK([(127.15, False, "Kuch *confirm nahi*"), (132.2, False, "*Naam* bhi nahi")], 355, 215, 112)]),
+ scene(126.15, "stage", "dark", [L("Lekin *Xiaomi* ne abhi", 145, 98), *CHECK([(127.15, False, "Kuch *confirm nahi*"), (132.2, False, "*Naam* bhi nahi")], 355, 215, 112)]),
  scene(135.71, "stage", "pale", [L("*Mere khayal* mein asal faisla", 160, 78), B("PRICE", 350, 330, at=137.0), P("karegi", 590, 100, at=137.02)], z=.05),
  scene(137.80, "stage", "lime", [L("Agar *Redmi* ne", 145, 98, until=139.85), L("Agar *price kam* rakhi", 145, 98, at=139.95), P("yehi *battery* aur *chipset*", 300, 78, at=138.5, until=141.05), B("BAQI BRANDS", 355, 235, at=141.25), P("ke liye *mushkil*", 575, 96, at=142.0, fill=INK, color=LIME)], z=.05),
  scene(147.50, "stage", "dark", [L("Aap ke khayal mein *price*", 160, 88), B("KYA HO?", 365, 290, LIME, at=149.0), P("*Comment* karna", 600, 90, at=150.6)], z=.05),
