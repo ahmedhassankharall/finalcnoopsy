@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repairs short glitches of a finished cut-out: a piece of ear, hair or jaw that is missing (or a bit of chair that shows) for one to three frames only.
+"""Repairs short glitches of a finished cut-out: a piece of ear, hair or jaw that is missing (or a bit of chair that shows) for one to three frames only. Head only, hands are never touched.
 Every frame is compared with the three frames before and after it, moved to the same head position. What differs from nearly all of them in a compact area (not just a thin moving edge) is replaced;
 colours come from the recorded frame. Run it in the folder of the video after `matte` (PERSON_MODEL set), then jump_check.py, then render.
 python3 deglitch.py [try] [from to]      try = only list the places, change nothing; from to = seconds. The files before are kept as cut_before/matte_*.mp4"""
@@ -31,7 +31,7 @@ def find(job):
         if len(J) < 4 or not min(J) < i < max(J): continue
         a, g = buf[i]; r = np.where((a > 127).sum(1) > 6)[0]
         if len(r) < 150: continue
-        ty = int(r[0]); z = int(np.clip(ty // 2 + 40, 0, h // 2 - 150)); f = g[z:z + 150, 30:W // 4 - 30]; y0, y1 = max(0, ty - 5), min(h, ty + 320); st, mv = [], []
+        ty = int(r[0]); z = int(np.clip(ty // 2 + 40, 0, h // 2 - 150)); f = g[z:z + 150, 30:W // 4 - 30]; y0, y1 = max(0, ty - 5), min(h, ty + 235); st, mv = [], []          # head only (470 px): a fast hand below it differs from its neighbours too, and is no mistake
         for j in J:
             (dx, dy), _ = cv2.phaseCorrelate(buf[j][1][z:z + 150, 30:W // 4 - 30], f, win); dx, dy = (float(np.clip(v * 4, -60, 60)) for v in (dx, dy)); mv.append((j, dx, dy)); st.append(cv2.warpAffine(buf[j][0], np.float32([[1, 0, dx / 2], [0, 1, dy / 2 - y0]]), (w, y1 - y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE))
         st = np.stack(st).astype(np.int16); c = np.median(st, 0); d = a[y0:y1].astype(np.int16) - c; m = ((np.abs(d) > 110) & ((np.abs(st - c) < 90).sum(0) >= len(J) - 2)).astype(np.uint8)
@@ -43,10 +43,11 @@ def find(job):
 def mend(x):
     """one frame in full size -> (alpha, colours)"""
     import short as s
-    i, ty = x["i"], x["ty"]; a = one("matte_a.mp4", i, "gray", 1); f = one("matte_fg.mp4", i, "rgb24", 3).astype(np.float32); o = one("head.mp4", i, "rgb24", 3); y0, y1 = max(0, ty - 10), min(H, ty + 640)
+    i, ty = x["i"], x["ty"]; a = one("matte_a.mp4", i, "gray", 1); f = one("matte_fg.mp4", i, "rgb24", 3).astype(np.float32); o = one("head.mp4", i, "rgb24", 3); y0, y1 = max(0, ty - 10), min(H, ty + 480)
     st = np.stack([cv2.warpAffine(one("matte_a.mp4", j, "gray", 1), np.float32([[1, 0, dx], [0, 1, dy - y0]]), (W, y1 - y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for j, dx, dy in x["mv"]]).astype(np.int16); c = np.median(st, 0); cur = a[y0:y1].astype(np.int16); d = cur - c
     m = ((np.abs(d) > 100) & ((np.abs(st - c) < 90).sum(0) >= len(st) - 2)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, K(7)); q, lab, sz, _ = cv2.connectedComponentsWithStats(m); m = np.isin(lab, [u for u in range(1, q) if sz[u, 4] >= 80])
     weak = ((np.abs(d) > 45) & (((st > 127) == (c > 127)).sum(0) >= len(st) - 2)).astype(np.uint8); q, lab = cv2.connectedComponents(cv2.morphologyEx(weak, cv2.MORPH_CLOSE, K(5))); m = np.isin(lab, [u for u in np.unique(lab[m]) if u]) | m          # the whole piece, also its thin ends
+    m &= ~((d > 0) & (o[y0:y1, :, 0].astype(np.int16) - o[y0:y1, :, 2] > 26))          # skin that is "too much" is a finger, not a piece of the chair
     w = cv2.GaussianBlur(cv2.dilate(m.astype(np.float32), K(13)), (0, 0), 2.2); na = a.copy(); na[y0:y1] = (cur * (1 - w) + c * w).clip(0, 255).round().astype(np.uint8)
     s.person(o.tobytes(), a[None, None].astype(np.float32) / 255); col = np.asarray(s.colour((o.astype(np.float32) / 255).transpose(2, 0, 1)[None], na)).reshape(H, W, 3).astype(np.float32); v = np.zeros((H, W), np.float32); v[y0:y1] = cv2.GaussianBlur(cv2.dilate((m & (d < 0)).astype(np.float32), K(9)), (0, 0), 2.0)
     return i, na.tobytes(), (f * (1 - v[..., None]) + col * v[..., None]).clip(0, 255).round().astype(np.uint8).tobytes()
