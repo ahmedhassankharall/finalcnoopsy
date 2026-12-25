@@ -5,8 +5,9 @@ p=subprocess.Popen(['ffmpeg','-v','error','-threads','2','-i',v,'-vf',f'crop={W}
 while True:
     b=p.stdout.read(w*h*3); i+=1
     if len(b)<w*h*3: break
-    f=np.frombuffer(b,np.uint8).reshape(h,w,3); g=f.astype(np.int16); green=((g[...,1]-g[...,0]>=4)&(g[...,1]-g[...,2]>=8)); r=green[70:330]
-    if r[:,60:110].mean()<.8 or r[:120,-110:-60].mean()<.6: continue          # no large speaker window in this frame
+    f=np.frombuffer(b,np.uint8).reshape(h,w,3); g=f.astype(np.int16); gl=cv2.GaussianBlur(f,(0,0),1.0).astype(np.int16); green=((gl[...,1]-gl[...,0]>=2)&(gl[...,1]-gl[...,2]>=4)); r=green[75:150]
+    c1=g[75:150,30:130].mean((0,2)); c2=g[75:150,-130:-30].mean((0,2))
+    if r[:,30:130].mean()<.9 or r[:,-130:-30].mean()<.9 or np.abs(np.diff(c1,2)).mean()<.12 or r[:,170:330].mean()>.75: continue   # no large speaker window with slats in this frame
     m=(~green).astype(np.uint8); m[:, :14]=0; m[:, -14:]=0; m=cv2.medianBlur(m,3); t=m&(1-cv2.morphologyEx(m,cv2.MORPH_OPEN,K)); t=cv2.morphologyEx(t,cv2.MORPH_OPEN,np.ones((3,3),np.uint8)); n,L,T,C=cv2.connectedComponentsWithStats(t)
     for j in range(1,n):
         x,y,a,c,s=T[j]
