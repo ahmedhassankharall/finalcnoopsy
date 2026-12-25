@@ -22,4 +22,4 @@ SCENES = [
  scene(380.23, "stage", "lime", [L("Agar *4GB RAM* sach nikli", 175, 88), B("BECHNA MUSHKIL", 380, 210, at=382.2), P("ho *jaye* ga", 595, 90, at=382.7, fill=INK, color=LIME)], z=.05),
  scene(386.61, "stage", "dark", [L("*Design* ke liye", 165, 104), B("KAM RAM?", 365, 280, LIME, at=387.6), L("phone *lenge ya nahi*?", 565, 92, at=388.4), P("*Comment* karna", 712, 84, at=389.9)], z=.05),
 ]
-SHEET = dict(title="Nothing A036 (leak)", image="a/teaser_card.png", rows=['6.67" HD+ | 120Hz', "Dimensity 6300", "4GB RAM", "5200mAh Battery", "50MP Main Camera", "Phone (4c) India: 28 December"], icons=["display", "chip", "storage", "battery", "camera", "dot"], price="India: Rs 25,000 se kam")
+SHEET = dict(title="Nothing A036 (leak)", image="a/teaser_card.png", badges=["a/priceoye_badge.png"], rows=['6.67" HD+ | 120Hz', "Dimensity 6300", "4GB RAM", "5200mAh Battery", "50MP Main Camera", "Phone (4c) India: 28 December"], icons=["display", "chip", "storage", "battery", "camera", "dot"], price="India: Rs 25,000 se kam")

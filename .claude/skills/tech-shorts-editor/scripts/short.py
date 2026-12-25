@@ -239,8 +239,10 @@ def load():
     m = importlib.util.spec_from_file_location("scenes", Path.cwd() / "scenes.py"); mod = importlib.util.module_from_spec(m); m.loader.exec_module(mod); return mod
 
 def sheet_frames(mod):
-    if getattr(mod, "SHEET", None) and not Path("sheet").exists():
-        C.render_card(dict(dict(type="sheet", start=0, end=TAIL + .4, tint="#E3E8D3", dark="#1B2010", swing=.4), **mod.SHEET), W, H, FPS, "sheet")
+    if not getattr(mod, "SHEET", None): return
+    key, k = repr(mod.SHEET), Path("sheet/key.txt")    # drawn again as soon as SHEET in scenes.py has changed
+    if not k.exists() or k.read_text() != key:
+        import shutil; shutil.rmtree("sheet", ignore_errors=True); C.render_card(dict(dict(type="sheet", start=0, end=TAIL + .4, tint="#E3E8D3", dark="#1B2010", swing=.4), **mod.SHEET), W, H, FPS, "sheet"); k.write_text(key)
 
 class Film:
     def __init__(s):

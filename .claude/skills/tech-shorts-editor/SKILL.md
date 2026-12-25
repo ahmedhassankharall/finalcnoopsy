@@ -195,7 +195,7 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 11 | Scene starts with an empty page or an empty upper half; text too short on screen | `timing_check.py`, `layout_check.py`; on the finished file `empty_check.py DIR` (in a "full" scene the picture starts WITH the scene) |
 | 12 | Callout on the wrong lens, black outline on callout lines, caption not between the two windows | frames of every camera scene and every split scene |
 | 13 | Price note in the middle of the video | only on the closing sheet |
-| 14 | Another channel's logo, watermark or burned-in text in a clip | contact sheet |
+| 14 | Another channel's logo, watermark or burned-in text in a clip or PICTURE (GSMArena on a charger, a news site on a Weibo post) | contact sheet of the clip; every picture in `a/` enlarged, all four corners |
 | 15 | Sound too loud or disturbing | -14 LUFS, true peak under -1.5 dB, approved sound recipe |
 | 16 | Videos sent one by one, or before all checks are done | whole batch in one message |
 | 17 | A label or text is partly behind his hair ("Update aaj hi kar lein" lost "aaj hi") or behind his round window | `covered_check.py` after `matte`; in the big-frame layout nothing below about y 770 |
@@ -342,7 +342,7 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - Any landscape smartphone/device B-roll clip goes in split-screen (`split_top`), never full-screen.
 - Always verify the product is centred in every B-roll shot with a grid overlay and set `center` per shot.
 - Hook card on a single line when asked ("MOTO G77 REVIEW"); one mint spec-card style, same font/position within a video.
-- Motorola videos: end sheet carries both the PriceOye and Motorola badges (`moto_logo.png`).
+- Closing sheet of every phone video: PriceOye badge plus the badge of the brand if there is one in `reference/brand-badges/` (Motorola videos always both: `motorola_badge.png`). Edge 70 Neo went out without the Motorola badge first: look at the badges before the render.
 - Send the user a 720p compressed copy (~7-9 MB).
 - Cards on full-face frames always go below the chin (y about .75-.79); never over the chin/face.
 - Circle crop: measure the face centre per video (it shifts between recordings) and set `circle.cx_px/cy_px` so the face sits in the middle of the circle.

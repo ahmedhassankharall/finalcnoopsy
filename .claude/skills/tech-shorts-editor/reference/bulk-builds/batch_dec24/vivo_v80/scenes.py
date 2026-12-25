@@ -13,7 +13,7 @@ SCENES = [
  scene(A(252.10), "stage", "pale", [L("Is price mein", 145, 100), *CHECK([(A(253.75), "1", "*Kya kya* milta hai?"), (A(254.95), "2", "*Kis ko* lena chahiye?")], 345, 210, 104)]),
  scene(A(260.22), "full", "pale", [L("Pehle *design* dekhein", 300, 104, until=A(261.9)), B("7.69mm", 300, 330, at=A(261.95)), L("Sirf itna *patla*", 520, 104, at=A(263.3)), I("hand.png", 555, 1110, sway=0, w=1062), P("Weight *203g*", 1600, 96, at=A(264.4))]),
  scene(A(265.75), "split", "pale", [L("Itne patle phone mein", 130, 88, x=486), MUL("batt.png", 486, 500, 910)], cap=("*7200mAh* battery", A(267.45))),
- scene(A(274.15), "circle", "dark", [L("*90W* charger", 150, 140, LIME, at=A(274.3)), SHOT("charger.jpg", 540, 640, 950, r=52), P("*Box* mein hi milta hai", 1100, 92, at=A(275.5))], cy=1600),
+ scene(A(274.15), "circle", "dark", [L("*90W* charger", 150, 140, LIME, at=A(274.3)), SHOT("charger.jpg", 540, 630, 950, r=52, crop=(60, 110, 1140, 730)), P("*Box* mein hi milta hai", 1100, 92, at=A(275.5))], cy=1600),
  scene(A(277.03), "full", "dark", [L("Screen", 150, 92, SOFT), B('6.59" AMOLED', 315, 210, LIME, at=A(277.3)), N(144, "{}Hz", 545, 260, WHITE, at=A(279.0)), I("pairf.png", 540, 1230, sway=.4, w=1080)]),
  scene(A(280.55), "stage", "lime", [L("Peak *brightness*", 120, 92, at=A(280.7)), N(5000, "{}", 325, 340, INK, at=A(281.6)), L("*nits*", 525, 112, at=A(282.0)), P("Dhoop mein bhi *saaf*", 690, 84, at=A(282.95), fill=INK, color=LIME)]),
  scene(A(295.93), "stage", "dark", [L("Ab *camera* par aate hain", 185, 94), B("ASLI KHOOBI", 395, 220, LIME, at=A(297.4))], z=.05),

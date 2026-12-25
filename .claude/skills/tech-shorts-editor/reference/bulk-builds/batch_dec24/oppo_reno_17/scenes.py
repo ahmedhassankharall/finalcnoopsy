@@ -18,4 +18,4 @@ SCENES = [
  scene(236.85, "stage", "lime", [L("Pakistan mein *official price*", 210, 90), B("ABHI NAHI AAYI", 410, 200, at=237.95)], z=.05),
  scene(239.03, "stage", "dark", [B("BATTERY", 160, 220, LIME, at=239.12), P("*YA*", 325, 70, at=240.6), B("CHOTA SIZE?", 480, 200, WHITE, at=240.8), P("*Comment* karna", 675, 84, at=241.4)], z=.05),
 ]
-SHEET = dict(title="OPPO Reno 17", image="a/back.png", badges=["a/priceoye_badge.png"], rows=['6.56" AMOLED | 120Hz', "Snapdragon 7 Gen 4", "50MP x4 Cameras", "3.5x Optical Zoom", "8000mAh Battery | 80W", "IP68 | IP69 | IP69K"], icons=["display", "chip", "camera", "camera", "battery", "water"], price="Pakistan: Coming Soon")
+SHEET = dict(title="OPPO Reno 17", image="a/back.png", badges=["a/oppo_badge.png", "a/priceoye_badge.png"], rows=['6.56" AMOLED | 120Hz', "Snapdragon 7 Gen 4", "50MP x4 Cameras", "3.5x Optical Zoom", "8000mAh Battery | 80W", "IP68 | IP69 | IP69K"], icons=["display", "chip", "camera", "camera", "battery", "water"], price="Pakistan: Coming Soon", note="")

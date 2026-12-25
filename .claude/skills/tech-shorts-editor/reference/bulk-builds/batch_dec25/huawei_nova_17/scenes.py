@@ -11,7 +11,7 @@ SCENES = [
  scene(128.63, "stage", "dark", [I("trio.png", 540, 700, sway=.3, w=880), B("NOVA 17 SERIES", 118, 180, LIME), P("*Launch date* confirm", 745, 78, at=130.4)]),
  scene(131.85, "full", "dark", [B("5 JANUARY", 210, 260, LIME, at=132.35), L("*China* mein launch", 400, 100, at=133.75), SHOT("poster.jpg", 540, 1180, 830, r=48, marks=[("row", 133.0, (366, 1646, 914, 1704))])]),
  scene(135.28, "stage", "lime", [L("Is series mein", 185, 104), B("KAUN SE PHONES?", 390, 210, at=136.9), P("aa sakte hain", 600, 88, at=137.8, fill=INK, color=LIME)], z=.05),
- scene(138.78, "stage", "pale", [SHOT("weibo.png", 540, 300, 900, r=36, marks=[("row", 139.7, (518, 130, 816, 174))]), L("Huawei ne sirf *date* batayi", 632, 84, at=139.4), P("*Colours* khaas honge", 755, 78, at=141.75)]),
+ scene(138.78, "stage", "pale", [SHOT("weibo.png", 540, 300, 940, r=36, crop=(0, 0, 1218, 646), marks=[("row", 139.7, (518, 130, 816, 174))]), L("Huawei ne sirf *date* batayi", 632, 84, at=139.4), P("*Colours* khaas honge", 755, 78, at=141.75)]),
  scene(152.48, "stage", "dark", [L("Baqi sab kuch", 175, 100), B("LEAKS", 385, 290, LIME, at=153.55), L("se *pata chala* hai", 595, 98, at=153.75)], z=.05),
  scene(154.55, "split", "pale", [MUL("n16.jpg", 486, 470, 760), OLD("Purana model: *Nova 16*", 486, 80)], cap=[("Leaks: *3 phones* honge", 155.9), ("1. Normal *Nova 17*", 157.0)]),
  scene(159.35, "split", "pale", [MUL("n16se.jpg", 486, 470, 760), OLD("Purana model: *Nova 16 SE*", 486, 80)], cap=[("2. Ek *sasta* model", 159.6), ("Naam *SE* ya *Air*", 160.95)]),
@@ -26,4 +26,4 @@ SCENES = [
  scene(248.43, "stage", "pale", [L("Pehle *check* kar lein", 170, 98), B("ZAROORI APPS", 370, 220, at=249.5), L("chalti hain *ya nahi?*", 580, 98, at=250.85)], z=.05),
  scene(257.95, "stage", "dark", [L("Google apps ke *baghair*", 175, 92), B("USE KARENGE?", 380, 220, LIME, at=259.6), P("*Comment* karna", 605, 88, at=260.6)], z=.05),
 ]
-SHEET = dict(title="Huawei Nova 17", image="a/trio.png", rows=["Nova 17 | Kirin 9010S (leak)", "SE ya Air | Bari Battery (leak)", "Nova 17 View | Kirin 9015S (leak)", "View: Chauri Body", "Google Apps: Pehle Se Nahi", "China: 5 January 2027"], icons=["chip", "battery", "chip", "display", "dot", "dot"], price="Price: Confirm Nahi", note="")
+SHEET = dict(title="Huawei Nova 17", image="a/trio.png", badges=["a/priceoye_badge.png"], rows=["Nova 17 | Kirin 9010S (leak)", "SE ya Air | Bari Battery (leak)", "Nova 17 View | Kirin 9015S (leak)", "View: Chauri Body", "Google Apps: Pehle Se Nahi", "China: 5 January 2027"], icons=["chip", "battery", "chip", "display", "dot", "dot"], price="Price: Confirm Nahi", note="")

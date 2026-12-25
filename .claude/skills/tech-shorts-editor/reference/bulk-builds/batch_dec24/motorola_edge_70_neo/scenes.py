@@ -22,4 +22,4 @@ SCENES = [
  scene(507.38, "split", "pale", [L("Agar *Neo* ki price", 170, 84, x=486), B("KAM HO JAYE", 350, 180, x=486, at=508.4, mw=.84), M(True, 486, 610, 230, at=509.8)], cap=("To ye *acha option* hai", 510.0)),
  scene(516.84, "stage", "dark", [L("Kya aap", 180, 88), B("ULTRAWIDE", 340, 210, LIME, at=517.1), L("camera use karte hain?", 510, 80, at=517.8), P("*Comment* karna", 680, 80, at=518.9)], z=.05),
 ]
-SHEET = dict(title="Motorola Edge 70 Neo", image="a/greencut.png", badges=["a/priceoye_badge.png"], rows=['6.8" Curved AMOLED | 144Hz', "Snapdragon 7s Gen 3", "8GB RAM | 128GB", "7000mAh Battery | 45W", "50MP Main | 2MP Macro", "No Ultrawide", "IP64"], icons=["display", "chip", "storage", "battery", "camera", "camera", "water"], price="India Rs 40,999")
+SHEET = dict(title="Motorola Edge 70 Neo", image="a/greencut.png", badges=["a/motorola_badge.png", "a/priceoye_badge.png"], rows=['6.8" Curved AMOLED | 144Hz', "Snapdragon 7s Gen 3", "8GB RAM | 128GB", "7000mAh Battery | 45W", "50MP Main | 2MP Macro", "No Ultrawide", "IP64"], icons=["display", "chip", "storage", "battery", "camera", "camera", "water"], price="India Rs 40,999")
