@@ -1,0 +1,17 @@
+from vo import *
+TAG = "iPhone *Myths*  #10"
+SCENES = [
+ S(0, "dark", [TX("iPhone *charging* ki", 330, 96, at=.3), NUM(3, "{}", 660, 520, LIME, at=.1, dur=.01, v0=3), TX("baatein jo *sab* karte hain", 1000, 80, at=2.4), ST("TEENO GHALAT", 540, 1300, at=4.1, size=112)]),
+ SERIES(4.65, 10, "battery-charging", 6.0, "", 99),
+ S(6.5, "studio", [DISC("1", 540, 420, 190, at=6.6), TX("Charge karne se pehle", 640, 80, at=7.8), BAT(540, 900, 720, [(8.0, 40), (9.3, 0)], at=7.7), TX('battery *"0% tak jane dein"*', 1200, 78, at=9.2), ST("GHALAT", 540, 1460, at=10.0, size=140)], tr="zoom"),
+ S(10.35, "pale", [TX("*Purani* battery ke liye theek tha", 330, 72, at=10.5), IC("battery-full", 540, 560, 260, at=10.5, w="duotone"), MK(True, 760, 640, 110, at=11.4), TX("Aaj ki *lithium* battery", 960, 84, at=12.0), IC("battery-empty", 540, 1190, 280, at=12.3, color=RED, w="fill"), PL("Sab se *buri* cheez", 1430, 86, at=13.2, fill=INK, color=WHITE), MK(False, 760, 1270, 110, at=13.5)], tr="left"),
+ S(14.15, "dark", [TX("*Behtar* tareeqa", 330, 96, LIME, at=14.3), BAT(540, 650, 760, [(14.2, 40), (16.2, 80), (19.4, 60)], at=14.3, bolt=True), BG_("40% – 80%", 1010, 230, LIME, at=15.4), TX("ke *beech* mein rakhein", 1180, 86, at=16.4), PL("Din mein *thora thora* charge", 1420, 76, at=17.8)], tr="up"),
+ S(19.35, "studio", [DISC("2", 540, 420, 190, at=19.45), IC("device-mobile-slash", 540, 800, 340, at=20.3, color=WHITE, w="fill"), TX('"Charging ke time phone', 1130, 78, at=20.5), TX('*use nahi karna chahiye*"', 1250, 82, at=21.3), ST("GHALAT", 540, 1490, at=21.7, size=140)], tr="zoom"),
+ S(22.05, "black", [PHOTO("m10_using.jpg", 540, 920, 1080, 1100, [(22, (1400, 560, 900)), (29, (1400, 520, 760))], r=0), PL("Last *10 saal* ka koi bhi iPhone", 295, 72, at=22.3), BG_("SAFE HAI", 1600, 210, LIME, at=24.3)], tr="left"),
+ S(24.85, "dark", [TX("Bas *heavy game* na khelein", 330, 82, at=25.1), TI("game-controller", 330, 700, 330, at=24.9, style="orange"), MK(False, 460, 860, 130, at=25.9), TI("plug-charging", 750, 700, 330, at=26.6, style="grey"), HEAT(540, 1130, 700, at=27.7, h=300), TX("Charging + gaming ek saath", 1190, 76, at=26.6), PL("Phone *garam* ho jata hai", 1350, 84, at=28.0, fill=ORANGE)], tr="up"),
+ S(29.0, "studio", [DISC("3", 540, 420, 190, at=29.2), IC("power", 540, 780, 330, at=30.5, color=WHITE, w="fill"), TX('"Phone *off* kar ke charge karo', 1120, 74, at=30.6), TX('to *fast* charge hota hai"', 1240, 78, at=31.7), ST("GHALAT", 540, 1480, at=32.2, size=140)], tr="zoom"),
+ S(32.65, "pale", [TX("*MakeUseOf* ka test", 330, 90, at=32.8), PL("*iPhone 14 Pro*", 470, 76, at=33.1, fill=INK, color=LIME), QUOTE("q10", 540, 760, 900, at=34.9, mark_=(36.4, "much slower while powered off"), src_="MakeUseOf"), GAUGE(540, 1290, 330, [(35.4, .7), (36.9, .12)], at=35.3), TX("Off phone aur bhi *slow*", 1550, 86, at=36.3)], tr="left"),
+ S(37.45, "dark", [TX("Off phone *charger* se", 330, 88, at=38.9), TI("device-mobile-slash", 290, 740, 300, at=37.7, style="grey"), MK(False, 540, 740, 150, at=39.5), TI("plug-charging", 790, 740, 300, at=38.0, style="blue"), PL("*connect nahi* ho pata", 1090, 86, at=41.6), TX("Is liye *fast charge nahi* hota", 1290, 78, at=39.9)], tr="up"),
+ S(42.35, "lime", [TX("*Simple rule*", 420, 120, at=42.6), *LIST([(43.6, "Battery *0%* na hone dein"), (45.9, "Charging mein *light use*"), (47.6, "Phone *off* karne ki zaroorat nahi")], 760, dy=250, size=66, x=210)], tr="wipe"),
+ ASK(48.95, "question", "In 3 mein se", "KAUNSI MISTAKE?", 50.3, "aap karte rahe hain", 51.0, 51.6, 170),
+]

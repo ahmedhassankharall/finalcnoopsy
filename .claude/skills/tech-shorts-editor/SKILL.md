@@ -212,6 +212,8 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 28 | After a new cut a scene started 2 frames behind the cut (Motorola, Google Messages, Nova 17) or 7 frames before it (Nothing, Turbo 6): it looks like a stutter | `scene_on_cut.py DIR` after every change of `segs.json` or `scenes.py`; scenes start exactly on the cut |
 | 29 | Holes in the shirt between the fingers (up to 3500 px, 0.1 to 1 s: One UI 189 frames, iOS 67, Nothing 201), at the inside of the collar, a strip at the picture's edge for one frame (Honor 2.57 s): the wall shines through. All head checks were green, the holes are below the head | `holes.py` after `deglitch.py` (the production line does it); LOOK at every place it names (`holeview.py`: recording, before, after). Places marked "left" must be a real gap between arm and body |
 | 30 | A repair step itself did damage twice (cut real hair, cut notches into a moving finger) | after every automatic repair compare `cut_before` with the result at the biggest places, before the render |
+| 31 | A breath before the first word (iPhone Myths 2, found by the user), breaths and small gaps between sentences, a bump of the microphone at the very start (Myths 7), a key click at the end (Myths 9) stayed in; pause detection by level alone does not see them, because a breath is as loud as a soft consonant | `breath.py IN.wav OUT.wav warp.json` for EVERY voice, talking head or voice-over: level + voice detector, leaves 0.09 s between words. Afterwards compare the transcripts before and after (no word may be missing) and list what is still quieter than -13 dB for 0.2 s or longer (nothing over about 0.25 s) |
+| 32 | A bar or number compared with the wrong thing ("3x" was weak Wi-Fi against Wi-Fi OFF, not against a normal signal); a quote with the wrong source (How-To Geek's sentence about MakeUseOf's test) | read the whole sentence of the article, not only the number; the source under a quote is the page that wrote the sentence |
 
 A flaw found in one video is looked for in all others of the batch, and the check for it goes into this table.
 
@@ -485,3 +487,15 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - **Selfie recordings are mirrored:** shirt logos read backwards ("adidas"). Flip the speaker horizontally (`"flip": 1` in matte.json); check any writing on the shirt.
 
 - **Chat replies to the user are in simple English** (asked for on 24 December 2026). On-screen text and scripts in the videos stay in Roman Urdu.
+
+## Voice-over videos without the speaker (iPhone Myths, 25 December 2026)
+One long recording with several voice-overs, article links and scripts; no talking head. Engine: `scripts/vo.py` (scenes in seconds of the finished voice), example: `examples/iphone-myths/`.
+1. **Voice first, one sample for approval.** Transcribe the recording, keep the last complete take of every sentence. `scripts/voice.py` = setting A ("Use voice A", approved for this microphone and room): bass out below 75 Hz,
+   -3.5 dB at 330 Hz, +2 dB at 1.7 kHz, +3.5 dB at 4.2 kHz, own de-esser, soft compression, -14 LUFS. Same setting for everything recorded in the same place.
+2. **Then `scripts/breath.py`**: every breath, pause, click and bump out (user: "breath, spacing, pauses, silences: cut them all"). Do it BEFORE the scenes are written; when it is done later, `warp.json` in the video folder
+   lets the engine move pictures and texts with the shortened voice. Transcribe every joint: a start of a sentence said twice ("ais ka / aisa bilkul nahi hai") is hidden in the transcript of the whole file.
+3. **Pictures:** real screens (Apple guide pictures: crop Apple's blue pointer lines and brackets away), exact sentences of the source as white cards with the lime marker (`quote.js`, `QUOTE`), product and article photos (logo corners cropped),
+   and where nothing real exists our own motion graphics: batteries, speed meters, bars in true proportion, clocks, switches, shields, water, heat, icons on tiles (`icons/`, Phosphor, MIT licence). An Android phone never stands for an iPhone.
+4. **Every scene** starts with something visible (the engine moves the first part to the start), says the same as the voice at that moment, changes something at least every 1.5 to 2 s; titles below y 270 (the series tag is at 165);
+   stamps at most 140 for ten letters; opening card (`SERIES`) and question with "Comment mein batana" (`ASK`) are the same in the whole series.
+5. **Before sending:** stills at the start and the end of every scene, contact sheet every 1.5 s of the finished file, loudness, transcript.

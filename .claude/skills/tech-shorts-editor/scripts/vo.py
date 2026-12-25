@@ -288,19 +288,21 @@ def back(c): return plate(top="#3A3F33", bottom="#12140F", tube=.9).resize((1200
 @lru_cache(None)
 def tagimg(txt, dark): x = C.rich(txt, 42, WHITE, bold="bold", light="medium"); o = Image.new("RGBA", (x.width + 60, 76), (0, 0, 0, 0)); ImageDraw.Draw(o).rounded_rectangle((1, 1, o.width - 2, 74), 37, fill=(24, 26, 20, 225), outline=(255, 255, 255, 70) if dark else (17, 17, 17, 90), width=2); o.alpha_composite(x, (30, (76 - x.height) // 2)); return o      # always dark, so it can be read over white screens too
 class Film:
-    def __init__(s): s.m = Z_.load(); s.sc = s.m.SCENES; s.dur = Z_.VOICE; s.total = s.dur + TAILV; s.st = [0] + [x.at for x in s.sc[1:]] + [s.total]
-    def paint(s, i, t):
-        sc = s.sc[i]; cv = back(sc.bg).copy()
+    def __init__(s): s.m = Z_.load(); s.sc = s.m.SCENES; s.dur = Z_.VOICE; s.wp = np.array(json.loads(Path('warp.json').read_text())) if Path('warp.json').exists() else np.array([[0., 0.], [s.dur, s.dur]]); s.end = float(s.wp[-1, 1]); s.st = [0] + [x.at for x in s.sc[1:]] + [s.end + TAILV]; s.total = float(s.wp[-1, 0]) + TAILV   # warp.json (breath.py): scene times are those of the voice before the breaths were cut; frames run along [new time, old time]
+    def old(s, t): return t - s.wp[-1, 0] + s.end if t >= s.wp[-1, 0] else float(np.interp(t, s.wp[:, 0], s.wp[:, 1]))
+    def new(s, t): return t - s.end + s.wp[-1, 0] if t >= s.end else float(np.interp(t, s.wp[:, 1], s.wp[:, 0]))
+    def paint(s, i, t, tn=None):
+        tn = s.new(t) if tn is None else tn; sc = s.sc[i]; cv = back(sc.bg).copy()
         if sc.bg in ("dark", "studio", "pale"):          # the light in the background moves slowly
             g = Image.new("L", (W // 12, H // 12), 0); X, Y = W * (.5 + .34 * math.sin(t * .5 + i)), H * (.42 + .2 * math.cos(t * .37 + i * 2)); ImageDraw.Draw(g).ellipse(((X - 380) / 12, (Y - 430) / 12, (X + 380) / 12, (Y + 430) / 12), fill=26 if sc.bg != "pale" else 60); cv.paste(C.rgb(LIME if sc.bg != "pale" else WHITE) + (255,), (0, 0), g.filter(ImageFilter.GaussianBlur(15)).resize((W, H), Image.BICUBIC))
         for p in sc.parts:
             t0 = max(p.at or 0, s.st[i])
-            if t > t0 and not (p.until is not None and t >= p.until): p.draw(cv, t, t - t0 + 1e-6, sc.ink)
+            if t > t0 and not (p.until is not None and t >= p.until): p.draw(cv, t, tn - s.new(t0) + 1e-6, sc.ink)      # movements keep their speed also where the voice was shortened
         tg = getattr(s.m, "TAG", None)
         if tg: m = tagimg(tg, sc.ink == WHITE); C.comp(cv, m, (W - m.width) // 2, 128)
         return cv
-    def frame(s, t):
-        i = max(k for k in range(len(s.sc)) if t >= s.st[k] - 1e-6); q = t - s.st[i]; cv = s.paint(i, t); D = .3
+    def frame(s, t, tn=None):
+        tn = s.new(t) if tn is None else tn; i = max(k for k in range(len(s.sc)) if t >= s.st[k] - 1e-6); q = tn - s.new(s.st[i]); cv = s.paint(i, t, tn); D = .3
         if i and q < D:
             tr = s.sc[i].tr or ("zoom", "up", "left")[i % 3]; e = ease(q / D)
             if tr == "zoom": z = 1 + .16 * (1 - e); w, h = W / z, H / z; cv = cv.convert("RGB").resize((W, H), Image.BICUBIC, box=((W - w) / 2, (H - h) / 2, (W + w) / 2, (H + h) / 2)); q < .1 and (cv := Image.blend(s.paint(i - 1, s.st[i] - .001).convert("RGB"), cv, q / .1))
@@ -310,11 +312,11 @@ class Film:
                 elif tr == "left": d = round(W * (1 - e)); n = Image.new("RGBA", (W, H)); n.paste(o, (d - W, 0)); n.paste(cv, (d, 0)); cv = n
                 else:
                     X = -500 + (W + 1000) * io2(q / D); k = Image.new("L", (W, H), 0); ImageDraw.Draw(k).polygon([(-600, 0), (X, 0), (X - 260, H), (-600, H)], fill=255); o.paste(cv, (0, 0), k); ImageDraw.Draw(o).polygon([(X, 0), (X + 210, 0), (X - 50, H), (X - 260, H)], fill=C.rgb(LIME) + (255,)); cv = o
-        cv = cv.convert("RGB"); d = ImageDraw.Draw(cv); d.rectangle((0, 0, W, 9), fill=(120, 126, 108)); d.rectangle((0, 0, round(W * min(1, t / s.dur)), 9), fill=LIME); return cv
+        cv = cv.convert("RGB"); d = ImageDraw.Draw(cv); d.rectangle((0, 0, W, 9), fill=(120, 126, 108)); d.rectangle((0, 0, round(W * min(1, t / s.end)), 9), fill=LIME); return cv
 def shotv(x): t, p = x; Film().frame(t).save(p, quality=92)
 def chunkv(x):
     n, a, b = x; F = Film(); wr = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-threads", "1", "-pix_fmt", "yuv420p", f"part_{n:02d}.mp4"], stdin=subprocess.PIPE)
-    for f in range(a, b): wr.stdin.write(F.frame(f / FPS).tobytes())
+    for f in range(a, b): wr.stdin.write(F.frame(F.old(f / FPS), f / FPS).tobytes())
     wr.stdin.close(); assert wr.wait() == 0
 def prep(F):
     for sc in F.sc:
@@ -326,7 +328,7 @@ def render(out, only):
     Path("parts.txt").write_text("".join(f"file 'part_{i:02d}.mp4'\n" for i in range(k))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", "parts.txt", "-c", "copy", "silent.mp4"], check=True); sound(F, out)
 def sound(F, out):
     """voice is already finished (voice.py): no filter on it; bed 30 dB under the voice and ducked, one soft whoosh per scene change; -14 LUFS"""
-    subprocess.run([sys.executable, str(SK / "scripts/make_music.py"), "bed.wav", str(int(F.total) + 2)], check=True); c = F.st[1:-1]; m = len(c)
+    subprocess.run([sys.executable, str(SK / "scripts/make_music.py"), "bed.wav", str(int(F.total) + 2)], check=True); c = [F.new(x) for x in F.st[1:-1]]; m = len(c)
     fc = (f"[1:a]apad=whole_dur={F.total:.2f},aformat=channel_layouts=stereo,asplit=2[v][k];[3:a]aresample=48000,volume=-21dB,aformat=channel_layouts=stereo,asplit={m}" + "".join(f"[w{i}]" for i in range(m)) + ";" + "".join(f"[w{i}]adelay={max(0, int(x * 1000) - 30)}:all=1[x{i}];" for i, x in enumerate(c)) +
           f"[2:a]aresample=48000,atrim=0:{F.total:.2f},volume=-19dB,afade=t=out:st={F.total - 1:.2f}:d=1[b];[b][k]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[bd];[v][bd]" + "".join(f"[x{i}]" for i in range(m)) + f"amix=inputs={m + 2}:normalize=0:duration=first")
     cmd = lambda end, o: ["ffmpeg", "-y", "-v", "info", "-nostats", "-i", "silent.mp4", "-i", "voice.wav", "-i", "bed.wav", "-i", str(SK / "sfx/whoosh.wav"), "-filter_complex", fc + end + "[a]"] + o
