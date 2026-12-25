@@ -245,7 +245,7 @@ def sheet_frames(mod):
 class Film:
     def __init__(s):
         s.m = load(); s.pl = plate(**getattr(s.m, "PLATE", {})); s.sc = s.m.SCENES; s.sheet = bool(getattr(s.m, "SHEET", None)); s.tail = TAIL if s.sheet else .5
-        s.total = VOICE + s.tail; s.st = [T(x.at) for x in s.sc] + [VOICE if s.sheet else s.total]; s.st[0] = 0
+        s.total = VOICE + s.tail; cut = lambda t: next((o for o in STARTS if 0 < t - o < 1.6 / FPS), t); s.st = [cut(T(x.at)) for x in s.sc] + [VOICE if s.sheet else s.total]; s.st[0] = 0          # a scene that starts just behind a cut starts on it (never one frame of the new take in the old scene)
     def frame(s, t, sp):
         if s.sheet and t >= VOICE - 1e-6: return Image.open(f"sheet/f_{min(int((t - VOICE) * FPS), int(TAIL * FPS)):04d}.png").convert("RGB").resize((W, H))
         i = max(k for k in range(len(s.sc)) if t >= s.st[k] - 1e-6); q = t - s.st[i]; cv = paint(s.sc[i], sp, q, s.st[i + 1] - s.st[i], s.pl)

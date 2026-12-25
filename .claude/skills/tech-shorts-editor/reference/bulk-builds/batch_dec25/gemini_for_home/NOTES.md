@@ -28,7 +28,7 @@
 - Six new markets from 15 December (Brazil, Colombia, India, Singapore, South Korea, Taiwan): https://www.okaynews.com/google-gemini-for-home-early-access-six-markets-december-2026/
 
 ## Open doubts / for the user
-- He says only the camera feature is limited to the USA; by Google's notes the memory feature (Saved info) is also only for the USA for now. Nothing on screen claims otherwise.
+- He says only the camera feature is limited to the USA; by Google's release notes (checked 25 December) the memory feature (Saved info) is also only for subscribers in the US for now: scene 4 has the label "Filhal sirf America mein".
 - Pakistan is not in the list of markets.
 
 ## Picture sources

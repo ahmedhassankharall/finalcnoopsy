@@ -43,10 +43,11 @@ def find(job):
 def mend(x):
     """one frame in full size -> (alpha, colours)"""
     import short as s
-    i, ty = x["i"], x["ty"]; a = one("matte_a.mp4", i, "gray", 1); f = one("matte_fg.mp4", i, "rgb24", 3).astype(np.float32); o = one("head.mp4", i, "rgb24", 3); y0, y1 = max(0, ty - 10), min(H, ty + 480)
+    i, ty = x["i"], x["ty"]; a = one("matte_a.mp4", i, "gray", 1); f = one("matte_fg.mp4", i, "rgb24", 3).astype(np.float32); o = one("head.mp4", i, "rgb24", 3); y0, y1 = max(0, ty - 10), min(H, ty + 580)
     st = np.stack([cv2.warpAffine(one("matte_a.mp4", j, "gray", 1), np.float32([[1, 0, dx], [0, 1, dy - y0]]), (W, y1 - y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for j, dx, dy in x["mv"]]).astype(np.int16); c = np.median(st, 0); cur = a[y0:y1].astype(np.int16); d = cur - c
     m = ((np.abs(d) > 100) & ((np.abs(st - c) < 90).sum(0) >= len(st) - 2)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, K(7)); q, lab, sz, _ = cv2.connectedComponentsWithStats(m); m = np.isin(lab, [u for u in range(1, q) if sz[u, 4] >= 80])
     weak = ((np.abs(d) > 45) & (((st > 127) == (c > 127)).sum(0) >= len(st) - 2)).astype(np.uint8); q, lab = cv2.connectedComponents(cv2.morphologyEx(weak, cv2.MORPH_CLOSE, K(5))); m = np.isin(lab, [u for u in np.unique(lab[m]) if u]) | m          # the whole piece, also its thin ends
+    q, lab = cv2.connectedComponents(m.astype(np.uint8)); m = np.isin(lab, [u for u in np.unique(lab[:max(1, ty + 470 - y0)]) if u])          # a piece of jaw may go on below the head zone, a hand that only shows below it stays
     m &= ~((d > 0) & (o[y0:y1, :, 0].astype(np.int16) - o[y0:y1, :, 2] > 26))          # skin that is "too much" is a finger, not a piece of the chair
     w = cv2.GaussianBlur(cv2.dilate(m.astype(np.float32), K(13)), (0, 0), 2.2); na = a.copy(); na[y0:y1] = (cur * (1 - w) + c * w).clip(0, 255).round().astype(np.uint8)
     s.person(o.tobytes(), a[None, None].astype(np.float32) / 255); col = np.asarray(s.colour((o.astype(np.float32) / 255).transpose(2, 0, 1)[None], na)).reshape(H, W, 3).astype(np.float32); v = np.zeros((H, W), np.float32); v[y0:y1] = cv2.GaussianBlur(cv2.dilate((m & (d < 0)).astype(np.float32), K(9)), (0, 0), 2.0)
