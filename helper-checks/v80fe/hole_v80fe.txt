@@ -1,0 +1,11 @@
+v80fe: 2 frames with holes below the head filled | 2 places filled, 8 stay (real gap between arm and body?)
+   filled  32.27 -  32.27 s    552 px  look at 968:1000:1090
+   filled  43.90 -  43.90 s    108 px  look at 1317:140:1406
+   left    30.33 -  30.53 s    316 px  look at 916:132:1388
+   left    43.93 -  44.07 s    188 px  look at 1322:138:1406
+   left    18.30 -  18.60 s    160 px  look at 552:138:1410
+   left    17.20 -  17.23 s    124 px  look at 516:136:1422
+   left    34.13 -  34.27 s    112 px  look at 1028:140:1422
+   left    23.27 -  23.33 s    104 px  look at 700:138:1422
+   left    23.47 -  23.53 s    100 px  look at 704:138:1422
+repaired

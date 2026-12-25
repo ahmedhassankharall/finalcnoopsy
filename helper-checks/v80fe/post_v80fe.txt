@@ -1,0 +1,76 @@
+v80fe: 6 frames with a short glitch 
+    42.73 s    216 px too much, left, 400 px below the top of the head
+    22.10 s    208 px too much, left, 356 px below the top of the head
+     1.43 s    192 px too much, right, 398 px below the top of the head
+    32.53 s    148 px too much, left, 350 px below the top of the head
+    10.17 s    120 px too much, right, 344 px below the top of the head
+    36.97 s    120 px too much, right, 374 px below the top of the head
+
+repaired
+v80fe: 0 frames with a short glitch 
+v80fe: 2 frames with holes below the head filled | 2 places filled, 8 stay (real gap between arm and body?)
+   filled  32.27 -  32.27 s    552 px  look at 968:1000:1090
+   filled  43.90 -  43.90 s    108 px  look at 1317:140:1406
+   left    30.33 -  30.53 s    316 px  look at 916:132:1388
+   left    43.93 -  44.07 s    188 px  look at 1322:138:1406
+   left    18.30 -  18.60 s    160 px  look at 552:138:1410
+   left    17.20 -  17.23 s    124 px  look at 516:136:1422
+   left    34.13 -  34.27 s    112 px  look at 1028:140:1422
+   left    23.27 -  23.33 s    104 px  look at 700:138:1422
+   left    23.47 -  23.53 s    100 px  look at 704:138:1422
+repaired
+v80fe: 1 frames with holes below the head filled | 1 places filled, 8 stay (real gap between arm and body?)
+   filled  43.93 -  43.93 s    112 px  look at 1318:140:1406
+   left    30.33 -  30.53 s    316 px  look at 916:132:1388
+   left    43.97 -  44.07 s    188 px  look at 1322:138:1406
+   left    18.30 -  18.60 s    160 px  look at 552:138:1410
+   left    17.20 -  17.23 s    124 px  look at 516:136:1422
+   left    34.13 -  34.27 s    116 px  look at 1028:140:1422
+   left    23.27 -  23.33 s    104 px  look at 700:138:1422
+   left    23.47 -  23.53 s    104 px  look at 704:138:1422
+repaired
+v80fe: 148 jumps in 33 places
+    35.97 -  37.50 s    21 px at 37.03 s, right, 406 px below the top of the head (13)
+    59.13 -  59.90 s    13 px at 59.37 s, right, 330 px below the top of the head (7)
+    57.83 -  58.40 s    11 px at 58.10 s, left, 356 px below the top of the head (3)
+    32.53 -  33.97 s    11 px at 33.87 s, left, 354 px below the top of the head (10)
+    24.20 -  24.53 s    11 px at 24.53 s, left, 362 px below the top of the head (2)
+    43.83 -  44.73 s    11 px at 44.33 s, left, 356 px below the top of the head (4)
+    16.97 -  18.40 s    10 px at 18.40 s, left, 352 px below the top of the head (13)
+    19.10 -  19.10 s    10 px at 19.10 s, left, 360 px below the top of the head (1)
+    60.57 -  60.97 s     9 px at 60.97 s, left, 396 px below the top of the head (3)
+    55.87 -  56.20 s     9 px at 55.87 s, left, 356 px below the top of the head (6)
+     9.07 -   9.43 s     9 px at 9.43 s, left, 352 px below the top of the head (2)
+    22.10 -  23.07 s     9 px at 22.10 s, left, 370 px below the top of the head (8)
+    37.93 -  38.13 s     9 px at 38.07 s, left, 364 px below the top of the head (5)
+    31.27 -  31.27 s     9 px at 31.27 s, left, 364 px below the top of the head (1)
+    11.00 -  11.53 s     9 px at 11.07 s, left, 326 px below the top of the head (7)
+     4.63 -   4.73 s     9 px at 4.63 s, left, 358 px below the top of the head (2)
+dark bump above the ear, left: 576 of 742 frames
+    16.73 -  25.07 s  worst 16 at 17.80 s (124 frames)
+    59.20 -  63.27 s  worst 16 at 59.53 s (56 frames)
+    30.13 -  34.07 s  worst 14 at 30.27 s (60 frames)
+    53.73 -  56.73 s  worst 14 at 56.33 s (46 frames)
+     2.00 -   3.33 s  worst 13 at 2.93 s (16 frames)
+     3.67 -  10.13 s  worst 12 at 4.73 s (91 frames)
+    48.13 -  52.73 s  worst 12 at 49.60 s (70 frames)
+     0.33 -   1.20 s  worst 11 at 0.93 s (14 frames)
+    34.47 -  36.33 s  worst 11 at 35.27 s (28 frames)
+    44.00 -  44.73 s  worst 11 at 44.07 s (10 frames)
+    46.53 -  47.47 s  worst 11 at 46.93 s (15 frames)
+    57.47 -  58.40 s  worst 11 at 57.53 s (12 frames)
+    37.40 -  37.93 s  worst 10 at 37.47 s (9 frames)
+    42.60 -  43.20 s  worst 10 at 42.60 s (10 frames)
+dark bump above the ear, right: 11 of 742 frames
+    36.47 -  37.27 s  worst 10 at 36.47 s (6 frames)
+     1.40 -   1.73 s  worst 16 at 1.40 s (3 frames)
+    59.20 -  59.20 s  worst 7 at 59.20 s (1 frames)
+    11.40 -  11.40 s  worst 6 at 11.40 s (1 frames)
+light spot beside the hair, left: 3 of 742 frames
+    11.13 -  11.20 s  worst 14 at 11.13 s (2 frames)
+    48.00 -  48.00 s  worst 17 at 48.00 s (1 frames)
+light spot beside the hair, right: 3 of 742 frames
+    37.20 -  37.27 s  worst 27 at 37.27 s (2 frames)
+     1.33 -   1.33 s  worst 13 at 1.33 s (1 frames)
+v80fe: face brightness 177, red - blue 73; 1 of 248 moments differ
+     60.2 -   60.2 s: brightness 161, red - blue 70

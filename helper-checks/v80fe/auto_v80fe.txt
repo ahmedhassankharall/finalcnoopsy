@@ -1,0 +1,61 @@
+hands at 21.83 32.00 37.67 51.33 59.83
+h264,1080,1920,yuv420p,30/1 aac,0/0 65.900000,33229857     I:         -13.8 LUFS     Peak:       -1.0 dBFS 
+v80fe: 14 cuts, take and scene always change together
+v80fe | upper half empty 60.50-60.80 s (0.30 s)
+--- cut-out
+v80fe: 6 frames with a short glitch 
+    42.73 s    216 px too much, left, 400 px below the top of the head
+    22.10 s    208 px too much, left, 356 px below the top of the head
+     1.43 s    192 px too much, right, 398 px below the top of the head
+    32.53 s    148 px too much, left, 350 px below the top of the head
+    10.17 s    120 px too much, right, 344 px below the top of the head
+    36.97 s    120 px too much, right, 374 px below the top of the head
+
+repaired
+v80fe: 0 frames with a short glitch 
+v80fe: 2 frames with holes below the head filled | 2 places filled, 8 stay (real gap between arm and body?)
+   filled  32.27 -  32.27 s    552 px  look at 968:1000:1090
+   filled  43.90 -  43.90 s    108 px  look at 1317:140:1406
+   left    30.33 -  30.53 s    316 px  look at 916:132:1388
+   left    43.93 -  44.07 s    188 px  look at 1322:138:1406
+   left    18.30 -  18.60 s    160 px  look at 552:138:1410
+   left    17.20 -  17.23 s    124 px  look at 516:136:1422
+   left    34.13 -  34.27 s    112 px  look at 1028:140:1422
+   left    23.27 -  23.33 s    104 px  look at 700:138:1422
+   left    23.47 -  23.53 s    100 px  look at 704:138:1422
+repaired
+v80fe: 1 frames with holes below the head filled | 1 places filled, 8 stay (real gap between arm and body?)
+   filled  43.93 -  43.93 s    112 px  look at 1318:140:1406
+   left    30.33 -  30.53 s    316 px  look at 916:132:1388
+   left    43.97 -  44.07 s    188 px  look at 1322:138:1406
+   left    18.30 -  18.60 s    160 px  look at 552:138:1410
+   left    17.20 -  17.23 s    124 px  look at 516:136:1422
+   left    34.13 -  34.27 s    116 px  look at 1028:140:1422
+   left    23.27 -  23.33 s    104 px  look at 700:138:1422
+   left    23.47 -  23.53 s    104 px  look at 704:138:1422
+repaired
+v80fe: 148 jumps in 33 places
+    35.97 -  37.50 s    21 px at 37.03 s, right, 406 px below the top of the head (13)
+    59.13 -  59.90 s    13 px at 59.37 s, right, 330 px below the top of the head (7)
+--- covered
+v80fe: nothing covered
+--- voice
+===== /tmp/claude-0/s/400345259901/scratchpad/p/v80fe/final.mp4
+  0.00 دوستو ویوو وی ایٹی ایفی پاکسان میں لانچ ہو چکا ہے اور اس کی پرائس ہے ایک لاکھ انسوٹ زان نو سو نینانو روپے۔
+  4.90 اس ویڈیو میں دیکھتے ہیں کہ یہ فون کس کو لینا چاہیے اور کس کو نہیں۔
+  8.12 سب سے پہلے بیٹری کی بات کرتے ہیں کیونکہ یہی چیز اس میں دیکھنے والی ہے۔
+ 11.78 اس میں ساتزار ایم ایج کی بیٹری ہے لیکن فون پھر بھی سات شریع سات چھ میلی میٹر پتلا ہے۔
+ 16.88 ڈیجڈ کے بیٹری ٹیسٹ میں یہ فون 26 گھنٹے 20 منٹ تک چلا ہے
+ 20.10 باکس میں آپ کو 90 وارڈ کا چارجر بھی ملتا ہے جو اس کو ایک گھنٹے 7 منٹ میں فل چارج کر دیتا ہے
+ 24.82 اب کیمرہ دیکھتے ہیں پیچھے 50 میگا پکسل کا مین کیمرہ ہے اور 50 میگا پکسل کا الٹرا وائٹ کیمرہ ہے
+ 30.00 فرانٹ کیمرہ بھی 50 میگا پکسل کا ہی ہے اور آپ تینوں سے 4K ویڈیو منا سکتے ہیں
+ 34.28 لیکن اس میں ٹیلی فوٹو کیمرہ نہیں ہے یعنی آپٹیکل زوم آپ کو نہیں ملتا
+ 38.36 سکرین 6.59 ایچ کی ایملیڈ ہے اور 120 ہرز کا سپورٹ بھی ملتا ہے
+ 42.44 پاری سے پوٹیکشن کے لیے IP68 اور IP69 کی ریٹنگ بھی دی گئی ہے
+ 46.36 آپ اس کی کمزوری بھی سن لیں
+ 47.96 اس میں دیمینسٹی 7400 ٹربو چپ سٹ ہے
+ 50.68 اور ڈیجٹ کے مطابق اس پرائس میں اس کی پرفارمنس کم ہے
+ 53.56 تو سیدھی بات یہ ہے کہ اگر آپ کو کیمرا اور بیٹری چاہیے
+ 56.38 تو یہ فون آپ کے لیے اچھا ہے
+ 57.66 لیکن اگر آپ زیادہ گیمی کرتے ہیں تو کوئی اور فون دیکھ لیں
+ 60.40 آپ اس پرائز میں کون سا فون لیتے کامنے میں ضرور بتانا
