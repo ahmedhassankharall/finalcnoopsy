@@ -1,0 +1,6 @@
+# queue.sh d1 d2 .. : one video after the other, completely (cut-out, repairs, checks, render, final checks); log q/log.txt, marker q/DIR.done, stop with: touch q/STOP
+S=/tmp/claude-0/s/400345259901/scratchpad; K=/home/user/finalcnoopsy/.claude/skills/tech-shorts-editor/scripts; export RVM_MODEL=$S/job/m/rvm.onnx PERSON_MODEL=$S/job/m/mc.tflite FACE_MODEL=$S/job/fp/resnet34.onnx; say(){ echo "$(date +%H:%M:%S) $*" >> $S/q/log.txt; }
+for d in "$@"; do [ -f $S/q/STOP ] && { say "stopped"; exit; }; [ -f $S/q/$d.done ] && continue; cd $S/p/$d; t=$(date +%s)
+if [ ! -f $S/post_$d.ok ]; then rm -f $S/c4_$d.ok; python3 -W ignore $K/short.py matte 4 2>&1 | grep -E "frames|Error|stopped" >> $S/q/log.txt; [ -f matte_a.mp4 ] || { say "$d FAILED in the cut-out"; touch $S/q/$d.failed; continue; }; touch $S/c4_$d.ok; say "$d cut out in $(( $(date +%s)-t )) s"; bash $S/post.sh $d; fi
+python3 -W ignore $K/covered_check.py 2>&1 | grep -v "INFO\|WARN" > $S/cg/cov_$d.txt; say "$d checked, render starts"; touch $S/q/start_$d; python3 -W ignore $K/short.py render final.mp4 2>&1 | grep -i "error\|traceback" >> $S/q/log.txt
+if [ final.mp4 -nt $S/q/start_$d ]; then bash $S/auto.sh $d; touch $S/q/$d.done; say "$d finished after $(( $(date +%s)-t )) s"; else say "$d FAILED in the render"; touch $S/q/$d.failed; fi; done; say "queue empty"

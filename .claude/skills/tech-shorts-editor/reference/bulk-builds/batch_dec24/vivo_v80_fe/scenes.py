@@ -4,7 +4,7 @@ from real import SHOT, MUL
 PLATE = dict(kind="slats", top="#34392F", bottom="#10120D", tube=.90)
 SCENES = [
  scene(1.09, "stage", "dark", [B("vivo V80 FE", 128, 190, LIME), I("pairf.png", 540, 465, sway=.5, h=470), P("*Rs 1,59,999*", 738, 80, at=4.15)], z=.05),
- scene(8.50, "stage", "pale", [L("Ye phone", 150, 100), *CHECK([(9.95, True, "*Kis ko* lena chahiye?"), (10.5, False, "Kis ko *nahi*?")], 345, 205, 108)]),
+ scene(8.50, "stage", "pale", [L("Ye phone", 150, 100), *CHECK([(9.95, True, "*Kis ko* lena chahiye?"), (10.2, False, "Kis ko *nahi*?")], 345, 205, 108)]),
  scene(11.20, "split", "pale", [L("Sab se pehle *battery*", 170, 92, x=486, at=11.3), MUL("batt.png", 486, 520, 900, at=11.6)], cap=("Yehi cheez *dekhne wali* hai", 13.45)),
  scene(21.73, "full", "dark", [N(7000, "{}", 250, 370, LIME, at=21.95), L("*mAh* Battery", 455, 108, at=22.45), SHOT("thin.jpg", 540, 1010, 980, crop=(130, 200, 1536, 1000), at=21.8, r=52), P("Phir bhi sirf *7.76mm* patla", 1480, 84, at=24.3)]),
  scene(26.92, "circle", "dark", [L("*Digit* ka battery test", 165, 92), B("26 GHANTE", 345, 230, LIME, at=28.4), B("20 MINUTE", 545, 180, WHITE, at=29.2), I("fe.png", 420, 1060, at=26.95, sway=.5, h=720)], cy=1620),
