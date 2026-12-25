@@ -198,6 +198,8 @@ Go through this list for EVERY video before it is sent ("must save in our rules 
 | 14 | Another channel's logo, watermark or burned-in text in a clip | contact sheet |
 | 15 | Sound too loud or disturbing | -14 LUFS, true peak under -1.5 dB, approved sound recipe |
 | 16 | Videos sent one by one, or before all checks are done | whole batch in one message |
+| 17 | A label or text is partly behind his hair ("Update aaj hi kar lein" lost "aaj hi") or behind his round window | `covered_check.py` after `matte`; in the big-frame layout nothing below about y 770 |
+| 18 | A number that counts up shows something false for a moment ("IP45" on its way to IP64) | count up only amounts (mAh, W, MP, FPS, g); ratings, model names, prices and versions appear at once |
 
 A flaw found in one video is looked for in all others of the batch, and the check for it goes into this table.
 

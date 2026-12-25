@@ -14,7 +14,7 @@ SCENES = [
  scene(451.33, "stage", "pale", [L("*Ultrawide* camera", 200, 104), B("NAHI HAI", 380, 240, at=452.3), P("*Group photo*: peeche hona parega", 610, 66, at=453.2)], z=.05),
  scene(466.77, "circle", "dark", [L("Chipset", 200, 90, SOFT), B("Snapdragon", 340, 170, at=467.06), I("sd7s.png", 540, 850, 467.3, sway=.5, h=600), P("*7s Gen 3*", 1265, 92, at=467.7)], cy=1620),
  scene(468.66, "stage", "pale", CHECK([(468.7, True, "*Rozana* ka kaam"), (469.5, True, "Halki *gaming*"), (471.5, False, "Is se *tez* milte hain")], 210, 185, 100)),
- scene(478.18, "split", "dark", [I("wet.png", 486, 270, sh=False, sway=0, rise=0, w=1000), N(64, "IP{}", 712, 250, LIME, 486, at=479.2, dur=.6, mw=.8)], cap=[("*Paani* se protection", 478.45), ("Sirf *IP64* rating", 479.5)]),
+ scene(478.18, "split", "dark", [I("wet.png", 486, 270, sh=False, sway=0, rise=0, w=1000), B("IP64", 712, 250, LIME, 486, at=479.2, mw=.8)], cap=[("*Paani* se protection", 478.45), ("Sirf *IP64* rating", 479.5)]),
  scene(480.66, "stage", "lime", [L("Sab se bada", 210, 96), B("MASLA", 420, 280, at=481.4)], z=.06),
  scene(482.16, "full", "pale", [L("Isi *price* mein", 180, 96, at=483.2), B("EDGE 70 FUSION", 350, 200, at=484.2), I("fusion.jpg", 540, 1080, 482.4, sway=.4, w=960, **KEY), P("*91mobiles* ke mutabiq", 1700, 70, at=482.6)]),
  scene(491.00, "stage", "dark", [L("Edge 70 *Fusion* mein", 140, 84, LIME), *CHECK([(491.4, True, "Naya *chipset*"), (492.3, True, "*Ultrawide* camera"), (493.4, True, "Tez *charging*")], 310, 170, 100)]),

@@ -2,7 +2,7 @@ from short import *
 from real import SHOT, STEPS
 PLATE = dict(kind="slats", top="#3A3F33", bottom="#12140F", tube=.90)
 SCENES = [
- scene(1.63, "stage", "dark", [B("iOS 27.3.1", 118, 180, LIME), SHOT("up2731.png", 540, 492, 760, r=2, open_=46, marks=[("row", 2.9, (246, 552, 428, 612))]), P("Update *aaj hi* kar lein", 786, 62, at=4.45)], z=.05),
+ scene(1.63, "stage", "dark", [B("iOS 27.3.1", 118, 180, LIME), SHOT("up2731.png", 540, 441, 634, r=2, open_=46, marks=[("row", 2.9, (246, 552, 428, 612))]), P("Update *aaj hi* kar lein", 716, 62, at=4.45)], z=.05),
  scene(5.80, "full", "black", [Z("lock.jpg", 540, 1330, w=1500, feather=70), L("Is update mein", 210, 84, SOFT), B("3", 480, 460, LIME, at=7.8), L("*Security* problems theek", 760, 92, at=8.1)]),
  scene(12.87, "stage", "pale", [D("2", 250, 400, at=13.05), L("ka *zaroor*", 330, 110, x=735, at=13.7, mw=.5), L("pata hona chahiye", 470, 70, x=740, at=14.0, mw=.5)], z=.06),
  scene(15.42, "split", "dark", [SHOT("backup.png", 486, 575, 700, r=2, marks=[("row", 16.1, (58, 342, 322, 396))])], cap=("Problem *1*: iPhone Backup", 15.9)),
