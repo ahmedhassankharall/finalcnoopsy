@@ -6,7 +6,7 @@ import json, os, subprocess, sys
 import numpy as np
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE)); import breath
-FPS, KEEP, SR = 30, .09, breath.SR
+FPS, KEEP, SR = 30, .08, breath.SR
 def plan(fin):
     y, L, M = breath.words("voice.wav"); sys.argv = ["short.py"]; import short as Z
     F = Z.Film(); cuts = F.st[1:] if F.sheet else F.st[1:-1]
@@ -32,7 +32,8 @@ def main(d, fin, out, only=None):
     print(f"{Path(d).name}: {n / FPS:.2f} -> {(n - lost) / FPS:.2f} s, {len(C)} places, {lost / FPS:.2f} s; at a scene change {sum(c['at_scene'] for c in C)}, scene start inside {sum(c['scene_inside'] for c in C)}, picture moved against sound at most {max([abs(c['a'] - c['v']) for c in C], default=0)} frames, biggest jump {max([c['jump'] for c in C], default=0)}")
     if only: return
     e = np.full(len(y), .12)                                                                                          # what is left between the words gets quiet
-    for p, r in M: e[int(max(0, p - .012) * SR):int((r + .02) * SR)] = 1
+    for p, r in M:
+        u, w = int(max(0, p - .012) * SR), min(len(y), int(r * SR)); e[u:w] = 1; z = min(len(y) - w, int(.05 * SR)); e[w:w + z] = np.maximum(e[w:w + z], np.linspace(1, .12, z) if z > 0 else 0)
     k = int(.006 * SR); e = np.convolve(np.pad(e, k, mode="edge"), np.hanning(2 * k + 1) / k, "same")[k:-k]; y = y * e; parts, at = [], 0
     for c in C:
         parts.append(y[at:c["a"] * SR // FPS].copy()); at = (c["a"] + c["d"]) * SR // FPS
