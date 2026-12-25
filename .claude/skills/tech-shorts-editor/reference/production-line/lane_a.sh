@@ -1,0 +1,4 @@
+# lane_a.sh d1 d2 .. : only the cut-outs, one video after the other (marker c4_DIR.ok); continues where it stopped; stop with: touch q/STOP
+S=/tmp/claude-0/s/400345259901/scratchpad; K=/home/user/finalcnoopsy/.claude/skills/tech-shorts-editor/scripts; export RVM_MODEL=$S/job/m/rvm.onnx PERSON_MODEL=$S/job/m/mc.tflite FACE_MODEL=$S/job/fp/resnet34.onnx; say(){ echo "$(date +%H:%M:%S) $*" >> $S/q/log.txt; }
+for d in "$@"; do [ -f $S/q/STOP ] && { say "cut-outs stopped"; exit; }; [ -f $S/q/$d.done ] || [ -f $S/c4_$d.ok ] && continue; cd $S/p/$d; t=$(date +%s); rm -f $S/q/$d.failed $S/post_$d.ok; python3 -W ignore $K/short.py matte ${W:-4} 2>&1 | grep -E "frames|Error|stopped" >> $S/q/log.txt
+if [ -f matte_a.mp4 ] && ! ls mt_m*.json >/dev/null 2>&1; then touch $S/c4_$d.ok; say "$d cut out in $(( $(date +%s)-t )) s"; else say "$d FAILED in the cut-out"; touch $S/q/$d.failed; fi; done; say "all cut-outs done"

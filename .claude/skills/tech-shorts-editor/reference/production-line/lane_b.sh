@@ -1,0 +1,5 @@
+# lane_b.sh d1 d2 .. : waits for the cut-out of each video, then repairs, checks, render, final checks (marker q/DIR.done); stop with: touch q/STOP
+S=/tmp/claude-0/s/400345259901/scratchpad; K=/home/user/finalcnoopsy/.claude/skills/tech-shorts-editor/scripts; export RVM_MODEL=$S/job/m/rvm.onnx PERSON_MODEL=$S/job/m/mc.tflite FACE_MODEL=$S/job/fp/resnet34.onnx; say(){ echo "$(date +%H:%M:%S) $*" >> $S/q/log.txt; }
+for d in "$@"; do [ -f $S/q/$d.done ] && continue; until [ -f $S/c4_$d.ok ]; do [ -f $S/q/STOP ] && { say "renders stopped"; exit; }; [ -f $S/q/$d.failed ] && break; sleep 5; done; [ -f $S/c4_$d.ok ] || continue; t=$(date +%s); [ -f $S/post_$d.ok ] || bash $S/post.sh $d
+cd $S/p/$d; python3 -W ignore $K/covered_check.py 2>&1 | grep -v "INFO\|WARN" > $S/cg/cov_$d.txt; say "$d checked, render starts"; touch $S/q/start_$d; python3 -W ignore $K/short.py render final.mp4 2>&1 | grep -i "error\|traceback" >> $S/q/log.txt
+if [ final.mp4 -nt $S/q/start_$d ]; then bash $S/auto.sh $d; touch $S/q/$d.done; say "$d finished, $(( $(date +%s)-t )) s after its cut-out"; else say "$d FAILED in the render"; touch $S/q/$d.failed; fi; done; say "all renders done"
