@@ -1,0 +1,56 @@
+hands at 0.33 7.50 19.33 48.00 55.67
+h264,1080,1920,yuv420p,30/1 aac,0/0 59.600000,29237085     I:         -14.2 LUFS     Peak:       -2.1 dBFS 
+gmsg: 13 cuts, 1 not together:
+   scene at frame 1235 (41.17 s), his picture at 1236 (+1)   strength 21 / at the scene change 14
+gmsg | nothing empty
+--- cut-out
+gmsg: 0 frames with a short glitch 
+gmsg: 0 frames with a short glitch 
+gmsg: 126 frames with holes below the head filled | 24 places filled, 0 stay (real gap between arm and body?)
+   filled  39.10 -  40.20 s   1924 px  look at 1191:580:1392
+   filled   0.00 -   0.00 s   1656 px  look at 0:662:1358
+   filled  41.23 -  41.33 s   1484 px  look at 1238:574:1362
+   filled  47.20 -  47.33 s   1052 px  look at 1418:580:1328
+   filled  22.67 -  22.90 s    864 px  look at 681:568:1330
+   filled  14.00 -  14.13 s    808 px  look at 422:396:1422
+   filled  43.60 -  43.60 s    792 px  look at 1308:690:1394
+   filled  43.07 -  43.50 s    520 px  look at 1302:580:1390
+   filled  18.60 -  19.07 s    428 px  look at 562:552:1396
+   filled  29.07 -  29.50 s    396 px  look at 879:544:1398
+   filled  22.10 -  22.37 s    332 px  look at 665:616:1434
+   filled  14.77 -  14.87 s    224 px  look at 443:616:1428
+   filled  58.47 -  58.47 s    176 px  look at 1754:680:1396
+   filled  46.17 -  46.17 s    156 px  look at 1385:688:1402
+   filled   1.83 -   1.83 s    128 px  look at 55:708:1384
+   filled  29.63 -  29.63 s     96 px  look at 889:676:1422
+   filled  57.83 -  57.83 s     92 px  look at 1735:702:736
+repaired
+gmsg: 1 frames with holes below the head filled | 1 places filled, 0 stay (real gap between arm and body?)
+repaired
+gmsg: 5 jumps in 3 places
+    13.50 -  13.50 s     6 px at 13.50 s, left, 170 px below the top of the head (1)
+     7.87 -   7.93 s     6 px at 7.90 s, left, 330 px below the top of the head (3)
+    29.00 -  29.00 s     5 px at 29.00 s, left, 336 px below the top of the head (1)
+dark bump above the ear, left: 214 of 731 frames
+    13.00 -  13.47 s  worst 21 at 13.33 s (8 frames)
+    28.87 -  30.00 s  worst 18 at 29.07 s (18 frames)
+     7.53 -   8.33 s  worst 16 at 7.93 s (13 frames)
+    46.60 -  47.40 s  worst 16 at 46.93 s (12 frames)
+    17.13 -  19.27 s  worst 15 at 18.53 s (29 frames)
+     2.20 -   4.13 s  worst 14 at 2.60 s (30 frames)
+--- covered
+gmsg: nothing covered
+--- voice
+===== /tmp/claude-0/s/400345259901/scratchpad/p/gmsg/final.mp4
+  0.00 گوگل میسجز میں آپ جیمینا یا آپ کے پرانی چیٹس میں سے بھی کوئی بھی بات ڈھونڈ کر دے سکتا ہے اس ویڈیو میں دیکھتے ہیں کہ یہ فیجر کیسے کام کرتا ہے اور اس کو آن کیسے کرنا ہے فرض کریں کسی دوست نے آپ کو دو ہفتے پہلے ایک اڈریس بھیجا تھا اب آپ کو پوری چیٹ اوپر تک سکرول کرنے کی ضرورت نہیں آپ جی میل سے پوچھیں کہ میرے دوست نے کونسا اڈریس بھیجا تھا اور وہ چیٹ میں سے ڈھونڈ کر بتا دے گا آپ اسے فلائٹ کی ڈ
+ 29.98 کار رمائنٹر لگا دو آن کرنے کا طریقہ بھی کافی آسان ہے جیمینی ایپ کھولیں
+ 33.60 مینیو میں جائیں پھر کسٹمائز پھر کنیکٹرز اور وہاں سے گوگل میسجز کو کنیکٹ
+ 37.72 کر لیں سٹارٹ میں اس کو آپ کی چیٹ سنگ کرنے میں کچھ گھنٹے لگ سکتے ہیں لیکن ایک
+ 41.66 بات یاد رکھیں یہ فیچر ابھی بیٹا میں ہے صرف انگلیش میں چلتا ہے اور اس
+ 45.14 کے لیے انڈورج 17 والا فلیکشی فون چاہیے پرائیویسی کے بارے میں گوگل
+ 48.44 کہتا ہے کہ آپ کے میسجیز پرائیوٹ رہتے ہیں
+ 50.32 پھر بھی اگر آپ کی چیارٹس میں بینک یا پاسپورٹ
+ 52.52 جیسے ڈیٹیلز ہیں تو آر کرنے سے پہلے
+ 54.54 ضرور سوچ لیں تو کیا آپ جیمینا
+ 56.56 کو اپنی چیارٹس پڑھنے دیں گے گورن میں
+ 58.34 ضرور بتانا

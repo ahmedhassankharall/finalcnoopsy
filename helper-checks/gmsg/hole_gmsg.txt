@@ -1,0 +1,19 @@
+gmsg: 126 frames with holes below the head filled | 24 places filled, 0 stay (real gap between arm and body?)
+   filled  39.10 -  40.20 s   1924 px  look at 1191:580:1392
+   filled   0.00 -   0.00 s   1656 px  look at 0:662:1358
+   filled  41.23 -  41.33 s   1484 px  look at 1238:574:1362
+   filled  47.20 -  47.33 s   1052 px  look at 1418:580:1328
+   filled  22.67 -  22.90 s    864 px  look at 681:568:1330
+   filled  14.00 -  14.13 s    808 px  look at 422:396:1422
+   filled  43.60 -  43.60 s    792 px  look at 1308:690:1394
+   filled  43.07 -  43.50 s    520 px  look at 1302:580:1390
+   filled  18.60 -  19.07 s    428 px  look at 562:552:1396
+   filled  29.07 -  29.50 s    396 px  look at 879:544:1398
+   filled  22.10 -  22.37 s    332 px  look at 665:616:1434
+   filled  14.77 -  14.87 s    224 px  look at 443:616:1428
+   filled  58.47 -  58.47 s    176 px  look at 1754:680:1396
+   filled  46.17 -  46.17 s    156 px  look at 1385:688:1402
+   filled   1.83 -   1.83 s    128 px  look at 55:708:1384
+   filled  29.63 -  29.63 s     96 px  look at 889:676:1422
+   filled  57.83 -  57.83 s     92 px  look at 1735:702:736
+repaired
