@@ -352,6 +352,7 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - Always verify the product is centred in every B-roll shot with a grid overlay and set `center` per shot.
 - Hook card on a single line when asked ("MOTO G77 REVIEW"); one mint spec-card style, same font/position within a video.
 - Closing sheet of every phone video: PriceOye badge plus the badge of the brand if there is one in `reference/brand-badges/` (Motorola videos always both: `motorola_badge.png`). Edge 70 Neo went out without the Motorola badge first: look at the badges before the render.
+- `honor_badge.png` (black circle, open white ring with a diagonal gap) is correct: it is the "Honor Ring", Honor's logo since 23 July 2026. Do not replace it with the old word mark.
 - Send the user a 720p compressed copy (~7-9 MB).
 - Cards on full-face frames always go below the chin (y about .75-.79); never over the chin/face.
 - Circle crop: measure the face centre per video (it shifts between recordings) and set `circle.cx_px/cy_px` so the face sits in the middle of the circle.
