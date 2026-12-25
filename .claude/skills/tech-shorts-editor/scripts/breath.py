@@ -35,6 +35,10 @@ def speech(f):
         else: i += 1
     stop = soft & ~core                                                                                                # no extra margin after a soft end
     core = core | soft
+    ed = np.where(core[:-1] & ~core[1:])[0]                                                                             # the last consonant of a word ("tak", "saath") comes up to 0.13 s after the vowel: short, clear, and the voice detector is still sure
+    for i in ed:
+        w = [k for k in range(i + 1, min(len(core), i + 14)) if not core[k] and db[k] > -16 and v[k] > .62]
+        if len(w) >= 3 and db[w].max() > -14 and not core[i + 1:w[-1] + 1].any(): core[i + 1:w[-1] + 1] = True; stop[w[-1]] = True
     s = core.copy()
     for step in (1, -1):                                                                                                # from the core outwards: soft ends of a word and s / sh / f, up to 0.14 s
         r = range(len(s)) if step == 1 else range(len(s) - 1, -1, -1); run = 99
