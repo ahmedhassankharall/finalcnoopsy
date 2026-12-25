@@ -1,0 +1,3 @@
+#!/bin/bash
+# helper_pack.sh d : finished video and its check pictures into the project (deliverables/, helper-checks/d/), ready to commit
+S=/tmp/claude-0/s/400345259901/scratchpad; REPO=/home/user/finalcnoopsy; d=$1; read -r _ f v o < <(grep "^$d " $REPO/.claude/skills/tech-shorts-editor/reference/production-line/names.txt); C=$REPO/helper-checks/$d; mkdir -p $C; cp $S/p/$d/final.mp4 $REPO/deliverables/${o}_1080p.mp4; cp $S/cg/auto_$d.txt $S/cg/post_$d.txt $S/cg/fs_${d}_*.jpg $S/cg/fc_$d.jpg $S/cg/mc_$d.jpg $C/; cp $S/cg/hv_$d.jpg $S/cg/hole_$d.txt $C/ 2>/dev/null; ls -la $C $REPO/deliverables/${o}_1080p.mp4 | awk '{print $5,$9}'
