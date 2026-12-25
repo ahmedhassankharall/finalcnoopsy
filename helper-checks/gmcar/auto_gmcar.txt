@@ -1,0 +1,63 @@
+hands at 6.33 16.33 28.33 40.50 56.00
+h264,1080,1920,yuv420p,30/1 aac,0/0 59.770000,28551971     I:         -13.9 LUFS     Peak:       -2.2 dBFS 
+gmcar: 16 cuts, take and scene always change together
+gmcar | upper half empty 30.87-31.17 s (0.30 s)
+--- cut-out
+gmcar: 8 frames with a short glitch 
+    49.40 s  17120 px too much, right, -2 px below the top of the head
+     5.53 s   1044 px missing, left, -8 px below the top of the head
+     4.57 s    424 px missing, left, 450 px below the top of the head
+     4.70 s    220 px missing, left, 448 px below the top of the head
+     4.60 s    188 px missing, left, 448 px below the top of the head
+     9.27 s    152 px missing, left, 460 px below the top of the head
+     2.40 s    144 px missing, left, 454 px below the top of the head
+     2.63 s    136 px too much, left, 420 px below the top of the head
+repaired
+gmcar: 5 frames with a short glitch 
+     2.67 s   2216 px too much, left, 424 px below the top of the head
+     2.60 s   1916 px too much, left, 422 px below the top of the head
+     2.63 s   1676 px too much, left, 426 px below the top of the head
+     2.70 s   1340 px too much, left, 432 px below the top of the head
+     2.57 s   1108 px too much, left, 428 px below the top of the head
+repaired
+gmcar: 70 frames with holes below the head filled | 31 places filled, 30 stay (real gap between arm and body?)
+   filled  18.07 -  18.17 s   2764 px  look at 545:346:860
+   filled  31.23 -  31.27 s    696 px  look at 938:462:1038
+   filled  12.77 -  12.87 s    600 px  look at 386:640:1424
+   filled   5.93 -   6.23 s    460 px  look at 182:218:1266
+   filled  54.13 -  54.13 s    432 px  look at 1624:576:1428
+   filled   7.67 -   7.77 s    416 px  look at 230:552:1428
+   filled  33.60 -  33.87 s    388 px  look at 1014:388:1066
+   filled  30.43 -  30.43 s    356 px  look at 913:634:1358
+   filled  15.43 -  15.43 s    348 px  look at 463:430:1052
+   filled  28.47 -  28.57 s    288 px  look at 856:218:1296
+   filled  51.77 -  51.80 s    284 px  look at 1554:636:1430
+   filled   8.43 -   8.43 s    256 px  look at 253:646:1430
+   filled   0.27 -   0.27 s    240 px  look at 8:976:1064
+   filled   2.00 -   2.07 s    240 px  look at 61:900:1412
+   filled  16.07 -  16.23 s    240 px  look at 484:222:1272
+   filled   0.70 -   0.70 s    196 px  look at 21:398:1004
+--- covered
+gmcar: nothing covered
+--- voice
+===== /tmp/claude-0/s/400345259901/scratchpad/p/gmcar/final.mp4
+  0.00 گوگل جیمینا یا گاڑی کے اندر بھی آیا ہے جنرل موٹرز نے اس کو اپنے آن سٹار اسسٹنٹ میں لگا دیا ہے اور اس ویڈیو میں دیکھتے ہیں کہ یہ ڈرائیونگ میں آپ کے کیا کام آتا ہے۔ پہلے گاڑی کے وائس اسسٹنٹ کو فکس کماند دینی پڑی تھی۔ اگر آپ نے لفظ تھوڑا سا بھی بدل دیا تو وہ سمجھتا ہی نہیں تھا۔ اب آپ اس سے عام زمان میں بات کر سکتے ہیں بلکل ویسے جیسے کسی انسان سے کرتے ہیں۔ سب سے اچھی بات یہ ہے کہ اس کو آپ کی
+ 21.04 گاڑی کا لائیو ڈیٹا پتا ہوتا ہے
+ 22.50 آپ پوچھ سکتے ہیں کہ ٹائر کا پریشر کتنا ہے
+ 24.82 بیٹری کتنی دور تک چلے گی
+ 26.38 یا گاڑی کتنی انرجی یوز کر رہی ہے
+ 28.24 جس کا فائدہ یہ ہے کہ آپ کو یہ سبسکرین پر نہیں
+ 30.30 ڈھوڑنا پڑتا اور اگر راستے میں سینل چل جائے
+ 32.38 تو بھئی یہ کچھ کمارڈز پر کام کرتا رہتا ہے
+ 34.36 اس کو یوز کرنے کے لیے بس
+ 35.68 ہے اونسٹر بولنا پڑتا ہے
+ 37.02 یہ سٹیرنگ پر وائس کا بٹن دبانا ہوتا ہے
+ 39.24 اس کا کوئی الگ سبسکرپشن بھی نہیں ہے
+ 41.18 فیلہار یہ دوزر سٹائز کی کیڈلک لیرک میں آ رہا ہے
+ 43.74 جو ایک الیکٹرونک گاڑی ہے
+ 45.26 اگلے سال یہ شیورلے
+ 46.66 سلوریڈو اور جی ایم سی سیرا میں بھی آئے گا
+ 49.30 میرے خیال میں اے آئی کا اصل فائدہ یہی ہے
+ 51.28 کیونکہ ڈرائیون کے وقت سکرین کو ہاتھ لگانا خطرناک ہوتا ہے
+ 53.94 اور آواز سے کام کرنا زیادہ سیف ہے
+ 55.94 کیا آپ اپنی گاڑی میں اے آئے سیزن چلائیں گے کامٹ میں ضرور بتانا
