@@ -276,6 +276,7 @@ Mistakes found in the final Moto G47 edit (the user's screenshots; check every f
     first and last 0.3 s of every clip and the blur-transition frames, because a clip that crosses a cut shows the host. Cause in the Moto edit: a clip range ran past the end of a product run
     (run end 297.05, clip end 297.3). Keep every clip range inside its run, with 0.1 s margin at both ends.
 13. **Wide shots (two phones side by side, phone plus box) do not fit a 1080 px crop.** Use `h_frac` below 1 to show more of
+14. **Every place in `post_<d>.txt` with more than 1,000 px "too much" is looked at enlarged in the FINISHED video** (`vidzoom.py`, 2x, all frames around it, not only a small strip): chair mesh beside the neck, white triangle between finger and neck, ragged finger edge, brown smudge. Repair: `recgrid.py` (recorded frame with coordinates), polygons in `reference/production-line/handcut/<d>.json`, `handcut.py DIR try OUT.jpg` to look, then `handcut.sh <d>`.
     the width, or centre on the one phone the sentence is about (the port side for the headphone jack). A phone must never touch
     or cross the frame edge; if the phone is small in the shot, choose another shot rather than cropping the product.
 12. **Check transition frames too**, not only mid-scene frames: sample at each transition time, minus 0.2 s and plus 0.2 s.
@@ -351,6 +352,7 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
 - Always verify the product is centred in every B-roll shot with a grid overlay and set `center` per shot.
 - Hook card on a single line when asked ("MOTO G77 REVIEW"); one mint spec-card style, same font/position within a video.
 - Closing sheet of every phone video: PriceOye badge plus the badge of the brand if there is one in `reference/brand-badges/` (Motorola videos always both: `motorola_badge.png`). Edge 70 Neo went out without the Motorola badge first: look at the badges before the render.
+- `honor_badge.png` (black circle, open white ring with a diagonal gap) is correct: it is the "Honor Ring", Honor's logo since 23 July 2026. Do not replace it with the old word mark.
 - Send the user a 720p compressed copy (~7-9 MB).
 - Cards on full-face frames always go below the chin (y about .75-.79); never over the chin/face.
 - Circle crop: measure the face centre per video (it shifts between recordings) and set `circle.cx_px/cy_px` so the face sits in the middle of the circle.
