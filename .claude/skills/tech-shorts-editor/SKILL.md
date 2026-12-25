@@ -276,6 +276,7 @@ Mistakes found in the final Moto G47 edit (the user's screenshots; check every f
     first and last 0.3 s of every clip and the blur-transition frames, because a clip that crosses a cut shows the host. Cause in the Moto edit: a clip range ran past the end of a product run
     (run end 297.05, clip end 297.3). Keep every clip range inside its run, with 0.1 s margin at both ends.
 13. **Wide shots (two phones side by side, phone plus box) do not fit a 1080 px crop.** Use `h_frac` below 1 to show more of
+14. **Every place in `post_<d>.txt` with more than 1,000 px "too much" is looked at enlarged in the FINISHED video** (`vidzoom.py`, 2x, all frames around it, not only a small strip): chair mesh beside the neck, white triangle between finger and neck, ragged finger edge, brown smudge. Repair: `recgrid.py` (recorded frame with coordinates), polygons in `reference/production-line/handcut/<d>.json`, `handcut.py DIR try OUT.jpg` to look, then `handcut.sh <d>`.
     the width, or centre on the one phone the sentence is about (the port side for the headphone jack). A phone must never touch
     or cross the frame edge; if the phone is small in the shot, choose another shot rather than cropping the product.
 12. **Check transition frames too**, not only mid-scene frames: sample at each transition time, minus 0.2 s and plus 0.2 s.
