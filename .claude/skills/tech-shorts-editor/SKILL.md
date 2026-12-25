@@ -417,16 +417,12 @@ an earlier one). Library files: `reference/broll-library/NN.json` (time ranges i
   `scripts/speaker_check.py` (in the video folder) proves that the speaker is there in every frame of his scenes.
   Every frame, not samples: `scripts/ear_check.py DIR` (dark bump of the chair above an ear, light spots beside the hair) and `scripts/jump_check.py DIR` (outline jumps from one frame to the
   next), 10 to 30 s each; look at what they list with `scripts/ear_pairs.py DIR OUT.jpg t1 t2 ..` (original | cut-out, both ears). A few single frames with 5 to 7 px are normal.
-  How ears are found (24 December 2026): skin has far more red than blue (0.11 to 0.32), chair, wall, mesh and rim have none, so the colour completes an ear the face model misses in front of the black chair;
-  a tilted head has its ears at different heights; hair only goes inwards on its way down to the ear, so where the chair is right behind it the line of the free hair above goes on to the ear; a colourful
-  room (wooden post) needs `R - 2G + B`: the ear is pinkish, wood is yellowish. New edge code: save difficult moments with `edge_inputs.py`, compare old and new with `edge_compare.py`; frames that
-  were good must stay the same (change below 20).
-  Only some parts wrong: `short.py matte 4 3 5` does parts 3 and 5 of 8 again.
-- **Check every spoken number in words:** the speech model writes wrong digits for Urdu numbers (heard "RM 5,699", said was "unsath sau ninanway" = 5,999). Run
-  `scripts/numbers_check.py` and compare all prices and specs on screen with it and with the maker's page. If the voice itself is wrong, show the right number large with
-  "Correct: *144Hz* hai, 120Hz nahi" (user's wish, 24 December 2026).
-  After `matte` the models' results stay in `cut_cache/`: new edge code then needs only about half the time (delete the folder when the video is finished, it is large). Order for every video:
-  `matte`, `deglitch.py`, `jump_check.py`, `ear_check.py`, `matte_check.py`, `render`, `final_text.py`.
+  How ears are found (24 December 2026): skin has far more red than blue (0.11 to 0.32), chair, wall, mesh and rim have none, so the colour completes an ear the face model misses in front of the black chair.
+  Of an ear that is nearly hidden the model sees only the lower half: the lower ends of both ears tell how much the head is tilted, so where its top must be. Hair only goes inwards on its way down to the ear and a
+  strip of hair gets narrower (the back of a chair gets wider); where the chair is right behind the hair, the line of the free hair above goes on to the OUTER edge of the ear, and it may never leave the hair the
+  model sees by more than about 25 px. Colourful room (wooden post): `R - 2G + B` of an ear is 0.10 to 0.16, of wood and walls below 0.07; walk from the cheek outwards over the dark sideburn and stop at the first
+  clear border, never take the outermost pink dot. New edge code: save difficult moments with `edge_inputs.py`, compare old and new with `edge_compare.py` (frames that were good must stay the same, change below 20),
+  then look at 8 to 10 frames IN A ROW at every place `jump_check.py` lists.
   Single pictures do not show flicker: the iOS video looked right in 40 of 40 moments while an ear blinked 226 times (small pieces under a size limit were thrown away). New edge code is tested on 8 to 10 frames
   in a row (`edge_sequence.py`), and `jump_check.py` runs over every finished cut-out BEFORE the video is rendered.
 - **The wall behind him in the videos stays the green slat wall** (user, 24 December 2026: "tum jo pehlay background use kar rahay ho wohi karo, ye main ne aur kaam ke liye design karwaya hai"). The wooden walls below

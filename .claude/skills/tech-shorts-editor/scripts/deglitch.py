@@ -14,11 +14,16 @@ K = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
 def rd(f, i0, n, pf, vf=None): return subprocess.Popen(["ffmpeg", "-v", "quiet", "-ss", f"{max(0, i0 / 30 - .005):.3f}", "-i", f, "-frames:v", str(n)] + (["-vf", vf] if vf else []) + ["-f", "rawvideo", "-pix_fmt", pf, "-"], stdout=subprocess.PIPE)
 def one(f, i, pf, c): p = rd(f, i, 1, pf); b = p.stdout.read(W * H * c); p.wait(); return np.frombuffer(b, np.uint8).reshape((H, W, 3) if c == 3 else (H, W))
 def shots(n):
-    q = json.load(open("segs.json")); q = q.get("segs", q) if isinstance(q, dict) else q; return np.searchsorted([round(float(t) * 30) for t in np.cumsum([0] + [x[1] - x[0] for x in q])], np.arange(n), side="right")
+    """number of the shot for every frame. The recording is cut at the times of segs.json, give or take two frames: the biggest change of the picture shows the exact frame"""
+    q = json.load(open("segs.json")); q = q.get("segs", q) if isinstance(q, dict) else q; B = []; w, h = W // 4, H // 4
+    for t in np.cumsum([x[1] - x[0] for x in q])[:-1]:
+        c = round(float(t) * 30); f0 = max(0, c - 3); p = rd("head.mp4", f0, 7, "gray", f"scale={w}:{h}:flags=area"); f = np.frombuffer(p.stdout.read(w * h * 7), np.uint8); f = f[:len(f) // (w * h) * w * h].reshape(-1, h, w).astype(np.float32); p.wait()
+        if len(f) > 1: B.append(f0 + 1 + int(np.abs(np.diff(f, axis=0)).mean((1, 2)).argmax()))
+    return np.searchsorted(B, np.arange(n), side="right")
 
 def find(job):
     """search at half size: [(frame, [(neighbour, dx, dy)], top of the head)]"""
-    f0, f1, n = job; need = json.load(open("matte_need.json")); shot = shots(n); a0, a1 = max(0, f0 - R), min(n, f1 + R); w, h = W // 2, H // 2; A, O = rd("matte_a.mp4", a0, a1 - a0, "gray", f"scale={w}:{h}:flags=area"), rd("head.mp4", a0, a1 - a0, "gray", f"scale={W // 4}:{H // 4}:flags=area"); buf, L, nxt = {}, [], a0; win = cv2.createHanningWindow((W // 4 - 60, 150), cv2.CV_32F)
+    f0, f1, n, shot = job; need = json.load(open("matte_need.json")); a0, a1 = max(0, f0 - R), min(n, f1 + R); w, h = W // 2, H // 2; A, O = rd("matte_a.mp4", a0, a1 - a0, "gray", f"scale={w}:{h}:flags=area"), rd("head.mp4", a0, a1 - a0, "gray", f"scale={W // 4}:{H // 4}:flags=area"); buf, L, nxt = {}, [], a0; win = cv2.createHanningWindow((W // 4 - 60, 150), cv2.CV_32F)
     for i in range(f0, f1):
         while nxt <= min(a1 - 1, i + R): a = np.frombuffer(A.stdout.read(w * h), np.uint8).reshape(h, w); g = np.frombuffer(O.stdout.read(w * h // 4), np.uint8).reshape(h // 2, w // 2).astype(np.float32); buf[nxt] = (a, g); nxt += 1
         [buf.pop(j) for j in list(buf) if j < i - R]
@@ -57,7 +62,7 @@ def write(job):
 if __name__ == "__main__":
     dry = "try" in sys.argv; z = [float(v) for v in sys.argv[1:] if v != "try"]; sys.argv = ["short.py"]; n = len(json.load(open("matte_need.json"))); c = 8; b = [n * i // c for i in range(c + 1)]; g0, g1 = (int(z[0] * 30), min(n, int(z[1] * 30))) if len(z) == 2 else (0, n); e = np.linspace(g0, g1, 9 if g1 - g0 > 300 else 2).astype(int)
     with ProcessPoolExecutor(3) as p:
-        L = sum(p.map(find, [(int(e[i]), int(e[i + 1]), n) for i in range(len(e) - 1)]), []); print(Path.cwd().name + ":", len(L), "frames with a short glitch", "(nothing changed)" if dry else "")
+        shot = shots(n); L = sum(p.map(find, [(int(e[i]), int(e[i + 1]), n, shot) for i in range(len(e) - 1)]), []); print(Path.cwd().name + ":", len(L), "frames with a short glitch", "(nothing changed)" if dry else "")
         [print(f"   {x['i'] / 30:6.2f} s  {x['px']:5d} px {x['what']}, {x['side']}, {x['row']} px below the top of the head") for x in sorted(L, key=lambda x: -x["px"])[:16]]
         if dry or not L: sys.exit()
         fix = {r[0]: r for r in p.map(mend, L)}; Path("cut_before").mkdir(exist_ok=True); list(p.map(write, [(i, b[i], b[i + 1], {k: v for k, v in fix.items() if b[i] <= k < b[i + 1]}) for i in range(c)]))
