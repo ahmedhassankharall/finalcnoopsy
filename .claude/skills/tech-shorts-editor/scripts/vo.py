@@ -309,6 +309,39 @@ def SLIDER(x, y, w, K, at=0, until=None, icon="speaker-high", h=150, zone=None, 
         if xx > h * 1.1: o.alpha_composite(n, (xx, (h - n.height) // 2))
         _pop(cv, o, x + (7 * math.sin(t * 60) if v > red else 0), y, q)
     return part(f, at, until)
+def KEYS(items, y, at=0, until=None, size=74, h=170, gap=56):
+    """key caps side by side; items = [(time, "Ctrl"), ..]; each is pressed when it appears"""
+    def f(cv, t, q, ink):
+        W_ = [line("*" + s + "*", size, INK, .5).width + 90 for _, s in items]; X = 540 - (sum(W_) + gap * (len(W_) - 1)) / 2
+        for (a, s), w in zip(items, W_):
+            u = t - a
+            if u > 0:
+                d = 16 * max(0, 1 - abs(u - .18) / .14); o = Image.new("RGBA", (w + 60, h + 80), (0, 0, 0, 0)); o.paste(C.rgb("#9AA08C") + (255,), (30, 48), mask(w, h, 34)); o.paste(C.rgb("#F6F8EE") + (255,), (30, 24 + int(d)), mask(w, h, 34)); m = line("*" + s + "*", size, INK, .5); o.alpha_composite(m, (30 + (w - m.width) // 2, 24 + int(d) + (h - m.height) // 2)); _pop(cv, o, X + w / 2, y, u)
+                if s != items[-1][1]: put(cv, line("*+*", 70, ink, .2), X + w + gap / 2, y, min(1, u / .2))
+            X += w + gap
+    return part(f, at or items[0][0], until)
+def TASKS(rows, y, at=0, until=None, title="Task Manager", head="Memory", w=940, rh=120, sort=None, hot=None):
+    """list like the Windows Task Manager; rows = [(icon, name, GB), ..]; sort = time at which the biggest one goes to the top; hot = time from which the first row is marked"""
+    def f(cv, t, q, ink):
+        S_ = sorted(rows, key=lambda r: -r[2]); k = 1 if sort is None else io2((t - sort) / .5); H_ = 200 + rh * len(rows); o = Image.new("RGBA", (w, H_), C.rgb("#20241A") + (255,)); d = ImageDraw.Draw(o); d.rectangle((0, 0, w, 92), fill=C.rgb("#2F3527") + (255,)); o.alpha_composite(ico("chart-bar", 54, LIME), (32, 19)); m = line(f"*{title}*", 46, WHITE, .6); o.alpha_composite(m, (108, 46 - m.height // 2)); m = line("Apps", 38, "#A9AF9D", .4); o.alpha_composite(m, (40, 112)); m = line(f"*{head}*", 38, LIME, .4); o.alpha_composite(m, (w - 40 - m.width, 112)); top = max(r[2] for r in rows)
+        for i, r in enumerate(rows):
+            yy = 172 + rh * (i + (S_.index(r) - i) * k); g = ImageDraw.Draw(o); mk_ = hot is not None and t > hot and r is S_[0]; g.rounded_rectangle((20, yy, w - 20, yy + rh - 12), 22, fill=C.rgb(LIME if mk_ else "#2B3023") + (255,)); c = INK if mk_ else WHITE; o.alpha_composite(ico(r[0], 62, c), (44, int(yy + rh / 2 - 37))); m = line("*" + r[1] + "*", 44, c, .5); o.alpha_composite(m, (128, int(yy + rh / 2 - 6 - m.height / 2))); L = 250 * r[2] / top * min(1, q / .6); g.rounded_rectangle((w - 480, yy + rh / 2 - 18, w - 480 + max(24, L), yy + rh / 2 + 6), 12, fill=C.rgb(INK if mk_ else RED if r[2] > top * .6 else "#8E9385") + (255,)); m = line(f"*{r[2]:.1f} GB*", 40, c, .3); o.alpha_composite(m, (w - 50 - m.width, int(yy + rh / 2 - 6 - m.height / 2)))
+        X, Y = round(540 - w / 2), round(y - H_ / 2 + (1 - ease(q / .4)) * 120); C.comp(cv, win_shadow(w, H_, 40), X - 60, Y - 50); cv.paste(o, (X, Y), mask(w, H_, 40))
+    return part(f, at, until)
+def FILECARD(icon, name, y, at=0, until=None, ext="", hide=None, show=None, w=900, h=190, style="grey", size=62):
+    """a file with its name; ext = last part of the name (red), hidden from time hide, visible again from show"""
+    def f(cv, t, q, ink):
+        o = Image.new("RGBA", (w + 80, h + 90), (0, 0, 0, 0)); o.paste((0, 0, 0, 120), (40, 52), mask(w, h, 40)); o = o.filter(ImageFilter.GaussianBlur(16)); o.paste(C.rgb("#FBFCF7") + (255,), (40, 40), mask(w, h, 40)); ti = tile(icon, h - 60, style); s = ti.resize((int(ti.width * .8), int(ti.height * .8)), Image.LANCZOS); o.alpha_composite(s, (40 + 12, 40 + (h - s.height) // 2)); X = 40 + h + 10; m = line("*" + name + "*", size, INK, .6); o.alpha_composite(m, (X, 40 + (h - m.height) // 2))
+        if ext:
+            a = 1. if hide is None or t < hide else max(0, 1 - (t - hide) / .3)
+            if show is not None and t > show: a = min(1, (t - show) / .3)
+            if a > 0: e = line("*" + ext + "*", size, RED, .4); C.comp(o, C.with_alpha(e, a), X + m.width + 2, 40 + (h - e.height) // 2)
+        _pop(cv, o, 540, y, q)
+    return part(f, at, until)
+def RINGAT(x0, y0, x1, y1, at=0, until=None, color=LIME, b=13):
+    """frame around a place of the video picture"""
+    def f(cv, t, q, ink): g = 22 * (1 - ease(q / .35)); o = Image.new("RGBA", (int(x1 - x0 + 2 * g) + 40, int(y1 - y0 + 2 * g) + 40), (0, 0, 0, 0)); ImageDraw.Draw(o).rounded_rectangle((20, 20, o.width - 21, o.height - 21), 30, outline=C.rgb(color) + (int(255 * min(1, q / .15)),), width=b); C.comp(cv, o, round(x0 - g - 20), round(y0 - g - 20))
+    return part(f, at, until)
 def FLAG(code, x, y, w, at=0, until=None, fl=6):
     """real flag of a country (scripts/3d/flags, from flag-icons, MIT): cn in vn tw kr jp us pk"""
     def f(cv, t, q, ink):
