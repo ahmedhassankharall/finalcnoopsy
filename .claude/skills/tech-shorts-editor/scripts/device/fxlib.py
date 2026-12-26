@@ -1,11 +1,15 @@
 # sounds for the live device videos: from fxlib import *; put(t, tap(), .3) ..; save()
 import numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt
-SR=48000;R=np.random.default_rng(3);o=None
+import json,os
+SR=48000
+_P=json.load(open('pace.json')) if os.path.exists('pace.json') else None  # node stills.cjs - > pace.json
+def at(t): return float(np.interp(t,[a for a,_ in _P['m']],[b for _,b in _P['m']])) if _P else t
+R=np.random.default_rng(3);o=None
 def start(T):
-    global o;o=np.zeros(int(T*SR))
+    global o;o=np.zeros(int((_P['end'] if _P else T)*SR))
 def put(t,x,g):
-    i=int(t*SR);x=x[:max(0,len(o)-i)];o[i:i+len(x)]+=g*x
+    i=int(at(t)*SR);x=x[:max(0,len(o)-i)];o[i:i+len(x)]+=g*x
 def tap(f=1500): t=np.arange(int(.06*SR))/SR;return np.sin(2*np.pi*f*t*(1-1.2*t))*np.exp(-t*110)+.35*np.sin(2*np.pi*240*t)*np.exp(-t*60)
 def click(): t=np.arange(int(.05*SR))/SR;return (np.sin(2*np.pi*900*t)+.8*np.sin(2*np.pi*310*t))*np.exp(-t*140)
 def mouse(): t=np.arange(int(.075*SR))/SR;n=R.standard_normal(len(t));return .55*n*np.exp(-t*420)+np.sin(2*np.pi*2100*t)*np.exp(-t*260)+np.roll(.32*n*np.exp(-t*420)+.5*np.sin(2*np.pi*1700*t)*np.exp(-t*260),int(.045*SR))

@@ -3,11 +3,11 @@
 *{box-sizing:border-box;margin:0;padding:0}body{width:1080px;height:1920px;overflow:hidden;background:#F1F3E8;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
 .a{position:absolute}#bg{inset:0;background:radial-gradient(620px 620px at 20% 24%,#e2f59a88,transparent),radial-gradient(760px 760px at 88% 60%,#d9ecb088,transparent),linear-gradient(#F7F8F1,#E9ECDD)}
 #view{left:0;top:0;width:1080px;height:1450px;-webkit-mask-image:linear-gradient(transparent 178px,#000 250px,#000 1330px,transparent 1440px)}#cam{left:0;top:0;transform-origin:0 0}
-.band{left:56px;width:380px;background:linear-gradient(90deg,#17181a,#3a3c40 9%,#2a2c2f 30%,#2e3033 70%,#404246 91%,#17181a)}
-.case{width:492px;height:582px;border-radius:158px/164px;background:linear-gradient(105deg,#4a443d,#e3d8c8 5%,#7d746a 12%,#5c554d 50%,#8e857a 88%,#efe5d6 95%,#4a443d);box-shadow:0 30px 60px -10px #2b301c77}
-.case:before{content:"";position:absolute;inset:7px;border-radius:152px/158px;background:radial-gradient(120% 60% at 50% -14%,#c9ccd4 0 22%,#4a4c54 30%,#0b0b0d 40%),#0b0b0d}.case:after{content:"";position:absolute;inset:7px;border-radius:152px/158px;background:radial-gradient(120% 60% at 50% 114%,#8b8d95 0 20%,#33343a 29%,transparent 38%)}
+.band{left:56px;width:380px;background:linear-gradient(90deg,#a39c8c,#dcd6c8 9%,#cfc8b8 30%,#d2cbbc 70%,#e0dacd 91%,#a39c8c)}
+.case{width:492px;height:582px;border-radius:158px/164px;background:linear-gradient(105deg,#a79f90,#fdf9ef 6%,#d8d0c1 14%,#c9c1b2 50%,#ddd5c7 86%,#fffcf4 95%,#9d9586);box-shadow:0 30px 60px -10px #2b301c77}
+.case:before{content:"";position:absolute;inset:7px;border-radius:152px/158px;background:radial-gradient(130% 60% at 50% -22%,#6d7079 0 22%,#25262b 30%,#0b0b0d 38%),#0b0b0d}.case:after{content:"";position:absolute;inset:7px;border-radius:152px/158px;background:radial-gradient(120% 60% at 50% 114%,#4a4c54 0 14%,#1d1e22 24%,transparent 38%)}
 .scr{left:38px;top:43px;width:416px;height:496px;border-radius:104px;overflow:hidden;background:#000;z-index:3;color:#fff}
-.crown{left:486px;top:132px;width:34px;height:96px;border-radius:9px 15px 15px 9px;background:linear-gradient(#2c2823,#a89d8f 16%,#e9dfd0 36%,#9b9184 62%,#2c2823);overflow:hidden;box-shadow:4px 6px 12px #0004}.crown i{position:absolute;left:5px;right:3px;top:-20px;height:140px;background:repeating-linear-gradient(#0000 0 4px,#17140fcc 4px 7px)}
+.crown{left:486px;top:132px;width:34px;height:96px;border-radius:9px 15px 15px 9px;background:linear-gradient(#8d8576,#e4dccd 16%,#fffbf2 36%,#d2cabb 62%,#8d8576);overflow:hidden;box-shadow:4px 6px 12px #0004}.crown i{position:absolute;left:5px;right:3px;top:-20px;height:140px;background:repeating-linear-gradient(#0000 0 4px,#8d857688 4px 6px)}
 .side{left:488px;top:322px;width:10px;height:112px;border-radius:2px 7px 7px 2px;background:linear-gradient(90deg,#5c554d,#d9cfc0 60%,#6b6359)}
 .ctl{position:absolute;width:173px;height:121px;border-radius:61px;background:#6a6c7b55;box-shadow:inset 0 0 0 1.500px #ffffff30,inset 1px 2px 3px #ffffff2e;display:grid;place-items:center;font:500 42px Inter}.ctl svg,.ctl .g{color:#e9ebf2}.ctl .g svg{width:100%;height:100%;fill:currentColor}
 .g{color:#e9ebf2}.ctl .g svg{width:100%;height:100%;fill:currentColor}
@@ -33,4 +33,4 @@ s.append(face,wd,wa,cc,bat,lp);const drops=[...Array(16)].map((_,i)=>{const e=$(
 const mk=(c)=>$(`<div class=a style="width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;${c}"></div>`);const dot=mk('background:#9a9a9e88;border:3.500px solid #ffffffd9;box-shadow:0 3px 14px #0005'),rip=mk('border:5px solid #CAF23E');cam.append(dot,rip);
 const arr=$('<div class=a style="left:540px;top:338px"><svg width=130 height=80><path d="M118 40H22M52 12L22 40l30 28" fill=none stroke="#12140d" stroke-width=17 stroke-linecap=round stroke-linejoin=round /><path d="M118 40H22M52 12L22 40l30 28" fill=none stroke="#CAF23E" stroke-width=9 stroke-linecap=round stroke-linejoin=round /></svg></div>');cam.append(arr);
 window.SEG=[...Array(3)].map(()=>{const e=$('<div style="width:140px;height:9px;border-radius:5px;background:#12140d22;overflow:hidden"><div style="height:100%;background:#12140d;border-radius:5px"></div></div>');document.getElementById('seg').append(e);return e.firstChild});
-</script><script src=time.js></script>
+</script><script src=time.js></script><script src=pace.js></script>

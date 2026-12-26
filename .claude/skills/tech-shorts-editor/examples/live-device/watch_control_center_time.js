@@ -21,10 +21,10 @@ window.draw=t=>{
  // water
  on(wd,P(t,15.4,15.7)*(1-P(t,16.95,17.05)));const wk=P(t,16.95,17.15)*(1-P(t,20.35,20.7));on(wa,wk);const pg=cl((t-17.05)/1.3);wa.querySelector('.pg').setAttribute('stroke-dasharray',`${628.3*pg} 999`);wa.querySelector('.pg').style.opacity=pg>.01?1:0;const ej=t>18.4;wa.querySelector('.wt').textContent=ej?'Unlocked':'Hold Crown';wa.querySelector('.dr').style.transform=`scale(${ej?1+.08*Math.sin((t-18.4)*34)*(1-P(t,19.9,20.3)):1})`;
  [...wa.querySelectorAll('.rp circle')].forEach((e,i)=>{const k=((t-18.4)*1.25+i/4)%1;e.setAttribute('r',100+230*k);e.style.opacity=ej&&t<20.3?(1-k)*.9:0});
- const sh=ej&&t<20.2?Math.sin(t*150)*1.6:0;W.style.transform=`translateX(${sh}px)`;
+ const sh=ej&&t<20.2?Math.sin((window.RT||t)*150)*1.6:0;W.style.transform=`translateX(${sh}px)`;
  drops.forEach((e,i)=>{const T=18.5+i*.095,k=(t-T)/.75;if(k<0||k>1){e.style.display='none';return}e.style.display='';const v=260+(i*53%150),a=(-.35+((i*37)%100)/100*.75);e.style.left=-6-v*k*Math.cos(a)+'px';e.style.top=300+((i*29)%90)+v*k*Math.sin(a)+190*k*k+'px';e.style.opacity=1-P(k,.7,1);e.style.transform=`rotate(${45+a*50}deg)`});
  // iPhone that is searched
- const ip=P(t,8.0,8.6,back)*(1-P(t,12.35,12.75));on(ph,cl(ip*1.5));const rg=(t>8.45&&t<9.9)||(t>10.85&&t<12.3);ph.style.transform=`translateX(${240*(1-ip)}px) scale(${.8}) rotate(${6+(rg?1.5*Math.sin(t*70):0)}deg)`;ph.querySelector('.gl').style.opacity=t>10.9&&t<12.35?(Math.sin((t-10.9)*17)>-.1?1:.12):0;
+ const ip=P(t,8.0,8.6,back)*(1-P(t,12.35,12.75));on(ph,cl(ip*1.5));const rg=(t>8.45&&t<9.9)||(t>10.85&&t<12.3);ph.style.transform=`translateX(${240*(1-ip)}px) scale(${.8}) rotate(${6+(rg?1.5*Math.sin((window.RT||t)*70):0)}deg)`;ph.querySelector('.gl').style.opacity=t>10.9&&t<12.35?(Math.sin((t-10.9)*17)>-.1?1:.12):0;
  wv.forEach((e,i)=>{const k=((t-8.45)*1.1+i/3)%1;const s=rg&&ip>.9;e.style.opacity=s?(1-k)*.85:0;e.style.transform=`scale(${.8+.42*k}) rotate(6deg)`});
  // battery pages
  const b1=P(t,23.1,23.5,out)*(1-P(t,28.0,28.05)),b2=P(t,24.9,25.3,out)*(1-P(t,26.15,26.45));bat.style.display=b1>.002?'':'none';bat.style.transform=`translateX(${430*(1-b1)}px)`;lp.style.display=b2>.002?'':'none';lp.style.transform=`translateY(${510*(1-b2)}px)`;bat.style.borderRadius=lp.style.borderRadius='104px';

@@ -8,3 +8,14 @@ for n in N:
     if not x: print(n,'MISSING'); continue
     open(f'{d}/{n}.png','wb').write(urllib.request.urlopen(x['artworkUrl512'].replace('512x512bb.jpg','256x256bb.png'),timeout=30).read())
 print(len(N),'icons')
+# the store picture of Music is black on white; the phone shows it red with a white note
+if 'music' in N and os.path.exists(f'{d}/music.png'):
+    sys.path=[p for p in sys.path if p]
+    from PIL import Image
+    im=Image.open(f'{d}/music.png').convert('RGBA');g=im.convert('L');w,h=im.size;o=Image.new('RGBA',(w,h))
+    if g.getpixel((w//2,h//12))>200:
+        for y in range(h):
+            c=(255-5*y/h,95-60*y/h,115-55*y/h)
+            for x in range(w):
+                n=1-min(1,g.getpixel((x,y))/225);o.putpixel((x,y),tuple(int(v*(1-n)+255*n) for v in c)+(im.getpixel((x,y))[3],))
+        o.save(f'{d}/music.png')

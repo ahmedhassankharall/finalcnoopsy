@@ -1,8 +1,8 @@
 import numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt
-SR=48000;T=33.2;n=int(T*SR);o=np.zeros(n);R=np.random.default_rng(3)
+SR=48000;import json;_P=json.load(open('pace.json'));T=_P['end'];n=int(T*SR);o=np.zeros(n);R=np.random.default_rng(3)
 def put(t,x,g):
-    i=int(t*SR);x=x[:max(0,n-i)];o[i:i+len(x)]+=g*x
+    t=float(np.interp(t,[a for a,_ in _P['m']],[b for _,b in _P['m']]));i=int(t*SR);x=x[:max(0,n-i)];o[i:i+len(x)]+=g*x
 def tap(f=1500): t=np.arange(int(.06*SR))/SR;return np.sin(2*np.pi*f*t*(1-1.2*t))*np.exp(-t*110)+.35*np.sin(2*np.pi*240*t)*np.exp(-t*60)
 def clk(): t=np.arange(int(.05*SR))/SR;return (np.sin(2*np.pi*900*t)+.8*np.sin(2*np.pi*310*t))*np.exp(-t*140)
 def wh(d=.6):

@@ -23,11 +23,11 @@ window.draw=t=>{
  // edit mode
  const J=P(t,6.05,6.3,out)-P(t,11.25,11.5,out)+P(t,19.55,19.8,out)-P(t,28.05,28.3,out);const L=P(t,9.27,9.85,back);
  const S=P(t,27.25,27.75);// widgets stacked
- A.ic.forEach((e,i)=>{const w=J*1.5*Math.sin(t*21+i*2.1),y=Y(4+(i>>2))-200*P(t,27.3,27.95+.03*i);e.style.top=y+'px';const press=i==4&&pr(t,6)?.88:1;e.style.transform=`rotate(${w}deg) scale(${(1+.2*L)*press})`;const l=e.querySelector('.lab');l.style.opacity=1-cl(L*1.6);const m=e.querySelector('.min');m.style.transform=`scale(${J})`});
- A.D.forEach((e,i)=>{e.style.transform=`rotate(${J*1.5*Math.sin(t*21+i*1.7+1)}deg) scale(${1+.14*L})`;e.querySelector('.min').style.transform=`scale(${J})`});
+ A.ic.forEach((e,i)=>{const w=J*1.5*Math.sin((window.RT||t)*21+i*2.1),y=Y(4+(i>>2))-200*P(t,27.3,27.95+.03*i);e.style.top=y+'px';const press=i==4&&pr(t,6)?.88:1;e.style.transform=`rotate(${w}deg) scale(${(1+.2*L)*press})`;const l=e.querySelector('.lab');l.style.opacity=1-cl(L*1.6);const m=e.querySelector('.min');m.style.transform=`scale(${J})`});
+ A.D.forEach((e,i)=>{e.style.transform=`rotate(${J*1.5*Math.sin((window.RT||t)*21+i*1.7+1)}deg) scale(${1+.14*L})`;e.querySelector('.min').style.transform=`scale(${J})`});
  A.pages.slice(1).forEach((g,k)=>g.querySelectorAll('.min').forEach(m=>m.style.transform='scale(0)'));
  [A.w1,A.w2].forEach((w,i)=>{w.querySelector('.min').style.transform=`scale(${J})`;w.querySelector('.lab').style.opacity=1-cl(L*1.6)});
- const lift=P(t,25.85,26.1,out)*(1-P(t,27.1,27.35)),dr=P(t,26.2,26.95);A.w1.style.transform=`rotate(${J*.5*Math.sin(t*19)}deg) scale(${1+.035*P(t,26.75,26.95)*(1-P(t,27.2,27.4))})`;A.w2.style.transform=`translate(${10*Math.sin(dr*3.14)}px,${-200*dr}px) rotate(${J*.5*(1-lift)*Math.sin(t*19+2)}deg) scale(${1+.06*lift})`;A.w2.style.zIndex=5;A.w2.style.filter=lift>.01?`drop-shadow(0 ${16*lift}px ${18*lift}px #0007)`:'none';on(A.w2,1-P(t,27.35,27.5));
+ const lift=P(t,25.85,26.1,out)*(1-P(t,27.1,27.35)),dr=P(t,26.2,26.95);A.w1.style.transform=`rotate(${J*.5*Math.sin((window.RT||t)*19)}deg) scale(${1+.035*P(t,26.75,26.95)*(1-P(t,27.2,27.4))})`;A.w2.style.transform=`translate(${10*Math.sin(dr*3.14)}px,${-200*dr}px) rotate(${J*.5*(1-lift)*Math.sin((window.RT||t)*19+2)}deg) scale(${1+.06*lift})`;A.w2.style.zIndex=5;A.w2.style.filter=lift>.01?`drop-shadow(0 ${16*lift}px ${18*lift}px #0007)`:'none';on(A.w2,1-P(t,27.35,27.5));
  // the stack: after the drop the calendar is on top, later it turns to the weather
  const roll=t<27.35?0:1-P(t,29.0,29.55);A.w1.querySelector('.roll').style.transform=`translateY(${-165*roll}px)`;const sd=A.w1.querySelector('.sd');sd.style.opacity=P(t,27.6,27.9);const rb=0;B.w1.querySelector('.roll').style.transform=`translateY(${-165*rb}px)`;
  [[sd,roll],[B.w1.querySelector('.sd'),rb]].forEach(([d,r])=>{d.children[0].style.opacity=mix(1,.4,r);d.children[1].style.opacity=mix(.4,1,r)});
