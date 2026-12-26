@@ -11,6 +11,7 @@ from hero import ease, put
 import resvg_py
 RED, BLUE, ORANGE, GREEN, GREY = "#FF4B3E", "#3EA6FF", "#FF9F1C", "#34C759", "#8E9385"
 TAILV = .7
+MUSIC_DB = -12
 def io2(p): p = max(0., min(1., p)); return p * p * (3 - 2 * p)
 def key(t, K):
     """value at time t from [(time, value), ..], smooth between the keys"""
@@ -398,10 +399,10 @@ def render(out, only):
     with Pool(4) as p: p.map(chunkv, [(i, b[i], b[i + 1]) for i in (only or range(k))], chunksize=1)
     Path("parts.txt").write_text("".join(f"file 'part_{i:02d}.mp4'\n" for i in range(k))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", "parts.txt", "-c", "copy", "silent.mp4"], check=True); sound(F, out)
 def sound(F, out):
-    """voice is already finished (voice.py): no filter on it; bed 30 dB under the voice and ducked, one soft whoosh per scene change; -14 LUFS"""
-    subprocess.run([sys.executable, str(SK / "scripts/make_music.py"), "bed.wav", str(int(F.total) + 2)], check=True); c = [F.new(x) for x in F.st[1:-1]]; m = len(c)
+    """voice is already finished (voice.py): no filter on it; light beat (music2.py) about 18 dB under the voice, gently ducked (user, 26 December: "background music, light"), one soft whoosh per scene change; -14 LUFS"""
+    tag = Z_.TAG_ if hasattr(Z_, "TAG_") else getattr(F.m, "TAG", ""); mood = getattr(F.m, "MUSIC", "android" if "Android" in tag else "windows" if "Windows" in tag else "tips" if "Tips" in tag else "iphone"); subprocess.run([sys.executable, str(SK / "scripts/music2.py"), "bed.wav", f"{F.total + 1:.2f}", mood], check=True); c = [F.new(x) for x in F.st[1:-1]]; m = len(c)
     fc = (f"[1:a]apad=whole_dur={F.total:.2f},aformat=channel_layouts=stereo,asplit=2[v][k];[3:a]aresample=48000,volume=-21dB,aformat=channel_layouts=stereo,asplit={m}" + "".join(f"[w{i}]" for i in range(m)) + ";" + "".join(f"[w{i}]adelay={max(0, int(x * 1000) - 30)}:all=1[x{i}];" for i, x in enumerate(c)) +
-          f"[2:a]aresample=48000,atrim=0:{F.total:.2f},volume=-19dB,afade=t=out:st={F.total - 1:.2f}:d=1[b];[b][k]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[bd];[v][bd]" + "".join(f"[x{i}]" for i in range(m)) + f"amix=inputs={m + 2}:normalize=0:duration=first")
+          f"[2:a]aresample=48000,atrim=0:{F.total:.2f},volume={MUSIC_DB}dB,afade=t=out:st={F.total - 1.2:.2f}:d=1.2[b];[b][k]sidechaincompress=threshold=0.05:ratio=1.6:attack=40:release=450[bd];[v][bd]" + "".join(f"[x{i}]" for i in range(m)) + f"amix=inputs={m + 2}:normalize=0:duration=first")
     cmd = lambda end, o: ["ffmpeg", "-y", "-v", "info", "-nostats", "-i", "silent.mp4", "-i", "voice.wav", "-i", "bed.wav", "-i", str(SK / "sfx/whoosh.wav"), "-filter_complex", fc + end + "[a]"] + o
     L = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", subprocess.run(cmd(",ebur128", ["-map", "[a]", "-f", "null", "-"]), capture_output=True, text=True).stderr)[-1])
     subprocess.run(cmd(f",volume={-14 - L:.2f}dB,alimiter=limit=0.82:attack=3:release=60:level=disabled:latency=1", ["-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "224k", "-ar", "48000", "-t", f"{F.total:.2f}", "-movflags", "+faststart", out]), check=True, capture_output=True)
