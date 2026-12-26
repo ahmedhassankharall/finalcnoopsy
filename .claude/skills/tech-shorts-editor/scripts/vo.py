@@ -40,7 +40,7 @@ def IC(name, x, y, s, at=0, until=None, color=None, w="duotone", fl=8, spin=0, p
         m = ico(name, s, color or ink, w); z = 1 + pulse * .5 * (1 + math.sin(q * 5))
         if pulse: m = m.resize((int(s * z), int(s * z)), Image.BILINEAR)
         _pop(cv, m, x, y + fl * math.sin(q * 1.7 + x), q, -spin * q + (shake * math.sin(q * 38) if shake else 0))
-    return part(f, at, until)
+    p = part(f, at, until); p.vis = True; return p
 def TI(name, x, y, d, at=0, until=None, style="dark", w="fill", fl=7, dim=None, out=None):
     """icon on a rounded tile; dim = time from which it goes to sleep (grey), out = time at which it flies up and away"""
     def f(cv, t, q, ink):
@@ -270,13 +270,57 @@ def SHIELD(x, y, s, K, at=0, until=None):
     def f(cv, t, q, ink):
         v = key(t, K); a = ico("shield-check", s, LIME, "fill"); b = ico("shield-warning", s, "#5B6150", "fill"); o = b.copy(); c = int(s * (1 - v)); c < s and o.paste(a.crop((0, c, s, s)), (0, c)); _pop(cv, o, x + (5 * math.sin(t * 40) if .02 < v < .98 else 0), y, q)
     return part(f, at, until)
+def FACE3D(x, y, r, at=0, until=None, flat=None, scan=True, color=LIME):
+    """cloud of dots in the shape of a head that turns (Face ID); flat = time from which it is pressed flat like a photo"""
+    g = np.linspace(-1, 1, 31); U, V = np.meshgrid(g, g * 1.28); k = U ** 2 + (V / 1.28) ** 2 < .98; U, V = U[k], V[k]; Z = .62 * np.sqrt(np.clip(1 - U ** 2 - (V / 1.28) ** 2, 0, 1)) + .3 * np.exp(-(U / .15) ** 2 - ((V - .08) / .3) ** 2) - .13 * np.exp(-((np.abs(U) - .38) / .17) ** 2 - ((V + .22) / .12) ** 2) + .09 * np.exp(-(U / .3) ** 2 - ((V - .58) / .07) ** 2)
+    MARK = ((((np.abs(U) - .4) / .13) ** 2 + ((V + .24) / .13) ** 2 < 1) | (np.abs(V - .56 + .5 * (U / .5) ** 2 * .3) < .045) & (np.abs(U) < .42) | (np.abs(U) < .035) & (V > -.12) & (V < .24)).astype(float)
+    def f(cv, t, q, ink):
+        a = .62 * math.sin(q * 1.5); z = Z * (1 - (io2((t - flat) / .5) if flat is not None else 0)); X = U * math.cos(a) + z * math.sin(a); D = z * math.cos(a) - U * math.sin(a); s = 2; R = int(r * 1.5); o = Image.new("RGBA", (2 * R * s, 2 * R * s), (0, 0, 0, 0)); d = ImageDraw.Draw(o); c = C.rgb(color); ln = -1.4 + (q * .9 % 1.35) * 2.2; e = ease(q / .6)
+        for u, v, w_, m_ in zip(X, V, D, MARK):
+            b = .32 + .68 * max(0, min(1, (w_ + .35) / 1.15)); h_ = max(0, 1 - abs(v - ln) / .16) if scan else 0; rr = (2.6 + 3.1 * b + 2.4 * h_ + 5.5 * m_) * s * e; px, py = (R + u * r) * s, (R + v * r * .95) * s; h_ = max(h_, .85 * m_ * (c != C.rgb(INK))); b = max(b, m_); col = tuple(int(m + (255 - m) * h_) for m in c); d.ellipse((px - rr, py - rr, px + rr, py + rr), fill=col + (int(255 * min(1, b + h_)),))
+        put(cv, o.resize((2 * R, 2 * R), Image.LANCZOS), x, y, min(1, q / .2))
+    return part(f, at, until)
+def FRAME(x, y, w, at=0, until=None, color=WHITE, b=18):
+    """four corners of a scanner around something"""
+    def f(cv, t, q, ink):
+        s = 2; W_ = int(w * (1.12 - .12 * ease(q / .4)) * (1 + .012 * math.sin(q * 4))); o = Image.new("RGBA", (W_ * s, W_ * s), (0, 0, 0, 0)); d = ImageDraw.Draw(o); r = int(W_ * .2) * s; e = W_ * s - 1; L = int(W_ * .13) * s; c = C.rgb(color) + (255,); bb = b * s
+        for ax, ay, st in ((0, 0, 180), (e - 2 * r, 0, 270), (e - 2 * r, e - 2 * r, 0), (0, e - 2 * r, 90)): d.arc((ax, ay, ax + 2 * r, ay + 2 * r), st, st + 90, fill=c, width=bb)
+        for X0, Y0, X1, Y1 in ((r, 0, r + L, bb), (e - r - L, 0, e - r, bb), (r, e - bb, r + L, e), (e - r - L, e - bb, e - r, e), (0, r, bb, r + L), (e - bb, r, e, r + L), (0, e - r - L, bb, e - r), (e - bb, e - r - L, e, e - r)): d.rectangle((X0, Y0, X1, Y1), fill=c)
+        put(cv, o.resize((W_, W_), Image.LANCZOS), x, y, min(1, q / .2))
+    return part(f, at, until)
+def APER(x, y, r, K, at=0, until=None, n=8, light=True):
+    """camera aperture with moving blades; K = [(time, 0 closed .. 1 open), ..]"""
+    def f(cv, t, q, ink):
+        v = .12 + .76 * key(t, K); s = 2; R = r * s; o = Image.new("RGBA", (2 * R, 2 * R), (0, 0, 0, 0)); d = ImageDraw.Draw(o); d.ellipse((0, 0, 2 * R - 1, 2 * R - 1), fill=C.rgb("#23281B") + (255,)); d.ellipse((R * .05, R * .05, R * 1.95, R * 1.95), fill=C.rgb("#0B0D08") + (255,)); h = R * .9 * v; ro = .9 * (1 - v)
+        if light: gl = Image.new("L", (2 * R // 8, 2 * R // 8), 0); m = R / 8; ImageDraw.Draw(gl).ellipse((m - h / 8 * .95, m - h / 8 * .95, m + h / 8 * .95, m + h / 8 * .95), fill=255); o.paste(C.rgb("#F4FFC9") + (255,), (0, 0), gl.filter(ImageFilter.GaussianBlur(5)).resize((2 * R, 2 * R), Image.BICUBIC))
+        P = [(R + h * math.cos(2 * math.pi * i / n + ro), R + h * math.sin(2 * math.pi * i / n + ro)) for i in range(n)]; Q = [(R + R * .9 * math.cos(2 * math.pi * (i + 1.25) / n + ro), R + R * .9 * math.sin(2 * math.pi * (i + 1.25) / n + ro)) for i in range(n)]
+        for i in range(n):
+            a0 = math.degrees(2 * math.pi * (i + .25) / n + ro); arc = [(R + R * .9 * math.cos(math.radians(a0 + j * 360 / n / 8)), R + R * .9 * math.sin(math.radians(a0 + j * 360 / n / 8))) for j in range(9)]
+            g = 44 + 9 * (i % 2); d.polygon([P[i], P[(i + 1) % n], Q[i]] + arc[::-1], fill=(g, g + 8, g - 10, 255)); d.line([P[i], P[(i + 1) % n], Q[i]], fill=C.rgb(LIME) + (255,), width=5, joint="curve")
+        d.ellipse((R * .05, R * .05, R * 1.95, R * 1.95), outline=C.rgb(WHITE) + (255,), width=12); put(cv, o.resize((2 * r, 2 * r), Image.LANCZOS), x, y, min(1, q / .2))
+    return part(f, at, until)
+def SLIDER(x, y, w, K, at=0, until=None, icon="speaker-high", h=150, zone=None, red=.9):
+    """volume slider; K = [(time, 0..1), ..]; zone = (from, to, time) paints the good range; above red it turns red"""
+    def f(cv, t, q, ink):
+        v = key(t, K); s = 2; o = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0)); d = ImageDraw.Draw(o); d.rounded_rectangle((0, 0, w * s - 1, h * s - 1), h * .5 * s, fill=C.rgb("#3A4030") + (255,)); L = max(h, w * v) * s; k = Image.new("L", o.size, 0); ImageDraw.Draw(k).rounded_rectangle((0, 0, w * s - 1, h * s - 1), h * .5 * s, fill=255); c = RED if v > red else LIME; f_ = Image.new("L", o.size, 0); ImageDraw.Draw(f_).rectangle((0, 0, L, h * s), fill=255); o.paste(C.rgb(c) + (255,), (0, 0), ImageChops.multiply(k, f_))
+        if zone and t > zone[2]: e = ease((t - zone[2]) / .4); a, b_ = zone[0] * w * s, zone[1] * w * s; ImageDraw.Draw(o).rounded_rectangle((a, 8, a + (b_ - a) * e, h * s - 9), 22, outline=C.rgb(WHITE) + (255,), width=14)
+        i = ico(icon, int(h * .62 * s), WHITE if v > red else INK); o.alpha_composite(i, (int(h * .3 * s), int(h * .19 * s))); o = o.resize((w, h), Image.LANCZOS); n = big(f"{round(v * 100)}%", int(h * .62), WHITE if v > red else INK, "bold", .4); xx = min(w - n.width - 30, int(w * v) - n.width - 30)
+        if xx > h * 1.1: o.alpha_composite(n, (xx, (h - n.height) // 2))
+        _pop(cv, o, x + (7 * math.sin(t * 60) if v > red else 0), y, q)
+    return part(f, at, until)
 # ------------------------------------------------ parts that are the same in the whole series
-def SERIES(t0, n, icon, tn, sub, ts, t1=None):
-    """opening card of the series: S(t0, "lime", ..)"""
-    return S(t0, "lime", [IC(icon, 540, 640, 330, at=t0 + .05, w="fill"), BG_("iPHONE MYTHS", 960, 190, at=t0 + .3), DISC(str(n), 540, 1230, 260, at=tn, fill=INK, color=LIME), TX(sub, 1500, 72, at=ts)], tr="wipe")
+def SERIES(t0, n, icon, tn, sub, ts, t1=None, name="iPHONE MYTHS"):
+    """opening card of the series: S(t0, "lime", ..); name = ANDROID MYTHS, WINDOWS MYTHS, .."""
+    return S(t0, "lime", [IC(icon, 540, 640, 330, at=t0 + .05, w="fill"), BG_(name, 960, 190, at=t0 + .3), DISC(str(n), 540, 1230, 260, at=tn, fill=INK, color=LIME), TX(sub, 1500, 72, at=ts)], tr="wipe")
 def ASK(t0, icon, l1, b, t1, l2, t2, tc, size=170):
     """question at the end"""
     return S(t0, "lime", [IC(icon, 540, 600, 330, at=t0 + .05, w="fill"), TX(l1, 920, 88, at=t0 + .3), BG_(b, 1080, size, at=t1), *([TX(l2, 1230, 78, at=t2)] if l2 else []), PL("*Comment* mein batana", 1410, 84, at=tc, fill=INK, color=LIME)], tr="wipe")
+def EARLY(L, lim=1.4):
+    """the first big icon of every scene comes in with the scene, not with its word (scenes looked empty for a second)"""
+    for s in L:
+        v = [p for p in s.parts if getattr(p, "vis", 0)]
+        if v and s.at + .2 < min(p.at for p in v) < s.at + lim: min(v, key=lambda p: p.at).at = s.at + .12
+    return L
 # ------------------------------------------------ scenes
 class S:
     """S(start, background, parts, tr): background dark | pale | lime | black | studio | (top, bottom); tr = zoom | up | left | wipe (how it comes in)"""
