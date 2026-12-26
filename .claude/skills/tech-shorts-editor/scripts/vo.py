@@ -309,6 +309,11 @@ def SLIDER(x, y, w, K, at=0, until=None, icon="speaker-high", h=150, zone=None, 
         if xx > h * 1.1: o.alpha_composite(n, (xx, (h - n.height) // 2))
         _pop(cv, o, x + (7 * math.sin(t * 60) if v > red else 0), y, q)
     return part(f, at, until)
+def FLAG(code, x, y, w, at=0, until=None, fl=6):
+    """real flag of a country (scripts/3d/flags, from flag-icons, MIT): cn in vn tw kr jp us pk"""
+    def f(cv, t, q, ink):
+        k = 2; h = int(w * .75); m = Image.open(SK / f"scripts/3d/flags/{code}.png").convert("RGB").resize((w, h), Image.LANCZOS); o = Image.new("RGBA", (w + 80, h + 90), (0, 0, 0, 0)); o.paste((0, 0, 0, 130), (32, 44), mask(w + 16, h + 16, int(w * .1))); o = o.filter(ImageFilter.GaussianBlur(14)); o.paste((255, 255, 255, 255), (32, 32), mask(w + 16, h + 16, int(w * .1))); o.paste(m, (40, 40), mask(w, h, int(w * .08))); _pop(cv, o, x, y + fl * math.sin(q * 1.6 + x), q)
+    return part(f, at, until)
 def USB(x, y, w, K=((0, 0),), at=0, until=None, blink=None, body="#CAF23E", bad=None):
     """USB stick that is plugged into a port; K = [(time, 0 in .. 1 pulled out), ..]; blink = (from, to) light flashes; bad = time from which it is broken (red)"""
     def f(cv, t, q, ink):
