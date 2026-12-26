@@ -7,7 +7,7 @@ SCENES = [
  S(0, "dark", [V3("a01"), PL("iPhone banate hain *robots?*", 290, 80, at=.35, **K), ST("NAHI", 540, 1640, at=.95, size=130, until=1.5), PL("zyada tar *haath se*", 1640, 100, at=1.55)]),
  D(3.05, "a02", [PL("*Idea* se aap ke *haath* tak", 290, 82, at=4.4, **K), PL("*Kaise* banta hai?", 1660, 100, at=6.0)], "zoom"),
  D(6.95, "a03", [PL("Sab se pehle *idea*", 290, 88, at=7.3, **K), PL("phir *design*", 1740, 100, at=8.4)]),
- D(9.15, "a04", [PL("Phir ek *dummy* phone", 290, 88, at=9.4, **K), PL("ye *work nahi* karta", 1690, 84, at=10.8, until=11.6, fill=RED, color=WHITE), PL("sirf check: haath mein *kaisa feel* hai", 1640, 70, at=12.1)], "up"),
+ D(9.15, "a04", [PL("Phir ek *dummy* phone", 290, 88, at=9.4, **K), PL("ye *work nahi* karta", 1625, 84, at=10.8, until=11.6, fill=RED, color=WHITE), PL("sirf check: haath mein *kaisa feel* hai", 1640, 70, at=12.1)], "up"),
  D(14.3, "a05", [PL("Phir *real working* model", 290, 88, at=14.6, **K)]),
  D(16.15, "a06", [PL("Model ka *test*", 290, 100, at=16.5, **K), PL("*Giraya* jata hai", 1660, 100, at=17.7)], "up"),
  D(18.7, "a07", [PL("*Paani* mein dala jata hai", 256, 80, at=18.8, **K), PL("*Damage* kahan se hota hai?", 1730, 82, at=20.3)]),
