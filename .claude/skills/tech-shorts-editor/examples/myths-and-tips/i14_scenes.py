@@ -1,0 +1,23 @@
+from vo import *
+TAG = "iPhone *Myths*  #14"
+SCENES = [
+ S(0, "dark", [TX("Naye iPhone ka *camera*", 330, 90, at=.3), PHOTO("m14_17cam.jpg", 540, 800, 960, 700, [(0, (600, 330, 1000)), (3.6, (520, 280, 620))], at=.05), BG_("WAHI PURANA?", 1310, 200, LIME, at=1.9), PL("Bas *number change* hua hai", 1500, 78, at=2.7)]),
+ SERIES(3.6, 14, "camera", 4.9, "", 99),
+ S(5.45, "studio", [TX("Is myth ka jawab", 330, 86, at=5.6), IC("device-mobile-camera", 540, 800, 480, at=6.6, color=LIME, w="fill"), PL("Aap ke *purane phone*", 1220, 90, at=6.9), TX("par depend karta hai", 1380, 82, at=7.6)], tr="zoom"),
+ S(8.3, "pale", [ST("YE THEEK HAI", 540, 430, at=8.7, color=LIME, size=120), IC("camera", 540, 830, 400, at=8.4, w="fill"), TX("Apple har saal", 1180, 88, at=9.4), PL("*sab cameras* change nahi karta", 1340, 74, at=10.0, fill=INK, color=LIME)], tr="left"),
+ S(10.95, "dark", [PL("*iPhone 17 Pro*", 320, 90, at=11.8), PHOTO("m14_17cam.jpg", 540, 720, 960, 600, [(11, (600, 330, 1050)), (15, (470, 260, 640))], at=11.0), QUOTE("q14b", 540, 1250, 920, at=12.7, mark_=(13.0, "selfie and telephoto cameras only"), src_="Macworld"), TX("*Selfie* + *telephoto* upgrade", 1590, 74, at=14.0)], tr="up"),
+ S(14.95, "pale", [TI("camera", 300, 640, 320, at=15.0, style="grey"), TI("aperture", 780, 640, 320, at=15.8, style="grey"), PL("*Main*", 880, 70, x=300, at=15.1, fill=INK, color=LIME), PL("*Ultrawide*", 880, 70, x=780, at=15.9, fill=INK, color=LIME), TX("Taqreeban", 1130, 84, at=16.4), BG_("LAST YEAR", 1280, 220, at=16.8), TX("jaise hi the", 1430, 84, at=17.2)], tr="left"),
+ S(17.55, "black", [TX("Kabhi kabhi", 330, 84, at=17.6), BG_("BARA CHANGE", 480, 200, LIME, at=18.1), PHOTO("i14_2up.jpg", 540, 1120, 840, 1080, [(17.6, (653, 900, 1300)), (20.3, (560, 560, 800))], at=17.6), PL("*iPhone 18 Pro*", 1560, 90, at=19.3)], tr="zoom"),
+ S(20.3, "black", [CLIP("m14_close.mp4", 540, 860, 1080, 1000, ss=3.95, at=20.3, r=0, speed=1.0), BG_("VARIABLE APERTURE", 1500, 150, LIME, at=20.9), TX("Real *Apple* video", 300, 60, at=20.6)], tr="up"),
+ S(21.75, "dark", [TX("Aap *control* kar sakte hain", 330, 84, at=22.1), APER(540, 850, 340, [(21.8, .15), (22.6, .15), (23.6, 1), (24.4, .55)], at=21.8), IC("lightbulb", 540, 1370, 210, at=23.8, color=LIME, w="fill"), TX("camera mein kitni *light* aaye", 1550, 76, at=23.3)], tr="zoom"),
+ S(24.4, "pale", [TX("Lekin aisa", 480, 90, at=24.5), IC("calendar-x", 540, 860, 420, at=24.6, w="fill"), ST("HAR SAAL NAHI", 540, 1330, at=25.1, size=120)], tr="left"),
+ S(25.7, "lime", [TX("Ab *asal point*", 330, 100, at=25.8), IC("users" if (SK / "icons/users-fill.svg").exists() else "device-mobile", 540, 760, 380, at=26.0, w="fill"), TX("Zyada tar log *har saal*", 1130, 84, at=27.0), PL("phone change *nahi* karte", 1290, 84, at=28.1, fill=INK, color=LIME)], tr="wipe"),
+ S(29.0, "studio", [TX("Wo itne *saal baad*", 330, 90, at=29.2), BG_("2 – 4", 640, 420, LIME, at=29.2), BG_("SAAL", 960, 260, at=29.8), IC("device-mobile-camera", 540, 1330, 300, at=30.2, color=WHITE, w="fill"), TX("naya phone lete hain", 1570, 82, at=30.3)], tr="zoom"),
+ S(30.9, "dark", [TX("*Small* upgrades", 330, 92, at=31.9), BAR("Saal 1", .25, "+", 620, at=31.0, size=54), BAR("Saal 2", .5, "+", 850, at=31.5, size=54), BAR("Saal 3", .75, "+", 1080, at=32.0, size=54), BAR("Saal 4", 1, "", 1310, at=32.6, size=54), PL("*Bohat bara* difference", 1540, 88, at=33.0)], tr="up"),
+ S(34.1, "pale", [QUOTE("q14", 540, 620, 940, at=34.15, mark_=(35.6, "coming from an iPhone 14, the iPhone 17’s camera will be much improved"), src_="Macworld"), BG_("14", 1160, 330, x=290, at=35.8), IC("arrow-fat-right", 540, 1160, 140, at=36.4, w="fill"), BG_("17", 1160, 330, x=800, at=36.7), PL("Camera mein *clear difference*", 1480, 76, at=38.0, fill=INK, color=LIME)], tr="left"),
+ S(39.5, "studio", [TX("Meri *recommendation*", 330, 88, at=39.8), IC("thumbs-up", 540, 860, 420, at=39.7, color=LIME, w="fill"), BG_("SIMPLE HAI", 1280, 230, at=40.5)], tr="zoom"),
+ S(41.0, "dark", [DISC("1", 540, 470, 210, at=41.7), TX("saal *purana* iPhone?", 700, 90, at=41.9), IC("coins", 540, 1030, 380, at=42.4, color=LIME, w="fill"), ST("PAISE SAVE KAREIN", 540, 1420, at=42.9, color=LIME, size=92)], tr="left"),
+ S(43.35, "lime", [DISC("3+", 540, 470, 230, at=43.6, fill=INK, color=LIME), TX("saal ya us se *zyada*", 710, 88, at=44.0), IC("arrow-fat-up", 540, 1040, 360, at=45.2, w="fill"), BG_("UPGRADE", 1340, 260, at=45.3), PL("Asal *faida* tab milega", 1530, 80, at=45.9, fill=INK, color=LIME)], tr="up"),
+ ASK(47.05, "device-mobile-camera", "Aap apna phone", "KITNE SAAL", 47.9, "baad change karte hain?", 48.4, 49.1, 210),
+]
+EARLY(SCENES)

@@ -308,6 +308,33 @@ def SLIDER(x, y, w, K, at=0, until=None, icon="speaker-high", h=150, zone=None, 
         if xx > h * 1.1: o.alpha_composite(n, (xx, (h - n.height) // 2))
         _pop(cv, o, x + (7 * math.sin(t * 60) if v > red else 0), y, q)
     return part(f, at, until)
+def USB(x, y, w, K=((0, 0),), at=0, until=None, blink=None, body="#CAF23E", bad=None):
+    """USB stick that is plugged into a port; K = [(time, 0 in .. 1 pulled out), ..]; blink = (from, to) light flashes; bad = time from which it is broken (red)"""
+    def f(cv, t, q, ink):
+        s = 2; h = int(w * .34); v = key(t, list(K)); W_ = int(w * 1.75); o = Image.new("RGBA", (W_ * s, (h + 60) * s), (0, 0, 0, 0)); d = ImageDraw.Draw(o); cy = (h + 60) * s / 2; X = (w * .16 + w * .42 * v) * s; hh = h * s; c = RED if bad is not None and t > bad else body
+        d.rounded_rectangle((X, cy - hh * .3, X + w * .4 * s, cy + hh * .3), 8 * s, fill=C.rgb("#C9CDBF") + (255,))
+        for j in (-1, 1): d.rounded_rectangle((X + w * .09 * s, cy + j * hh * .13 - 11 * s, X + w * .17 * s, cy + j * hh * .13 + 11 * s), 3 * s, fill=C.rgb("#6C7263") + (255,))
+        d.rounded_rectangle((X + w * .33 * s, cy - hh / 2, X + w * 1.05 * s, cy + hh / 2), h * .3 * s, fill=C.rgb(c) + (255,)); i = ico("usb", int(h * .62 * s), INK); o.alpha_composite(i, (int(X + w * .52 * s), int(cy - i.height / 2)))
+        on = blink and blink[0] < t < blink[1] and math.sin(t * 22) > 0; r = h * .085 * s; lx = X + w * .95 * s; d.ellipse((lx - r, cy - r, lx + r, cy + r), fill=C.rgb("#FF4B3E" if on else "#39401F") + (255,))
+        if on: g = Image.new("L", o.size, 0); ImageDraw.Draw(g).ellipse((lx - 4 * r, cy - 4 * r, lx + 4 * r, cy + 4 * r), fill=150); o.paste(C.rgb("#FF4B3E") + (255,), (0, 0), ImageChops.multiply(g.filter(ImageFilter.GaussianBlur(r)), Image.new("L", o.size, 200))); d.ellipse((lx - r, cy - r, lx + r, cy + r), fill=(255, 235, 230, 255))
+        d.rounded_rectangle((0, 0, w * .22 * s, (h + 60) * s - 1), 16 * s, fill=C.rgb("#2C3122") + (255,), outline=C.rgb("#8E9385") + (255,), width=4 * s); put(cv, o.resize((W_, h + 60), Image.LANCZOS), x + (5 * math.sin(t * 50) if bad is not None and bad < t < bad + .5 else 0), y, min(1, q / .15))
+    return part(f, at, until)
+def COPY(x, y, w, K, at=0, until=None, title="Copying files", done="Copy complete", hidden=None, fail=None):
+    """window with a copy in progress; K = [(time, 0..1), ..]; hidden = (time, K2) second bar: what really happened; fail = time of the failure"""
+    def f(cv, t, q, ink):
+        v = key(t, K); h = 330 + (170 if hidden and t > hidden[0] else 0); bad = fail is not None and t > fail; o = Image.new("RGBA", (w, h), C.rgb("#FBFCF7") + (255,)); d = ImageDraw.Draw(o); d.rectangle((0, 0, w, 84), fill=C.rgb(RED if bad else "#E6EADB") + (255,)); i = ico("folder", 54, WHITE if bad else INK); o.alpha_composite(i, (30, 15)); m = line("*File corrupt*" if bad else "*" + (done if v >= .995 else title) + "*", 44, WHITE if bad else INK, .6); o.alpha_composite(m, (102, 42 - m.height // 2))
+        def bar(yy, vv, c, lab):
+            l = line(lab, 40, INK, .6); o.alpha_composite(l, (36, yy - 58)); d.rounded_rectangle((36, yy, w - 36, yy + 54), 27, fill=(214, 219, 203, 255)); L = max(54, (w - 72) * vv); d.rounded_rectangle((36, yy, 36 + L, yy + 54), 27, fill=C.rgb(c) + (255,)); n = line(f"*{round(vv * 100)}%*", 40, INK, .3); o.alpha_composite(n, (w - 40 - n.width, yy - 58))
+        bar(190, v, RED if bad else LIME, "Windows")
+        if hidden and t > hidden[0]: bar(360, key(t, hidden[1]), RED if bad else ORANGE, "Asal mein (background)")
+        C.comp(cv, win_shadow(w, h, 40), round(x - w / 2) - 60, round(y - 165) - 50); X, Y = round(x - w / 2), round(y - 165 + (1 - ease(q / .35)) * 90); cv.paste(o, (X, Y), mask(w, h, 40))
+    return part(f, at, until)
+def COVER(bg_, at=0, until=None, top=(225, 285), bottom=(1560, 1615)):
+    """soft edge above and below a zoomed screen (put it behind PHONE in the list): keeps the series tag and the label readable; bg_ = background of the scene"""
+    @lru_cache(None)
+    def lay():
+        y = np.arange(H, dtype=float); a = np.maximum(np.clip((top[1] - y) / (top[1] - top[0]), 0, 1), np.clip((y - bottom[0]) / (bottom[1] - bottom[0]), 0, 1)); o = back(bg_).convert("RGBA").resize((W, H)).copy(); o.putalpha(Image.fromarray(np.repeat((a * 255).astype("uint8")[:, None], W, 1))); return o
+    return part(lambda cv, t, q, ink: C.comp(cv, lay(), 0, 0), at, until)
 # ------------------------------------------------ parts that are the same in the whole series
 def SERIES(t0, n, icon, tn, sub, ts, t1=None, name="iPHONE MYTHS"):
     """opening card of the series: S(t0, "lime", ..); name = ANDROID MYTHS, WINDOWS MYTHS, .."""
