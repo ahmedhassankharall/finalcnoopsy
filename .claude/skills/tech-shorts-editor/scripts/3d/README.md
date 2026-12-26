@@ -5,3 +5,4 @@ Style approved by the user on 26 December 2026 ("iPhone Making" videos). No peop
 - `lib3d.js`: stage (light, background), phone() with `userData.explode(0..1)` (screen, chip, board, battery, cameras, frame, back), box, slab, lens, plane.
 - `shots.js`: scenes: hero, explode, design, dummy, model, drop, water, fix, parts200, lines94, screw, camin, battery, test, pack, unbox, boxes, factory, factoryoff, city, globe (g_*: china, tariff, shift, vietnam, all, taiwan, korea, japan, usa), single parts (p_*), sensor, together, four, same.
 - The globe has no country borders on purpose (only land and pins).
+- `shootall.cjs LIST.json OUTDIR WORKERS`: LIST = [{f: file, n: scene, d: seconds}]; writes one mp4 per shot (d + 0.9 s), skips finished ones.

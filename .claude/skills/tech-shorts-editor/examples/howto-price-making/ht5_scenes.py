@@ -1,0 +1,20 @@
+from vo import *
+TAG = "Samsung *Tips*  RAM Plus"
+SCENES = [
+ S(0, "dark", [TX("*Samsung* phones mein", 330, 88, at=.1), PHOTO("h5_htg.jpg", 540, 790, 940, 720, [(0, (930, 530, 1150)), (3.2, (930, 400, 720))], at=.03), BG_("RAM PLUS", 1290, 270, LIME, at=.8), TX("Naam se *achi* lagti hai", 1480, 80, at=2.4)]),
+ S(3.2, "studio", [TX("Lekin aap ka phone", 330, 86, at=3.4), GAUGE(540, 860, 380, [(3.3, .85), (4.5, .12)], at=3.25), ST("SLOW KAR SAKTI HAI", 540, 1290, at=4.0, size=92)], tr="zoom"),
+ S(4.7, "lime", [TX("Aaj *dekhte* hain", 340, 92, at=5.1), TOG(300, 720, 330, [(6.4, 1), (6.8, 0)], at=5.0), TX("Kis ko *OFF?*", 960, 78, x=300, at=6.2), TOG(780, 720, 330, [(7.2, 0), (7.6, 1)], at=5.2), TX("Kis ko *ON?*", 960, 78, x=780, at=7.1)], tr="wipe"),
+ S(8.2, "dark", [TX("*RAM Plus* kya karta hai?", 330, 84, at=8.5), TI("hard-drives", 270, 700, 320, at=9.3, style="blue"), TX("*Storage*", 950, 80, x=270, at=9.5), IC("arrow-fat-right", 540, 700, 130, at=10.3, color=LIME, w="fill"), TI("memory", 810, 700, 320, at=10.9, style="lime"), TX("*RAM*", 950, 80, x=810, at=11.0), PL("Storage ka *kuch part* RAM banta", 1200, 72, at=11.4)], tr="up"),
+ S(12.05, "pale", [TX("*Free ki RAM?* Lekin..", 330, 90, at=12.3), BAR("Real RAM", 1, "fast", 680, at=13.3, color=GREEN, h=140, dur=.5), BAR("Storage", .22, "bohat slow", 1000, at=13.7, color=RED, h=140, dur=2.0), PL("Storage bohat *slow* hoti hai", 1330, 80, at=14.4, fill=INK, color=LIME)], tr="left"),
+ S(15.35, "dark", [TX("Phone *apps* wahan rakhta hai", 330, 76, at=15.8), TI("instagram-logo", 230, 640, 230, at=16.1, style="red"), TI("youtube-logo", 540, 640, 230, at=16.3, style="red"), TI("camera", 850, 640, 230, at=16.5, style="grey"), IC("hourglass", 540, 1010, 300, at=17.5, color=ORANGE, w="fill"), TX("Wapas open: *time* lagta hai", 1260, 78, at=17.9), ST("LAG", 540, 1470, at=19.6, size=170)], tr="up"),
+ S(20.5, "pale", [PL("*MakeUseOf* ke mutabiq", 330, 84, at=20.6, fill=INK, color=LIME), BG_("8 GB+", 660, 380, at=22.6), TX("RAM hai to", 910, 88, at=23.5), BG_("RAM PLUS", 1090, 220, at=24.4), ST("ZAROORAT NAHI", 540, 1370, at=25.0, size=120)], tr="left"),
+ S(26.1, "dark", [PHONE("s_care.png", [(26.1, (.8, 484, 958, 540, 1000)), (28.3, (.8, 484, 958, 540, 1000)), (29.3, (1.02, 484, 1400, 540, 960))], at=26.15, marks=[("ring", 29.2, (40, 1420, 930, 1570))]), COVER("dark", at=26.1), PL("*Battery and device care*", 1690, 80, at=27.2, until=28.75), PL("*Memory* par tap", 1690, 92, at=28.8)], tr="up"),
+ S(29.75, "pale", [PHONE("s_plus.png", [(29.7, (.98, 484, 640, 540, 900)), (31.3, (1.05, 484, 560, 540, 880))], at=29.8, marks=[("ring", 30.3, (40, 235, 930, 360)), ("tap", 30.9, (780, 250, 890, 345))]), COVER("pale", at=29.7), PL("Neeche: *RAM Plus OFF*", 1690, 88, at=30.3, fill=INK, color=LIME)], tr="left"),
+ S(31.3, "dark", [PHONE("s_restart.png", [(31.3, (.98, 484, 1400, 540, 960)), (33.0, (1.05, 484, 1600, 540, 1000))], at=31.35, marks=[("ring", 32.5, (560, 1710, 800, 1850)), ("tap", 32.9, (560, 1710, 800, 1850))]), COVER("dark", at=31.3), PL("Phone *1 dafa restart*", 1690, 92, at=32.2)], tr="up"),
+ S(33.8, "lime", [TX("Lekin *agar* RAM hai", 340, 88, at=34.1), BG_("4 – 6 GB", 620, 290, at=34.8), TOG(540, 970, 380, [(36.4, 0), (36.8, 1)], at=35.9), BG_("ON", 1230, 260, at=36.5), PL("hi *rehne dein*", 1420, 96, at=36.8, fill=INK, color=LIME)], tr="wipe"),
+ S(37.1, "studio", [TX("*Kam RAM* wale phone mein", 330, 80, at=37.3), TI("squares-four", 540, 780, 420, at=37.4, style="lime"), PL("apps *khula rakhne* mein madad", 1190, 74, at=38.5)], tr="zoom"),
+ S(39.75, "pale", [IC("chat-circle-text", 540, 640, 380, at=39.85, w="fill"), TX("Writer ka apna", 960, 84, at=40.5), BG_("EXPERIENCE", 1110, 210, at=41.1), PL("koi *lab test nahi*", 1310, 92, at=41.9, fill=INK, color=LIME)], tr="left"),
+ S(42.65, "dark", [BG_("2 DIN", 480, 330, LIME, at=43.1), TX("*band* kar ke dekh lein", 760, 88, at=43.3), IC("scales", 540, 1040, 300, at=44.2, color=WHITE, w="fill"), PL("Farq nahi? *Wapas ON*", 1390, 88, at=45.0)], tr="up"),
+ ASK(45.9, "memory", "Aap ke Samsung mein", "RAM PLUS", 47.0, "*ON* hai ya *OFF?*", 47.5, 48.2, 230),
+]
+EARLY(SCENES)

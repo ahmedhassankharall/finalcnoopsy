@@ -1,0 +1,19 @@
+from vo import *
+TAG = "Android *Tips*  Storage"
+def GB(n, at, tot): return [BG_(f"+{n} GB", 1330, 270, LIME, at=at), PL(f"Total: *{tot} GB* free", 1520, 72, at=at + .4)]
+SCENES = [
+ S(0, "dark", [TX("*Storage full?*", 330, 104, at=.4), PHOTO("h4_status.jpg", 540, 830, 960, 780, [(0, (1010, 640, 1000)), (3.2, (1010, 560, 760))], at=.03), TX("*Photos delete* karne ki", 1330, 84, at=1.8), ST("ZAROORAT NAHI", 540, 1500, at=2.7, size=116)]),
+ S(3.2, "lime", [PL("*Android Authority* ka writer", 340, 76, at=3.4, fill=INK, color=LIME), DISC("5", 540, 590, 230, at=4.7, fill=INK, color=LIME), TX("kaam kar ke", 780, 84, at=5.2), BG_("36 GB", 1000, 380, at=6.1), TX("*free* kiye", 1230, 92, at=7.0), PL("*1 bhi photo* delete nahi", 1430, 84, at=7.8, fill=INK, color=LIME)], tr="wipe"),
+ S(9.3, "dark", [DISC("1", 540, 370, 140, at=9.35), PHOTO("h4_yt.jpg", 540, 830, 940, 700, [(9.4, (1010, 640, 900)), (13.8, (1010, 520, 760))], at=9.6), TX("*Offline downloads*", 540 - 60, 0.1, at=99), PL("YouTube, Netflix, Spotify *downloads*", 1290, 64, at=10.6, until=15.35), TX("Delete karein", 1430, 92, at=14.3, until=15.35), *GB(8, 15.4, 8)], tr="up"),
+ S(17.3, "pale", [DISC("2", 540, 370, 140, at=17.35, fill=INK, color=LIME), TX("*Cache*", 520, 110, at=17.8), IC("files", 540, 860, 420, at=18.3, w="fill"), PL("*Temporary files* jo apps save karti", 1240, 66, at=19.0, fill=INK, color=LIME)], tr="left"),
+ S(20.85, "dark", [PL("Settings > *Apps* > sab se bari app", 320, 66, at=21.0, until=23.35), PL("*Storage* par tap", 320, 88, at=23.4, until=24.55), PL("*Clear cache*", 320, 100, at=24.6), PHOTO("h4_insta.jpg", 540, 820, 960, 860, [(20.9, (1040, 640, 1000)), (24.2, (1040, 660, 720))], at=20.9), RINGAT(118, 898, 962, 1002, at=24.7), TX("Aap ka data *delete nahi* hota", 1370, 74, at=25.9, until=27.35), BG_("+6 GB", 1400, 250, LIME, at=27.5)], tr="up"),
+ S(28.7, "pale", [DISC("3", 540, 370, 140, at=28.75, fill=INK, color=LIME), TX("Jo apps *use nahi* karte", 540, 86, at=29.3), TI("trash", 310, 880, 320, at=30.8, style="red"), TX("Delete", 1120, 80, x=310, at=31.0), TX("ya", 880, 72, at=31.4), TI("archive", 770, 880, 320, at=31.6, style="green"), TX("*Archive*", 1120, 84, x=770, at=31.7)], tr="left"),
+ S(32.1, "dark", [PHOTO("h4_spot.jpg", 540, 800, 940, 800, [(32.1, (1005, 560, 1000)), (35.6, (1005, 860, 640))], at=32.15), TX("*Archive:* size bohat kam", 330, 86, at=32.4), PL("Lekin *login* bacha rehta hai", 1330, 80, at=34.5, until=36.7), BG_("+4 GB", 1390, 270, LIME, at=36.75)], tr="up"),
+ S(37.85, "studio", [DISC("4", 540, 370, 140, at=37.9), TX("*Files by Google*", 530, 100, at=38.2), PHOTO("h4_clean.jpg", 540, 980, 900, 740, [(37.9, (1000, 560, 1000)), (42, (1000, 560, 760))], at=37.95), PL("*Clean* tab", 1470, 100, at=40.0)], tr="zoom"),
+ S(40.5, "pale", [TI("files", 310, 620, 320, at=40.6, style="orange"), TX("*Duplicates*", 870, 68, x=310, at=40.7), TI("device-mobile", 770, 620, 320, at=41.4, style="blue"), TX("*Screenshots*", 870, 68, x=770, at=41.6), IC("trash", 540, 1130, 250, at=43.3, color=RED, w="fill"), PL("*Trash* zaroor khali karein", 1360, 84, at=43.6, fill=INK, color=LIME), TX("warna space *free nahi* hogi", 1520, 76, at=44.8)], tr="left"),
+ S(46.2, "dark", [DISC("5", 540, 370, 140, at=46.25), PHOTO("h4_ssd.jpg", 540, 820, 960, 720, [(46.3, (1040, 560, 1250)), (50, (1060, 540, 1050))], at=46.35), PL("4K videos *USB drive* mein", 1290, 84, at=47.1, until=49.15), BG_("+12 GB", 1380, 270, LIME, at=49.2)], tr="up"),
+ S(50.4, "lime", [TX("Sab se *pehle*", 360, 100, at=50.6), IC("download-simple", 540, 760, 420, at=50.5, w="fill"), BG_("DOWNLOADS", 1160, 220, at=51.6), PL("Wahan *jaldi farq* nazar aata hai", 1350, 74, at=52.9, fill=INK, color=LIME)], tr="wipe"),
+ ASK(54.3, "device-mobile", "Aap ke phone ki", "STORAGE KITNI", 55.2, "*GB* hai?", 55.8, 56.3, 180),
+]
+SCENES[2].parts = [p for p in SCENES[2].parts if p.at < 90]
+EARLY(SCENES)

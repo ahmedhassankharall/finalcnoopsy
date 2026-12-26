@@ -1,0 +1,18 @@
+from vo import *
+TAG = "Android *Tips*  Purana Phone"
+SCENES = [
+ S(0, "dark", [BG_("4 SAAL PURANA", 340, 160, LIME, at=.1), PHOTO("h6_hero.jpg", 540, 860, 960, 860, [(0, (990, 560, 1110)), (4.0, (1040, 520, 900))], at=.05), TX("Android abhi bhi *theek* chalega", 1390, 74, at=1.4), PL("Bas *4 kaam* karein", 1530, 92, at=2.8)]),
+ S(3.9, "pale", [PL("*Android Authority*", 330, 88, at=4.0, fill=INK, color=LIME), PHOTO("h6_her2.jpg", 540, 830, 940, 780, [(3.9, (1230, 560, 1240)), (8, (1260, 540, 1000))], at=3.95), TX("ke writer ka *Nothing Phone 1*", 1330, 76, at=5.0), PL("dobara *FAST*", 1490, 104, at=7.1, fill=INK, color=LIME)], tr="left"),
+ S(8.15, "studio", [DISC("1", 540, 380, 160, at=8.2), BAT(540, 780, 740, [(8.3, 100), (11.6, 75)], at=8.4), BG_("BATTERY", 1130, 260, LIME, at=9.3), PL("Health *75% se kam*", 1330, 92, at=11.2, fill=RED, color=WHITE), TX("Phone *slow* bhi ho raha tha", 1500, 78, at=13.4)], tr="zoom"),
+ S(14.55, "dark", [TX("Company ka *service center*", 330, 82, at=15.1), PHOTO("h6_bat.jpg", 540, 800, 960, 740, [(14.6, (640, 760, 1000)), (19.9, (560, 740, 800))], at=14.6), PL("*Nayi battery* lagwa li", 1300, 92, at=16.3), TX("Naye phone se bohat *kam kharcha*", 1470, 72, at=17.9)], tr="up"),
+ S(19.95, "pale", [DISC("2", 540, 380, 160, at=20.0, fill=INK, color=LIME), IC("magic-wand", 540, 780, 420, at=20.3, w="fill"), BG_("ANIMATION", 1170, 230, at=20.6)], tr="left"),
+ S(21.25, "dark", [PL("*Developer options*", 330, 88, at=22.0), PHOTO("h6_anim.jpg", 540, 880, 960, 900, [(21.3, (985, 560, 1150)), (24.2, (985, 640, 620))], at=21.3), TX("Window + Transition: *0.5x*", 1430, 84, at=23.2)], tr="up"),
+ S(25.45, "pale", [TX("App khulne ka *effect*", 330, 88, at=26.0), BAR("Pehle", 1, "", 640, at=25.9, color=GREY, h=120, dur=1.4), BAR("0.5x ke baad", .5, "aadha", 930, at=26.8, h=120, dur=.7), BG_("FAST LAGTA HAI", 1250, 170, at=28.7)], tr="left"),
+ S(29.85, "studio", [TX("Developer options *kaise?*", 330, 80, at=29.9), PL("*About phone*", 520, 92, at=31.2), IC("arrow-fat-down", 540, 670, 100, at=31.8, color=WHITE, w="fill"), PL("*Build number*", 820, 92, at=32.0, fill=WHITE), IC("hand-tap", 540, 1110, 280, at=32.6, color=LIME, w="fill", pulse=.2), BG_("7 DAFA TAP", 1400, 230, LIME, at=32.8)], tr="zoom"),
+ S(34.4, "dark", [DISC("3", 540, 380, 160, at=34.45), TX("*Storage*", 560, 104, at=35.0), RING(540, 930, 290, [(35.4, .5), (36.6, .9)], at=35.2, color=ORANGE, text=lambda v: f"{round(v * 100)}%", size=150), PL("*90%* se zyada full na karein", 1340, 78, at=36.6), TX("warna phone *hang* hota hai", 1500, 78, at=38.0)], tr="up"),
+ S(39.3, "pale", [DISC("4", 540, 380, 160, at=39.35, fill=INK, color=LIME), TX("*Light* apps", 560, 104, at=39.8), TI("facebook-logo", 300, 880, 300, at=40.6, style="grey"), MK(False, 420, 1000, 120, at=41.5), IC("arrow-fat-right", 540, 880, 110, at=41.9, w="fill"), TI("globe", 790, 880, 300, at=42.2, style="blue"), MK(True, 910, 1000, 120, at=42.7), PL("Facebook ko *browser* mein", 1260, 84, at=42.2, fill=INK, color=LIME)], tr="left"),
+ S(43.4, "dark", [TX("Ye *changes* karne se", 330, 86, at=43.7), IC("timer", 540, 720, 400, at=43.5, color=LIME, w="fill"), BG_("+1 GHANTA", 1100, 240, LIME, at=45.3), PL("*screen time* barh gaya", 1300, 88, at=46.0)], tr="up"),
+ S(46.8, "black", [IC("warning", 540, 560, 330, at=46.85, color=RED, w="fill", pulse=.08), TX("*Khayal* rakhein", 860, 100, at=47.5), PL("Security updates *band?*", 1050, 88, at=48.8, fill=RED, color=WHITE), TI("lock-key", 540, 1290, 230, at=50.5, style="grey"), TX("*Bank apps* use na karein", 1500, 86, at=50.6)], tr="zoom"),
+ ASK(52.0, "device-mobile", "Aap ka phone", "KITNA PURANA", 52.8, "hai?", 53.4, 53.6, 170),
+]
+EARLY(SCENES)
