@@ -29,3 +29,9 @@ Rules:
 - `node shoot.cjs` renders all 4 parts, `node shoot.cjs 2` only part 2 (0-3) after a small correction; then join.sh again.
 - Names change: check every path of an article against the maker's current guide (2026: Windows "General" is "Recommendations & offers"; iPhone app settings are under Settings > Apps). The text must say exactly what happens ("4 switch", not "sab").
 - Gradients used by several drawings must be defined in one that is always visible.
+## Editing looks (chosen by the user on 26 December 2026: "1st and 2nd are good, save"; the third, bold colours with popping words, was not chosen)
+`bash looks/look.sh FOLDER premium|cinematic` replaces the old look (lime boxes, Poppins, pill and progress bars) of a folder. Example clip: whatsapp_3_features, chat lock, 11.6 s; sounds `looks_snd.py a|b`, music mood iphone (premium) / windows (cinematic).
+- **premium:** white to light grey, Inter Tight SemiBold 118 px, very tight, headline above the phone in 1-2 short lines, the important words in a burgundy to rose gradient (colour of the phone), words rise softly one after another, phone turns in space at the beginning and the end, otherwise calm. No boxes, no bars. For tips and settings.
+- **cinematic:** black, one glow colour (green for WhatsApp), app in dark mode, one huge word (Anton) standing BEHIND the phone and still readable above it, captions bottom left in Archivo Expanded ExtraBold capitals with a short glowing line, film grain, deep hit at every cut. For leaks, launches, "secret" features.
+- `inner(R)` maps the time of the look to the time of the screens, `shot([time, point on phone x,y, place X,Y, zoom, tilt x,y,z])` is the camera, `say(css, lines)` makes words (`*word` = accent, `_` keeps words together).
+- Still open: he wants to talk about the looks again before the first full video; no full video in a look is approved yet.
