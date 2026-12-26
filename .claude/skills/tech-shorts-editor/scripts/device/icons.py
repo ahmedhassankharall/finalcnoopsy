@@ -1,0 +1,9 @@
+import json,urllib.request,sys
+A=dict(facetime=1110145091,calendar=1108185179,photos=1584215428,camera=1584216193,mail=1108187098,notes=1110145109,reminders=1108187841,clock=1584215688,maps=915056765,weather=1069513131,files=1232058109,wallet=1160481993,books=364709193,phone=1146562108,safari=1146562112,messages=1146560473,music=1108187390,podcasts=525463029,health=1242545199,home=1110145103,shortcuts=1462947752,findmy=1514844621,stocks=1069512882,calculator=1069511488,voicememos=1069512134,contacts=1069512615,compass=1067456176,translate=1514844618,whatsapp=310633997,youtube=544007664,instagram=389801252,tiktok=835599320,facebook=284882215,snapchat=447188370,spotify=324684580,netflix=363590051,uber=368677368,gmaps=585027354,gmail=422689480,chrome=535886823,x=333903271,telegram=686449807,linkedin=288429040,pinterest=429047995,amazon=297606951,discord=985746746,zoom=546505307,canva=897446215,capcut=1500855883,duolingo=570060128,reddit=1064216828,shazam=284993459,messenger=454638411,gdrive=507874739,teams=1113153706,twitch=460177396,ebay=282614216,airbnb=401626263,booking=367003839,paypal=283646709,chatgpt=6448311069,claude=6473753684,pubg=1330123889,candy=553834731,roblox=431946152)
+r=json.load(urllib.request.urlopen('https://itunes.apple.com/lookup?country=us&entity=software&id='+','.join(map(str,A.values())),timeout=40)); by={x['trackId']:x for x in r['results'] if 'artworkUrl512' in x}
+from concurrent.futures import ThreadPoolExecutor
+def g(k):
+    x=by.get(A[k])
+    if not x: return k+' MISSING'
+    open(f'ic/{k}.png','wb').write(urllib.request.urlopen(x['artworkUrl512'].replace('512x512bb.jpg','256x256bb.png'),timeout=30).read()); return f"{k}={x['trackName'][:22]}"
+print(' | '.join(ThreadPoolExecutor(8).map(g,A)))
