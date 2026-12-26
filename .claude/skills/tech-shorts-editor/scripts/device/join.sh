@@ -2,5 +2,5 @@
 H=$(cd "$(dirname "$0")" && pwd); T=$1; python3 $H/../music2.py mus.wav $T ${2:-iphone} >/dev/null; for i in 0 1 2 3; do echo "file part$i.mp4"; done > l.txt
 ffmpeg -y -v error -i mus.wav -i fx.wav -filter_complex "[0]volume=-5dB,afade=t=out:st=$(python3 -c "print($T-1.5)"):d=1.5[m];[m][1]amix=2:normalize=0[a]" -map "[a]" mix.wav
 L=$(ffmpeg -hide_banner -nostats -i mix.wav -af ebur128 -f null - 2>&1 | grep 'I:' | tail -1 | awk '{print $2}')
-ffmpeg -y -v error -f concat -i l.txt -i mix.wav -af "volume=$(python3 -c "print(-14-($L))")dB,alimiter=limit=0.82:level=0" -map 0:v -map 1:a -c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $T sample.mp4
+ffmpeg -y -v error -f concat -i l.txt -i mix.wav -af "volume=$(python3 -c "print(-14-($L))")dB,alimiter=limit=0.70:level=0" -map 0:v -map 1:a -c:v libx264 -crf 17 -preset fast -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -t $T sample.mp4
 ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames:format=duration,size -of csv=p=0 sample.mp4; ffmpeg -hide_banner -nostats -i sample.mp4 -af ebur128=peak=true -f null - 2>&1 | grep -E '^ +(I|Peak):' | tail -2; ffmpeg -y -v error -i sample.mp4 -vf "fps=1,scale=200:-1,tile=12x3" -frames:v 1 sheet.jpg
