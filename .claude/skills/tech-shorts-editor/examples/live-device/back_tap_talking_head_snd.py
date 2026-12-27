@@ -1,0 +1,16 @@
+import sys;sys.path.insert(0,'.');from fxlib import *
+k=sys.argv[1];start(23.8)
+t=np.arange(int(1.1*SR))/SR;boom=np.sin(2*np.pi*(40+44*np.exp(-t*8))*t)*np.exp(-t*4)
+
+for x in(10.42,11.55,13.1,15.12,16.95): put(x,tap(),.24)
+for x in(6.15,6.55): put(x,tap(520),.7);put(x,buzz(.09),.10)
+for x in(3.36,8.96,17.36): put(x,whoosh(.45),.22);put(x+.07,boom,.55)
+for x in(4.28,9.66,13.42,14.68,18.16,21.24): put(x,whoosh(.4),.15)
+pop=lambda f:np.sin(2*np.pi*(f+f*1.3*np.exp(-np.arange(int(.08*SR))/SR*60))*np.arange(int(.08*SR))/SR)*np.exp(-np.arange(int(.08*SR))/SR*42)
+for i,x in enumerate((.14,.57,.83,1.09,4.5,4.72,4.97,6.58,13.54,14.04,18.36,18.52,19.77,21.36,21.87)): put(x,pop(430+70*(i%4)),.22)
+for i in range(26): put(5.34+.08*i,tick(),.10)
+for i in range(3): put(7.57+.2*i,pop(620+90*i),.2)
+for x in(.56,5.2,22.2): put(x,whoosh(.35),.05)
+for x in(19.0,20.44): put(x,whoosh(.3),.12);put(x+.12,tap(700),.3)
+put(19.02,click(),.4);put(20.5,click(),.45);put(17.0,chime(1),.04);put(21.5,chime(1.26),.045)
+save()

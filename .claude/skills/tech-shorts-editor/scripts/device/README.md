@@ -42,3 +42,9 @@ Rules:
   - End: phone small, "Aisi tips ke liye follow karein.", To The Point Tech, source.
   - Accent gradient = colour of the device (iPhone burgundy). Suggested to the user, not yet seen by him: Samsung violet, Windows blue.
 - Cinematic: only the 11.6 s clip is approved, no full video yet.
+## Looks with a voice (approved by the user on 27 December 2026: "dono perfect hain, save kar lo")
+`bash looks/voiced.sh FOLDER faceless|talking_head VOICE.wav` makes a folder with the Back Tap video as the start (put `ic/settings.png` into it first); change texts, times and pages, then `stills.cjs`, `python3 snd.py a|c`, `shoot.cjs`, `bash looks/mix.sh MOOD SECONDS`.
+- **faceless** (tips and settings without his face): dark scenes with white words and lime important words, white scenes with black words and a lime underline (lime words on white are hard to read), real hand holding the phone, phone back on a dark light-streak background, glass cards, lime icons and tap rings.
+- **talking_head** (his recording): lime Outfit titles, hand-drawn arrow, dark number boxes, full-screen "NO. 1/2/3" cards, header pill, box in which the text types itself, sticky notes beside the head, hand scene for the settings, small captions below the face. The cartoon `man(..)` is only a stand-in: put his cut-out in its place, head in the middle, free space above.
+- **Visible area of the apps** (Instagram, TikTok, Shorts cover the rest): important things between y 220 and 1500, right of x 950 nothing important between y 900 and 1500. Check with red boxes over the stills. Taps too.
+- Hand and phone-back photos are loaded by `looks/photos.py`, never put into the project.
