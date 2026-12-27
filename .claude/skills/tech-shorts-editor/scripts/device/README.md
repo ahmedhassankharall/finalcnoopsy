@@ -34,4 +34,11 @@ Rules:
 - **premium:** white to light grey, Inter Tight SemiBold 118 px, very tight, headline above the phone in 1-2 short lines, the important words in a burgundy to rose gradient (colour of the phone), words rise softly one after another, phone turns in space at the beginning and the end, otherwise calm. No boxes, no bars. For tips and settings.
 - **cinematic:** black, one glow colour (green for WhatsApp), app in dark mode, one huge word (Anton) standing BEHIND the phone and still readable above it, captions bottom left in Archivo Expanded ExtraBold capitals with a short glowing line, film grain, deep hit at every cut. For leaks, launches, "secret" features.
 - `inner(R)` maps the time of the look to the time of the screens, `shot([time, point on phone x,y, place X,Y, zoom, tilt x,y,z])` is the camera, `say(css, lines)` makes words (`*word` = accent, `_` keeps words together).
-- Still open: he wants to talk about the looks again before the first full video; no full video in a look is approved yet.
+- **Premium is the style for all tips and settings videos** (full video WhatsApp 3 features, 47 s, "Approve this style", 27 December 2026). Model: `examples/live-device/whatsapp_3_features_premium_look.js` = finished look.js; it uses the same time.js and snd.py as whatsapp_3_features. What the full version adds:
+  - `LEN` = length, `inner=R=>R` (screens run in their own time, already at human speed). The clip in `looks/premium.js` keeps its own mapping.
+  - Small grey chapter line above the headline ("1 Chat Lock"), number dark; no bars.
+  - Headline zone 0-500 px: the phone starts at about 510 px, or the white veil (VEIL) covers what is behind the headline when the camera shows the lower half. Extra grey line only in free space, never touching a card or the headline.
+  - Phone tilted only in the first 2.5 s and at the end; in between straight, zoom 1.75 to 2.05, very slow drift.
+  - End: phone small, "Aisi tips ke liye follow karein.", To The Point Tech, source.
+  - Accent gradient = colour of the device (iPhone burgundy). Suggested to the user, not yet seen by him: Samsung violet, Windows blue.
+- Cinematic: only the 11.6 s clip is approved, no full video yet.
